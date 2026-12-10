@@ -1,0 +1,7 @@
+*.jar
+hw/host/out/
+hw/host/*.kicad_prl
+hw/host/*-backups/
+*.lck
+__pycache__/
+.DS_Store
