@@ -79,8 +79,9 @@ BY_VALUE = {
   '1N4148W': ('Switching diode 100V 150mA SOD-123', 'Diodes Inc', '1N4148W-7-F', ''),
   'CH32V203C8T6': ('RISC-V MCU 64K flash, LQFP-48', 'WCH', 'CH32V203C8T6', 'Blank: programmed over SWD later'),
   'PCM5102A': ('Stereo audio DAC, I2S, TSSOP-20', 'Texas Instruments', 'PCM5102APWR', ''),
-  'AP2112K-3.3': ('LDO 3.3V 600mA, SOT-23-5', 'Diodes Inc', 'AP2112K-3.3TRG1', ''),
-  'HCPL-0601': ('Optocoupler 10MBd logic output, SOIC-8 (the 6N137 in SO-8)', 'Broadcom', 'HCPL-0601-500E', ''),
+  'HCPL-060L': ('Optocoupler 10MBd logic output, 3.3V, SOIC-8', 'Broadcom', 'HCPL-060L-500E', ''),
+  'BLM18PG221SN1D': ('Ferrite bead 220R at 100MHz, 1.4A, 0603', 'Murata', 'BLM18PG221SN1D',
+                     'Any 0603 bead of about 220R at 100MHz'),
 }
 parts = []  # (ref, value, footprint, side, tht, (description, manufacturer, mpn, notes))
 
@@ -110,6 +111,7 @@ SHEETS = {
 SYM_BY_FP = {
   'Resistor_SMD': 'Device:R',
   'Capacitor_SMD': 'Device:C',
+  'Inductor_SMD': 'Device:FerriteBead',
   'Diode_SMD': 'Diode:1N4148W',
   'synth:KeyPad_6mm': 'Switch:SW_Push',
   'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge': 'Connector_Audio:AudioJack3',
@@ -123,8 +125,8 @@ SYM_BY_FP = {
 SYM_BY_VALUE = {
   'CH32V203C8T6': 'MCU_WCH_RiscV:CH32V203CxTx',
   'PCM5102A': 'Audio:PCM5102A',
-  'AP2112K-3.3': 'Regulator_Linear:AP2112K-3.3',
-  'HCPL-0601': 'Isolator:HCPL-0601',
+  'HCPL-060L': 'Isolator:HCPL-0601',  # (KiCad has no HCPL-060L: the 3.3V one, the same pins)
+  'BLM18PG221SN1D': 'Device:FerriteBead',
 }
 SHEET = ['Keys and encoders']  # where place() puts what it places, set by each section below
 design = []
@@ -379,15 +381,15 @@ text('SWD: 3V3 DIO CLK GND', 132, 47.5, 0.8)
 SHEET[0] = 'Screen board'
 # Cables (JST PH 2.0, 4 pins) to the screen board's ports. Its pins, from its silkscreen (check the order on yours,
 # and that the cable isn't crossed, before powering up):
-#   I2C   3.3V GND IO15(SCL) IO16(SDA)   the touch panel's bus too; its 3.3V isn't used here (this board has its own)
+#   I2C   3.3V GND IO15(SCL) IO16(SDA)   the touch panel's bus too; its 3.3V powers this board (on battery too)
 #   I/O   IO2 IO3 IO14 IO21              all four are the ESP32's, so firmware picks what each does: here I2S BCK and
 #                                        LRCK, MIDI out, and the MCU's INT
-#   UART  RXD TXD GND 5V                 5V powers this board; RXD is MIDI in; TXD is I2S data (its boot messages
-#                                        reach only the DAC, which is muted then, not MIDI out)
+#   UART  RXD TXD GND 5V                 RXD is MIDI in; TXD is I2S data (its boot messages
+#                                        reach only the DAC, which is muted then, not MIDI out); 5V not used
 PH = 'Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal'
-place(PH, 'J1', 'I2C', 100, 26, pads={'2': 'GND', '3': 'SCL', '4': 'SDA'})
+place(PH, 'J1', 'I2C', 100, 26, pads={'1': '+3V3', '2': 'GND', '3': 'SCL', '4': 'SDA'})
 place(PH, 'J2', 'IO', 112, 26, pads={'1': 'I2S_BCK', '2': 'I2S_LRCK', '3': 'MIDI_TX', '4': 'INT'})
-place(PH, 'J3', 'UART', 96, 58, pads={'1': 'MIDI_RX', '2': 'I2S_DIN', '3': 'GND', '4': '+5V'})
+place(PH, 'J3', 'UART', 96, 58, pads={'1': 'MIDI_RX', '2': 'I2S_DIN', '3': 'GND'})
 text('I2C', 103, 35, 0.8)
 text('IO', 115, 35, 0.8)
 text('UART', 99, 67, 0.8)
@@ -408,18 +410,16 @@ for i, (x, y) in enumerate([(4.5, 4.5), (W - 4.5, 4.5), (4.5, H - 4.5), (W - 4.5
 
 # ------------------------------------------------------------------------------------------------- power ---
 SHEET[0] = 'Power'
-# 5V (the screen board's UART port) -> AP2112K-3.3 (600mA, quiet enough for the DAC)
-place('Package_TO_SOT_SMD:SOT-23-5', 'U3', 'AP2112K-3.3', 88, 62, back=True,
-      pads={'1': '+5V', '2': 'GND', '3': '+5V', '5': '+3V3'})
-cap('1uF', 84, 62, '+5V', rot=90)
-cap('10uF', 92, 62, '+3V3', rot=90, big=True)
+# 3.3V from the screen board (its I2C port, J1: the board's own regulator, so it's there on battery too). This board
+# takes about 40-50mA. A bulk capacitor where it comes in.
+cap('10uF', 103, 31, '+3V3', big=True)
 
 # ----------------------------------------------------------------------------------------------- the DAC ---
 SHEET[0] = 'Audio'
 # PCM5102A: I2S (its own clock from BCK: SCK to ground), 2.1Vrms out, through an RC to the jack
 DX, DY = 128, 30
 place('Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm', 'U2', 'PCM5102A', DX, DY, back=True, pads={
-  '1': '+3V3', '2': 'CAPP', '3': 'GND', '4': 'CAPM', '5': 'VNEG', '6': 'DAC_L', '7': 'DAC_R', '8': '+3V3', '9': 'GND',
+  '1': '+3V3', '2': 'CAPP', '3': 'GND', '4': 'CAPM', '5': 'VNEG', '6': 'DAC_L', '7': 'DAC_R', '8': '+3V3A', '9': 'GND',
   '10': 'GND', '11': 'GND', '12': 'GND', '13': 'I2S_BCK', '14': 'I2S_DIN', '15': 'I2S_LRCK', '16': 'GND', '17': 'XSMT',
   '18': 'LDOO', '19': 'GND', '20': '+3V3'})
 cap('100nF', DX - 5, DY - 4, '+3V3', rot=90)  # CPVDD
@@ -427,7 +427,10 @@ cap('2.2uF', DX - 5, DY, 'CAPP', 'CAPM', rot=90)
 cap('2.2uF', DX - 5, DY + 4, 'VNEG', rot=90)
 cap('100nF', DX + 5, DY - 4, '+3V3', rot=90)  # DVDD
 cap('1uF', DX + 5, DY, 'LDOO', rot=90)
-cap('10uF', DX + 5, DY + 5, '+3V3', rot=90, big=True)  # AVDD
+# AVDD through a ferrite bead: the ESP32's 3.3V (Wi-Fi bursts) kept out of the analog side
+place('Inductor_SMD:L_0603_1608Metric', 'FB1', 'BLM18PG221SN1D', DX + 9, DY + 5, 90, back=True,
+      pads={'1': '+3V3', '2': '+3V3A'}, hide_ref=True)
+cap('10uF', DX + 5, DY + 5, '+3V3A', rot=90, big=True)  # AVDD
 res('10k', DX + 9, DY, 'XSMT', 'GND', rot=90)  # muted until the MCU lets it play
 res('470', DX - 3, DY - 9, 'DAC_L', 'OUT_L')
 res('470', DX + 3, DY - 9, 'DAC_R', 'OUT_R')
@@ -447,15 +450,14 @@ place(JACK, 'J6', 'OUT', 128, JY, 180, pads={'T': 'OUT_L', 'R': 'OUT_R', 'S': 'G
 for s, x in [('MIDI IN', 74), ('MIDI OUT', 90), ('OUT', 128)]:
   text(s, x, 15, 1.0)
 
-# MIDI in (type A: ring = source, tip = sink) through an HCPL-0601 (the 6N137 in SO-8), at 5V, its output pulled up
-# to 3.3V
+# MIDI in (type A: ring = source, tip = sink) through an HCPL-060L (the 3.3V HCPL-0601, a 6N137 in SO-8)
 OX, OY = 76, 24
-place('Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'U4', 'HCPL-0601', OX, OY, back=True, pads={
-  '2': 'OPTO_A', '3': 'MIDI_IN_T', '5': 'GND', '6': 'MIDI_RX', '7': '+5V', '8': '+5V'})
+place('Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'U4', 'HCPL-060L', OX, OY, back=True, pads={
+  '2': 'OPTO_A', '3': 'MIDI_IN_T', '5': 'GND', '6': 'MIDI_RX', '7': '+3V3', '8': '+3V3'})
 res('220', OX - 4, OY - 8, 'MIDI_IN_R', 'OPTO_A')
 diode(OX + 4, OY - 8, 'MIDI_IN_T', 'OPTO_A')  # across the LED, backwards
 res('1k', OX + 8, OY, 'MIDI_RX', '+3V3', rot=90)
-cap('100nF', OX + 8, OY + 5, '+5V', rot=90)
+cap('100nF', OX + 8, OY + 5, '+3V3', rot=90)
 # MIDI out at 3.3V (the MIDI spec's 33 and 10 ohms)
 res('33', 90, 16 + 4, '+3V3', 'MIDI_OUT_R')
 res('10', 90, 16 + 7, 'MIDI_TX', 'MIDI_OUT_T')

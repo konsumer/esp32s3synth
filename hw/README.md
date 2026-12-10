@@ -25,18 +25,18 @@ hw/build.sh         # and route, check, gerbers and pick-and-place (needs Freero
 
 | host | screen board port | pins (host's 1-4) |
 |---|---|---|
-| J1 | I2C | 3.3V (not used), GND, SCL (IO15), SDA (IO16): the touch panel's bus too |
+| J1 | I2C | 3.3V (powers this board), GND, SCL (IO15), SDA (IO16): the touch panel's bus too |
 | J2 | I/O | IO2, IO3, IO14, IO21: I2S BCK, I2S LRCK, MIDI out, INT (firmware can put any of them on any pin) |
-| J3 | UART | RXD (MIDI in), TXD (I2S data), GND, 5V (powers this board) |
+| J3 | UART | RXD (MIDI in), TXD (I2S data), GND, 5V (not used) |
 
 TXD carries the ESP32's boot messages, so it goes to the DAC (muted until the MCU unmutes it), not to MIDI out.
 
 ## Check before ordering
 
-- the screen board's connector pitch (PH 2.0?) and pin order, and that the cables aren't crossed (5V and GND)
+- the screen board's connector pitch (PH 2.0?) and pin order, and that the cables aren't crossed (3.3V and GND)
 - the CH32V203C8T6's pinout: checked against LCSC's pin table (the STM32F103C8's layout); WCH's own datasheet is the
   last word
-- whether the UART port has 5V when running on the battery (if not, this board is off then)
+- that the screen board's 3.3V regulator has room for this board's 40-50mA (it powers it, from the I2C port)
 - standoffs: the jacks and J1-J3 are under the screen board, so they need about 14mm
 
 ## Ordering (PCBWay)

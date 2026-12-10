@@ -1316,7 +1316,7 @@
       (embedded_fonts no)
     )
   )
-  (text "3.5mm TRS, type A (tip = sink / pin 5, ring = source / pin 4).\nIn: through the HCPL-0601 (6N137 in SO-8) to the ESP32. Out: 3.3V, the MIDI spec's 33 and 10 ohms."
+  (text "3.5mm TRS, type A (tip = sink / pin 5, ring = source / pin 4).\nIn: through the HCPL-060L (3.3V, 6N137 in SO-8; the symbol is the HCPL-0601's, the same pins) to the ESP32.\nOut: 3.3V, the MIDI spec's 33 and 10 ohms."
     (exclude_from_sim no)
     (at 20 15 0)
     (effects
@@ -1329,7 +1329,7 @@
   )
   (symbol
     (lib_id "Connector_Audio:AudioJack3")
-    (at 25.4 35.56 0)
+    (at 25.4 38.1 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -1337,7 +1337,7 @@
     (dnp no)
     (uuid "a3a9d0f5-a1ad-55c0-ba0b-b3ae40b461a3")
     (property "Reference" "J4"
-      (at 25.4 31.52 0)
+      (at 25.4 34.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1345,7 +1345,7 @@
       )
     )
     (property "Value" "MIDI IN"
-      (at 25.4 39.6 0)
+      (at 25.4 42.14 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1353,7 +1353,7 @@
       )
     )
     (property "Footprint" "synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge"
-      (at 25.4 35.56 0)
+      (at 25.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1362,7 +1362,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 25.4 35.56 0)
+      (at 25.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1371,7 +1371,7 @@
       )
     )
     (property "Description" "Audio Jack, 3 Poles (Stereo / TRS)"
-      (at 25.4 35.56 0)
+      (at 25.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1399,42 +1399,6 @@
   )
   (wire
     (pts
-      (xy 30.48 35.56)
-      (xy 33.02 35.56)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "1432083f-42ad-51f4-b97b-3e1026ae2d7d")
-  )
-  (global_label "MIDI_IN_R"
-    (shape passive)
-    (at 33.02 35.56 0)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify left)
-    )
-    (uuid "f926f02e-18ea-55b7-add1-bb5bf4b5ce1b")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 33.02 35.56 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
-  (no_connect
-    (at 30.48 33.02)
-    (uuid "02a1864a-1610-5352-8c1a-f5dfd920770d")
-  )
-  (wire
-    (pts
       (xy 30.48 38.1)
       (xy 33.02 38.1)
     )
@@ -1444,7 +1408,7 @@
     )
     (uuid "14459030-503f-5ee2-9174-b650ed22d782")
   )
-  (global_label "MIDI_IN_T"
+  (global_label "MIDI_IN_R"
     (shape passive)
     (at 33.02 38.1 0)
     (fields_autoplaced yes)
@@ -1454,7 +1418,7 @@
       )
       (justify left)
     )
-    (uuid "5239ba4e-fa5a-5776-8b29-483c1c2c5a2f")
+    (uuid "f926f02e-18ea-55b7-add1-bb5bf4b5ce1b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 33.02 38.1 0)
       (effects
@@ -1465,9 +1429,45 @@
       )
     )
   )
+  (no_connect
+    (at 30.48 35.56)
+    (uuid "02a1864a-1610-5352-8c1a-f5dfd920770d")
+  )
+  (wire
+    (pts
+      (xy 30.48 40.64)
+      (xy 33.02 40.64)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "f543b264-070f-5333-841b-a906a01cd89f")
+  )
+  (global_label "MIDI_IN_T"
+    (shape passive)
+    (at 33.02 40.64 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify left)
+    )
+    (uuid "5239ba4e-fa5a-5776-8b29-483c1c2c5a2f")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 33.02 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
   (symbol
     (lib_id "Connector_Audio:AudioJack3")
-    (at 50.8 35.56 0)
+    (at 50.8 38.1 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -1475,7 +1475,7 @@
     (dnp no)
     (uuid "e7e02db8-9f40-59e2-bf62-4b6329f889cc")
     (property "Reference" "J5"
-      (at 50.8 31.52 0)
+      (at 50.8 34.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1483,7 +1483,7 @@
       )
     )
     (property "Value" "MIDI OUT"
-      (at 50.8 39.6 0)
+      (at 50.8 42.14 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1491,7 +1491,7 @@
       )
     )
     (property "Footprint" "synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge"
-      (at 50.8 35.56 0)
+      (at 50.8 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1500,7 +1500,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 50.8 35.56 0)
+      (at 50.8 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1509,7 +1509,7 @@
       )
     )
     (property "Description" "Audio Jack, 3 Poles (Stereo / TRS)"
-      (at 50.8 35.56 0)
+      (at 50.8 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1537,6 +1537,38 @@
   )
   (wire
     (pts
+      (xy 55.88 38.1)
+      (xy 58.42 38.1)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "ebaf427c-77a9-56b0-99fd-843b55dfc49d")
+  )
+  (global_label "MIDI_OUT_R"
+    (shape passive)
+    (at 58.42 38.1 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify left)
+    )
+    (uuid "c537ed5d-58e4-5798-99f4-b044a4d72898")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 58.42 38.1 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (wire
+    (pts
       (xy 55.88 35.56)
       (xy 58.42 35.56)
     )
@@ -1546,7 +1578,7 @@
     )
     (uuid "ab7163d4-f949-5ee3-836f-c6b17da4b834")
   )
-  (global_label "MIDI_OUT_R"
+  (global_label "GND"
     (shape passive)
     (at 58.42 35.56 0)
     (fields_autoplaced yes)
@@ -1556,7 +1588,7 @@
       )
       (justify left)
     )
-    (uuid "c537ed5d-58e4-5798-99f4-b044a4d72898")
+    (uuid "0ccb344d-9e88-5efd-9f4d-45841206041b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 58.42 35.56 0)
       (effects
@@ -1569,50 +1601,18 @@
   )
   (wire
     (pts
-      (xy 55.88 33.02)
-      (xy 58.42 33.02)
+      (xy 55.88 40.64)
+      (xy 58.42 40.64)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "3c520feb-5235-52ab-ac55-6ce703e4f6d2")
-  )
-  (global_label "GND"
-    (shape passive)
-    (at 58.42 33.02 0)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify left)
-    )
-    (uuid "0ccb344d-9e88-5efd-9f4d-45841206041b")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 58.42 33.02 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
-  (wire
-    (pts
-      (xy 55.88 38.1)
-      (xy 58.42 38.1)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "ebaf427c-77a9-56b0-99fd-843b55dfc49d")
+    (uuid "3348697b-3236-5fd4-869d-aa0dc02278f6")
   )
   (global_label "MIDI_OUT_T"
     (shape passive)
-    (at 58.42 38.1 0)
+    (at 58.42 40.64 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -1622,7 +1622,7 @@
     )
     (uuid "770e4751-bac6-5e36-88f3-c09950fcc8a4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 58.42 38.1 0)
+      (at 58.42 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1633,7 +1633,7 @@
   )
   (symbol
     (lib_id "Isolator:HCPL-0601")
-    (at 101.6 38.1 0)
+    (at 101.6 40.64 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -1641,15 +1641,15 @@
     (dnp no)
     (uuid "dd4546c5-fc1c-584b-a8bf-f2c8887013e0")
     (property "Reference" "U4"
-      (at 101.6 31.52 0)
+      (at 101.6 34.06 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "HCPL-0601"
-      (at 101.6 44.68 0)
+    (property "Value" "HCPL-060L"
+      (at 101.6 47.22 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1657,7 +1657,7 @@
       )
     )
     (property "Footprint" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-      (at 101.6 38.1 0)
+      (at 101.6 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1666,7 +1666,7 @@
       )
     )
     (property "Datasheet" "https://docs.broadcom.com/docs/AV02-0940EN"
-      (at 101.6 38.1 0)
+      (at 101.6 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1675,7 +1675,7 @@
       )
     )
     (property "Description" "Single High Speed LSTTL/TTL Compatible Optocoupler with enable, dV/dt 10000/us, VCM 1000, max 7V VCC, SOIC-8"
-      (at 101.6 38.1 0)
+      (at 101.6 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1715,18 +1715,18 @@
   )
   (wire
     (pts
-      (xy 93.98 38.1)
-      (xy 91.44 38.1)
+      (xy 93.98 40.64)
+      (xy 91.44 40.64)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "ff808649-e37a-5690-8277-c67bc9bb7c1e")
+    (uuid "c6cbfb35-1f71-5cef-a64e-44f7da5698eb")
   )
   (global_label "OPTO_A"
     (shape passive)
-    (at 91.44 38.1 180)
+    (at 91.44 40.64 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -1736,7 +1736,7 @@
     )
     (uuid "399f50e0-e033-5bf7-9b61-23bbd43bc4b3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 91.44 38.1 0)
+      (at 91.44 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1747,18 +1747,18 @@
   )
   (wire
     (pts
-      (xy 93.98 43.18)
-      (xy 91.44 43.18)
+      (xy 93.98 45.72)
+      (xy 91.44 45.72)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "8d2c2a45-d3c4-51e7-af84-7e1e347d70f4")
+    (uuid "0a54ba2a-0e53-5ab4-9111-3b6582e7cfda")
   )
   (global_label "MIDI_IN_T"
     (shape passive)
-    (at 91.44 43.18 180)
+    (at 91.44 45.72 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -1768,7 +1768,7 @@
     )
     (uuid "507f1c77-f9b5-5d90-b294-0da39f187530")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 91.44 43.18 0)
+      (at 91.44 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1779,18 +1779,18 @@
   )
   (wire
     (pts
-      (xy 109.22 43.18)
-      (xy 111.76 43.18)
+      (xy 109.22 45.72)
+      (xy 111.76 45.72)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "7125505d-4451-510e-b3a3-725c9e70b23e")
+    (uuid "9d406036-038f-5de1-8621-3f5bf9e4121b")
   )
   (global_label "GND"
     (shape passive)
-    (at 111.76 43.18 0)
+    (at 111.76 45.72 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -1800,7 +1800,39 @@
     )
     (uuid "f22e0b2e-1356-5a6b-ae98-369709ea481b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 111.76 43.18 0)
+      (at 111.76 45.72 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (wire
+    (pts
+      (xy 109.22 40.64)
+      (xy 111.76 40.64)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "dbb8edad-8a3c-5fcd-a1f3-5681206c4b6a")
+  )
+  (global_label "MIDI_RX"
+    (shape passive)
+    (at 111.76 40.64 0)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify left)
+    )
+    (uuid "0c8eaad3-6705-5737-90ca-555ef9f7a08c")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 111.76 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1820,7 +1852,7 @@
     )
     (uuid "18fb7a82-ef7d-5a44-b405-0db8a237a39a")
   )
-  (global_label "MIDI_RX"
+  (global_label "+3V3"
     (shape passive)
     (at 111.76 38.1 0)
     (fields_autoplaced yes)
@@ -1830,7 +1862,7 @@
       )
       (justify left)
     )
-    (uuid "0c8eaad3-6705-5737-90ca-555ef9f7a08c")
+    (uuid "877f1bb6-46cb-5d77-adb4-9c3de2f7c038")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 111.76 38.1 0)
       (effects
@@ -1852,7 +1884,7 @@
     )
     (uuid "805df9f6-dfe3-5311-ba94-8f11fff97f34")
   )
-  (global_label "+5V"
+  (global_label "+3V3"
     (shape passive)
     (at 111.76 35.56 0)
     (fields_autoplaced yes)
@@ -1862,7 +1894,7 @@
       )
       (justify left)
     )
-    (uuid "877f1bb6-46cb-5d77-adb4-9c3de2f7c038")
+    (uuid "732e99c1-9cfc-5190-8549-2be25fa3326e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 111.76 35.56 0)
       (effects
@@ -1873,41 +1905,9 @@
       )
     )
   )
-  (wire
-    (pts
-      (xy 109.22 33.02)
-      (xy 111.76 33.02)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "b539bb75-52dd-5fe9-bd27-40db7c89ecd7")
-  )
-  (global_label "+5V"
-    (shape passive)
-    (at 111.76 33.02 0)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify left)
-    )
-    (uuid "732e99c1-9cfc-5190-8549-2be25fa3326e")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 111.76 33.02 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
   (symbol
     (lib_id "Device:R")
-    (at 129.54 53.34 0)
+    (at 129.54 55.88 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -1915,7 +1915,7 @@
     (dnp no)
     (uuid "70453da2-de04-599f-a5ff-0d871216d1f5")
     (property "Reference" "R5"
-      (at 129.54 48.03 0)
+      (at 129.54 50.57 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1923,7 +1923,7 @@
       )
     )
     (property "Value" "220"
-      (at 129.54 58.65 0)
+      (at 129.54 61.19 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1931,7 +1931,7 @@
       )
     )
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-      (at 129.54 53.34 0)
+      (at 129.54 55.88 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1940,7 +1940,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 129.54 53.34 0)
+      (at 129.54 55.88 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1949,7 +1949,7 @@
       )
     )
     (property "Description" "Resistor"
-      (at 129.54 53.34 0)
+      (at 129.54 55.88 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1974,18 +1974,18 @@
   )
   (wire
     (pts
+      (xy 129.54 52.07)
       (xy 129.54 49.53)
-      (xy 129.54 46.99)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "c906f8d6-94b2-512b-8f86-97922d486e5f")
+    (uuid "49c6bbb0-37c3-52c0-b9d0-d956f20ebfa6")
   )
   (global_label "MIDI_IN_R"
     (shape passive)
-    (at 129.54 46.99 90)
+    (at 129.54 49.53 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -1995,7 +1995,7 @@
     )
     (uuid "97ca37bd-0ef0-59c4-a00b-dfa13c791f65")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 129.54 46.99 0)
+      (at 129.54 49.53 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2006,18 +2006,18 @@
   )
   (wire
     (pts
-      (xy 129.54 57.15)
       (xy 129.54 59.69)
+      (xy 129.54 62.23)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "533fdd3e-ffea-5fd0-9f6f-96447a1a242e")
+    (uuid "929877d4-881b-5327-83b2-7580bb0749b8")
   )
   (global_label "OPTO_A"
     (shape passive)
-    (at 129.54 59.69 270)
+    (at 129.54 62.23 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2027,7 +2027,7 @@
     )
     (uuid "1c9d91a7-561e-564a-82ac-34dc1dff0fd7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 129.54 59.69 0)
+      (at 129.54 62.23 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2038,7 +2038,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 152.4 35.56 0)
+    (at 152.4 38.1 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -2046,7 +2046,7 @@
     (dnp no)
     (uuid "1a7286c2-6b06-5d46-b617-f0555c898c3c")
     (property "Reference" "D66"
-      (at 152.4 31.52 0)
+      (at 152.4 34.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2054,7 +2054,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 152.4 39.6 0)
+      (at 152.4 42.14 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2062,7 +2062,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 152.4 35.56 0)
+      (at 152.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2071,7 +2071,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 152.4 35.56 0)
+      (at 152.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2080,7 +2080,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 152.4 35.56 0)
+      (at 152.4 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2105,18 +2105,18 @@
   )
   (wire
     (pts
-      (xy 148.59 35.56)
-      (xy 146.05 35.56)
+      (xy 148.59 38.1)
+      (xy 146.05 38.1)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "44be84cf-89b6-5dd9-88d2-1fd24a77cc53")
+    (uuid "7b7ee29f-ce39-5c42-84ee-45e79ffd14aa")
   )
   (global_label "OPTO_A"
     (shape passive)
-    (at 146.05 35.56 180)
+    (at 146.05 38.1 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2126,7 +2126,7 @@
     )
     (uuid "daa4f11b-24d8-5ab7-aef9-549777d15986")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 146.05 35.56 0)
+      (at 146.05 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2137,18 +2137,18 @@
   )
   (wire
     (pts
-      (xy 156.21 35.56)
-      (xy 158.75 35.56)
+      (xy 156.21 38.1)
+      (xy 158.75 38.1)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "5625ef37-55c0-5c37-a44a-79e509f363ac")
+    (uuid "d6682437-cf1f-5b96-94bd-13f014a3c79f")
   )
   (global_label "MIDI_IN_T"
     (shape passive)
-    (at 158.75 35.56 0)
+    (at 158.75 38.1 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2158,7 +2158,7 @@
     )
     (uuid "2564c604-b327-5b57-8425-ce09d61ecdff")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 158.75 35.56 0)
+      (at 158.75 38.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2169,7 +2169,7 @@
   )
   (symbol
     (lib_id "Device:R")
-    (at 177.8 50.8 0)
+    (at 177.8 53.34 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -2177,7 +2177,7 @@
     (dnp no)
     (uuid "066b1069-47e3-5524-8ff7-f659b000accc")
     (property "Reference" "R6"
-      (at 177.8 45.49 0)
+      (at 177.8 48.03 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2185,7 +2185,7 @@
       )
     )
     (property "Value" "1k"
-      (at 177.8 56.11 0)
+      (at 177.8 58.65 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2193,7 +2193,7 @@
       )
     )
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-      (at 177.8 50.8 0)
+      (at 177.8 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2202,7 +2202,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 177.8 50.8 0)
+      (at 177.8 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2211,7 +2211,7 @@
       )
     )
     (property "Description" "Resistor"
-      (at 177.8 50.8 0)
+      (at 177.8 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2236,18 +2236,18 @@
   )
   (wire
     (pts
+      (xy 177.8 49.53)
       (xy 177.8 46.99)
-      (xy 177.8 44.45)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "f8c3f5bf-00e3-5746-a6b6-26135b048fe3")
+    (uuid "cb52fedd-51ee-5b80-afa9-bac88a3e6567")
   )
   (global_label "MIDI_RX"
     (shape passive)
-    (at 177.8 44.45 90)
+    (at 177.8 46.99 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2257,7 +2257,7 @@
     )
     (uuid "b85cbbde-e2e4-5fa5-9406-b99f63e7cb84")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 177.8 44.45 0)
+      (at 177.8 46.99 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2268,18 +2268,18 @@
   )
   (wire
     (pts
-      (xy 177.8 54.61)
       (xy 177.8 57.15)
+      (xy 177.8 59.69)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "158c79a6-49d9-53d5-b2b2-963006d44892")
+    (uuid "c1aa6c69-6a2b-5ff5-83d8-cb391cca084d")
   )
   (global_label "+3V3"
     (shape passive)
-    (at 177.8 57.15 270)
+    (at 177.8 59.69 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2289,7 +2289,7 @@
     )
     (uuid "77ef5401-9f25-5ac7-a459-7e4789fe85fb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 177.8 57.15 0)
+      (at 177.8 59.69 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2300,15 +2300,15 @@
   )
   (symbol
     (lib_id "Device:C")
-    (at 185.42 45.72 0)
+    (at 185.42 50.8 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "626e6fa5-7e6c-5080-8d63-e491410f9ba0")
-    (property "Reference" "C17"
-      (at 185.42 40.41 0)
+    (uuid "eca82b46-c6b6-5360-a64f-d99000f29149")
+    (property "Reference" "C16"
+      (at 185.42 45.49 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2316,7 +2316,7 @@
       )
     )
     (property "Value" "100nF"
-      (at 185.42 51.03 0)
+      (at 185.42 56.11 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2324,7 +2324,7 @@
       )
     )
     (property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-      (at 185.42 45.72 0)
+      (at 185.42 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2333,7 +2333,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 185.42 45.72 0)
+      (at 185.42 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2342,7 +2342,7 @@
       )
     )
     (property "Description" "Unpolarized capacitor"
-      (at 185.42 45.72 0)
+      (at 185.42 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2351,15 +2351,15 @@
       )
     )
     (pin "1"
-      (uuid "d5af47b7-7b72-512b-9db0-893bc5203a0f")
+      (uuid "e7554707-a7dd-5d6c-ad96-87d133247ed1")
     )
     (pin "2"
-      (uuid "2135e35e-bb84-5fb2-8206-df87ebcbf85a")
+      (uuid "a7545343-778f-50e0-9d60-a0baf83b0b85")
     )
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/9b53688f-e461-5bce-abf1-b6c28e4c48f4"
-          (reference "C17")
+          (reference "C16")
           (unit 1)
         )
       )
@@ -2367,18 +2367,18 @@
   )
   (wire
     (pts
-      (xy 185.42 41.91)
-      (xy 185.42 39.37)
+      (xy 185.42 46.99)
+      (xy 185.42 44.45)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "94e540a5-5c2c-526c-88bf-feaa2505d45e")
+    (uuid "8e2162d0-4f58-5842-a070-5edf51323a36")
   )
-  (global_label "+5V"
+  (global_label "+3V3"
     (shape passive)
-    (at 185.42 39.37 90)
+    (at 185.42 44.45 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2386,9 +2386,9 @@
       )
       (justify left)
     )
-    (uuid "308fdf39-cfe7-54a0-9c4a-ad3039052f38")
+    (uuid "105f2df6-6043-5071-ab8f-745048a925b2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 185.42 39.37 0)
+      (at 185.42 44.45 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2399,18 +2399,18 @@
   )
   (wire
     (pts
-      (xy 185.42 49.53)
-      (xy 185.42 52.07)
+      (xy 185.42 54.61)
+      (xy 185.42 57.15)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "e366b094-f9a3-5c4d-87da-7bef3ee6b697")
+    (uuid "76bd7d1c-b07e-5c88-b220-b7ce76ba3c38")
   )
   (global_label "GND"
     (shape passive)
-    (at 185.42 52.07 270)
+    (at 185.42 57.15 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2418,9 +2418,9 @@
       )
       (justify right)
     )
-    (uuid "fe83970f-93d0-50e6-bc5b-6df17c2088c5")
+    (uuid "22ce7d4f-70b8-52f2-9413-33cecceb24bb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 185.42 52.07 0)
+      (at 185.42 57.15 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2431,7 +2431,7 @@
   )
   (symbol
     (lib_id "Device:R")
-    (at 195.58 48.26 0)
+    (at 195.58 50.8 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -2439,7 +2439,7 @@
     (dnp no)
     (uuid "8199cfd8-44b9-5330-954e-35eba6887d02")
     (property "Reference" "R7"
-      (at 195.58 42.95 0)
+      (at 195.58 45.49 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2447,7 +2447,7 @@
       )
     )
     (property "Value" "33"
-      (at 195.58 53.57 0)
+      (at 195.58 56.11 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2455,7 +2455,7 @@
       )
     )
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-      (at 195.58 48.26 0)
+      (at 195.58 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2464,7 +2464,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 195.58 48.26 0)
+      (at 195.58 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2473,7 +2473,7 @@
       )
     )
     (property "Description" "Resistor"
-      (at 195.58 48.26 0)
+      (at 195.58 50.8 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2498,18 +2498,18 @@
   )
   (wire
     (pts
+      (xy 195.58 46.99)
       (xy 195.58 44.45)
-      (xy 195.58 41.91)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "b500fdf4-65cd-581e-ae52-3249dff89426")
+    (uuid "60879d2e-f3f8-530b-9244-dadf3fc7e0ee")
   )
   (global_label "+3V3"
     (shape passive)
-    (at 195.58 41.91 90)
+    (at 195.58 44.45 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2519,7 +2519,7 @@
     )
     (uuid "0533e046-d5be-5f1c-98cd-106f38668b78")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 195.58 41.91 0)
+      (at 195.58 44.45 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2530,18 +2530,18 @@
   )
   (wire
     (pts
-      (xy 195.58 52.07)
       (xy 195.58 54.61)
+      (xy 195.58 57.15)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "85212721-7599-538a-aae6-1123e3fc33b3")
+    (uuid "40e85c13-0b3e-5a47-92cc-d04f7d6eb105")
   )
   (global_label "MIDI_OUT_R"
     (shape passive)
-    (at 195.58 54.61 270)
+    (at 195.58 57.15 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2551,7 +2551,7 @@
     )
     (uuid "8fffad76-0dd6-54af-9813-f31e53c05bb9")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 195.58 54.61 0)
+      (at 195.58 57.15 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2562,7 +2562,7 @@
   )
   (symbol
     (lib_id "Device:R")
-    (at 205.74 50.8 0)
+    (at 205.74 53.34 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -2570,7 +2570,7 @@
     (dnp no)
     (uuid "dd60803c-0ba2-5c4f-a97b-6715844b4674")
     (property "Reference" "R8"
-      (at 205.74 45.49 0)
+      (at 205.74 48.03 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2578,7 +2578,7 @@
       )
     )
     (property "Value" "10"
-      (at 205.74 56.11 0)
+      (at 205.74 58.65 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2586,7 +2586,7 @@
       )
     )
     (property "Footprint" "Resistor_SMD:R_0603_1608Metric"
-      (at 205.74 50.8 0)
+      (at 205.74 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2595,7 +2595,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 205.74 50.8 0)
+      (at 205.74 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2604,7 +2604,7 @@
       )
     )
     (property "Description" "Resistor"
-      (at 205.74 50.8 0)
+      (at 205.74 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2629,18 +2629,18 @@
   )
   (wire
     (pts
+      (xy 205.74 49.53)
       (xy 205.74 46.99)
-      (xy 205.74 44.45)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "392f0661-c673-5928-9555-5c86cbbe1f69")
+    (uuid "c44f6d7f-a208-58d5-a06a-fbde682c66ba")
   )
   (global_label "MIDI_TX"
     (shape passive)
-    (at 205.74 44.45 90)
+    (at 205.74 46.99 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2650,7 +2650,7 @@
     )
     (uuid "3fa85c61-7a50-519d-abd7-ef1df852332f")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 205.74 44.45 0)
+      (at 205.74 46.99 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -2661,18 +2661,18 @@
   )
   (wire
     (pts
-      (xy 205.74 54.61)
       (xy 205.74 57.15)
+      (xy 205.74 59.69)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "1cb71c64-63bc-500f-9c64-1eac9a83fddb")
+    (uuid "dfc4623a-2d8b-5a63-8956-47ee947abab9")
   )
   (global_label "MIDI_OUT_T"
     (shape passive)
-    (at 205.74 57.15 270)
+    (at 205.74 59.69 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -2682,7 +2682,7 @@
     )
     (uuid "10ef07d6-f3c7-5e90-9f61-2e5cf8137cba")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 205.74 57.15 0)
+      (at 205.74 59.69 0)
       (effects
         (font
           (size 1.27 1.27)
