@@ -12,8 +12,11 @@
 # back (B), so a rubber keypad or dome sheet lies flat on the front, and assembly is one-sided.
 
 import csv
+import json
 import os
+import uuid
 import pcbnew
+import symlib
 from pcbnew import VECTOR2I
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,7 +70,7 @@ BY_FP = {
   'Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm': (
     'Rotary encoder with push switch, vertical, 20mm D shaft, 20 detents', 'Any (EC11 compatible)', 'EC11 with switch',
     'Any EC11-compatible encoder with push switch (Alps EC11E series or a clone): please quote the cheapest'),
-  'Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal': ('3.5mm stereo jack, through-hole', 'CUI Devices',
+  'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge': ('3.5mm stereo jack, through-hole', 'CUI Devices',
                                                           'SJ1-3523N', ''),
   'Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal': ('JST PH 4-pin side entry, through-hole', 'JST',
                                                             'S4B-PH-K-S(LF)(SN)', ''),
@@ -93,16 +96,50 @@ def catalog(fp_id, value):
   return BY_VALUE.get(value)
 
 
-def place(fp_id, ref, value, x, y, rot=0, back=False, pads=None, drop=(), hide_ref=False):
-  # drop: layers whose drawings to take out of the footprint (a jack's board-edge notch, a hole's courtyard)
+# The schematic (sch.py draws it from host/design.json): each part's symbol, and the sheet it's on. A footprint is tied
+# to its symbol by a path of fixed ids (made from the sheet's name and the reference), so KiCad can check one against
+# the other.
+SHEETS = {
+  'Power': 'power.kicad_sch',
+  'MCU': 'mcu.kicad_sch',
+  'Keys and encoders': 'keys.kicad_sch',
+  'Audio': 'audio.kicad_sch',
+  'MIDI': 'midi.kicad_sch',
+  'Screen board': 'screen.kicad_sch',
+}
+SYM_BY_FP = {
+  'Resistor_SMD': 'Device:R',
+  'Capacitor_SMD': 'Device:C',
+  'Diode_SMD': 'Diode:1N4148W',
+  'synth:KeyPad_6mm': 'Switch:SW_Push',
+  'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge': 'Connector_Audio:AudioJack3',
+  'synth:MountingHole_3.2mm_M3_NoCourtyard': 'Mechanical:MountingHole',
+  'Rotary_Encoder': 'Device:RotaryEncoder_Switch',
+  'Connector_Audio': 'Connector_Audio:AudioJack3',
+  'Connector_JST': 'Connector_Generic:Conn_01x04',
+  'Connector_PinHeader_2.54mm': 'Connector_Generic:Conn_01x04',
+  'MountingHole': 'Mechanical:MountingHole',
+}
+SYM_BY_VALUE = {
+  'CH32V203C8T6': 'MCU_WCH_RiscV:CH32V203CxTx',
+  'PCM5102A': 'Audio:PCM5102A',
+  'AP2112K-3.3': 'Regulator_Linear:AP2112K-3.3',
+  'HCPL-0601': 'Isolator:HCPL-0601',
+}
+SHEET = ['Keys and encoders']  # where place() puts what it places, set by each section below
+design = []
+
+
+def uid(s):
+  return str(uuid.uuid5(uuid.NAMESPACE_URL, 'esp32s3synth:' + s))
+
+
+def place(fp_id, ref, value, x, y, rot=0, back=False, pads=None, hide_ref=False, sheet=None):
   lib, name = fp_id.split(':')
   path = LIB if lib == 'synth' else KLIB + lib + '.pretty'
   fp = pcbnew.FootprintLoad(path, name)
   if fp is None:
     raise SystemExit('no footprint ' + fp_id)
-  for g in list(fp.GraphicalItems()):
-    if g.GetLayer() in drop:
-      fp.Remove(g)
   if hide_ref:
     fp.Reference().SetVisible(False)
   c = catalog(fp_id, value)
@@ -113,6 +150,28 @@ def place(fp_id, ref, value, x, y, rot=0, back=False, pads=None, drop=(), hide_r
     parts.append((ref, value, fp_id.split(':')[1], 'Bottom' if back else 'Top', tht, c))
   fp.SetReference(ref)
   fp.SetValue(value)
+  sheet = sheet or SHEET[0]
+  fp.SetPath(pcbnew.KIID_PATH('/%s/%s' % (uid('sheet:' + sheet), uid('sym:' + ref))))
+  fp.SetSheetname(sheet)
+  fp.SetSheetfile(SHEETS[sheet])
+  # as KiCad's "update from schematic" would leave it: the library, the symbol's datasheet and description
+  sym_id = SYM_BY_VALUE.get(value) or SYM_BY_FP.get(fp_id) or SYM_BY_FP[lib]
+  sym = symlib.symbol(sym_id)
+  fields = symlib.props(sym)
+  fp.SetFPID(pcbnew.LIB_ID(lib, name))
+  for k in ('Datasheet', 'Description'):
+    fp.SetField(k, fields.get(k, ''))
+  pins = {p[0]: p for u in symlib.pins_of(sym).values() for p in u}
+  pad_nets = {}
+  for p in fp.Pads():
+    n = p.GetNumber()
+    if n:
+      pad_nets[n] = (pads or {}).get(n)
+      if not pad_nets[n] and n in pins:
+        pads = dict(pads or {})
+        pads[n] = symlib.unconnected_net(ref, pins[n])  # the schematic's no-connect flag gives it this net
+  design.append({'ref': ref, 'value': value, 'footprint': fp_id, 'symbol': sym_id, 'sheet': sheet, 'pins': pad_nets,
+                 'dnp': ref == 'J7', 'in_bom': ref != 'J7' and not fp.IsExcludedFromBOM()})
   board.Add(fp)
   fp.SetPosition(pt(x, y))
   fp.SetOrientationDegrees(rot)
@@ -274,6 +333,7 @@ for k, (label, x, y, silk) in enumerate(switches):
   key(label.replace('#', 's'), x, y, 3 + k // 8, k % 8, silk, dy=4.6 if y == BLACK_Y else 5.2)
 
 # ---------------------------------------------------------------------------------------------- the MCU ---
+SHEET[0] = 'MCU'
 # CH32V203C8T6 (LQFP48, the STM32F103C8 pinout). Rows PA0-PA7, columns PB0 PB1 PB10-PB15 PA8, I2C1 (slave) PB6/PB7,
 # INT (to the ESP32, open drain, active low) PB8, the DAC's soft mute PB9, SWD PA13/PA14 (WCH-LinkE)
 COL_PINS = ['18', '19', '21', '22', '25', '26', '27', '28', '29']
@@ -312,9 +372,11 @@ swd = place('Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', 'J7', 
       pads={'1': '+3V3', '2': 'SWDIO', '3': 'SWCLK', '4': 'GND'})
 swd.SetExcludedFromPosFiles(True)  # pads only: not fitted
 swd.SetExcludedFromBOM(True)
+swd.SetDNP(True)
 text('SWD: 3V3 DIO CLK GND', 132, 47.5, 0.8)
 
 # --------------------------------------------------------------------------------------- the screen board ---
+SHEET[0] = 'Screen board'
 # Cables (JST PH 2.0, 4 pins) to the screen board's ports. Its pins, from its silkscreen (check the order on yours,
 # and that the cable isn't crossed, before powering up):
 #   I2C   3.3V GND IO15(SCL) IO16(SDA)   the touch panel's bus too; its 3.3V isn't used here (this board has its own)
@@ -331,17 +393,21 @@ text('IO', 115, 35, 0.8)
 text('UART', 99, 67, 0.8)
 
 # screen standoffs, for each size
+nh = 4
 for size, (dx, dy) in SCREENS.items():
   for sx in (-1, 1):
     for sy in (-1, 1):
-      place('MountingHole:MountingHole_3.2mm_M3', 'H%s%s%s' % (size, 'LR'[sx > 0], 'TB'[sy > 0]), 'M3 ' + size,
-            SX + sx * dx / 2, SY + sy * dy / 2, drop=(pcbnew.F_CrtYd, pcbnew.B_CrtYd), hide_ref=True)
+      nh += 1
+      # (no courtyard: the sizes' holes are close, but only one size is ever fitted)
+      place('synth:MountingHole_3.2mm_M3_NoCourtyard', 'H%d' % nh, 'M3 ' + size + '"',
+            SX + sx * dx / 2, SY + sy * dy / 2, hide_ref=True)
   text(size + '"', SX - dx / 2 + 4.5, SY - dy / 2, 0.8)
 # the host board's own
 for i, (x, y) in enumerate([(4.5, 4.5), (W - 4.5, 4.5), (4.5, H - 4.5), (W - 4.5, H - 4.5)]):
   place('MountingHole:MountingHole_3.2mm_M3', 'H%d' % (i + 1), 'M3', x, y, hide_ref=True)
 
 # ------------------------------------------------------------------------------------------------- power ---
+SHEET[0] = 'Power'
 # 5V (the screen board's UART port) -> AP2112K-3.3 (600mA, quiet enough for the DAC)
 place('Package_TO_SOT_SMD:SOT-23-5', 'U3', 'AP2112K-3.3', 88, 62, back=True,
       pads={'1': '+5V', '2': 'GND', '3': '+5V', '5': '+3V3'})
@@ -349,6 +415,7 @@ cap('1uF', 84, 62, '+5V', rot=90)
 cap('10uF', 92, 62, '+3V3', rot=90, big=True)
 
 # ----------------------------------------------------------------------------------------------- the DAC ---
+SHEET[0] = 'Audio'
 # PCM5102A: I2S (its own clock from BCK: SCK to ground), 2.1Vrms out, through an RC to the jack
 DX, DY = 128, 30
 place('Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm', 'U2', 'PCM5102A', DX, DY, back=True, pads={
@@ -368,14 +435,15 @@ cap('2.2nF', DX - 3, DY - 11, 'OUT_L')
 cap('2.2nF', DX + 3, DY - 11, 'OUT_R')
 
 # ----------------------------------------------------------------------------------------------- jacks ---
+SHEET[0] = 'MIDI'
 # 3.5mm TRS on the back edge (CUI SJ1-3523N: the plug goes in at the footprint's +y, so turned 180; its nose sticks
 # out 1.8 past the edge)
-JACK = 'Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal'
+JACK = 'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge'  # KiCad's, without its edge notch
 JY = 4.5
-JD = dict(drop=(pcbnew.Edge_Cuts,), hide_ref=True)
+JD = dict(hide_ref=True)
 place(JACK, 'J4', 'MIDI IN', 74, JY, 180, pads={'T': 'MIDI_IN_T', 'R': 'MIDI_IN_R'}, **JD)
 place(JACK, 'J5', 'MIDI OUT', 90, JY, 180, pads={'T': 'MIDI_OUT_T', 'R': 'MIDI_OUT_R', 'S': 'GND'}, **JD)
-place(JACK, 'J6', 'OUT', 128, JY, 180, pads={'T': 'OUT_L', 'R': 'OUT_R', 'S': 'GND'}, **JD)
+place(JACK, 'J6', 'OUT', 128, JY, 180, pads={'T': 'OUT_L', 'R': 'OUT_R', 'S': 'GND'}, sheet='Audio', **JD)
 for s, x in [('MIDI IN', 74), ('MIDI OUT', 90), ('OUT', 128)]:
   text(s, x, 15, 1.0)
 
@@ -395,6 +463,10 @@ res('10', 90, 16 + 7, 'MIDI_TX', 'MIDI_OUT_T')
 text('esp32s3synth host v0.1', SX, SY + 26, 1.2, back=True)
 
 pcbnew.SaveBoard(OUT, board)
+
+# for sch.py
+with open(os.path.join(HERE, 'host', 'design.json'), 'w') as f:
+  json.dump({'sheets': SHEETS, 'parts': design, 'uid': {s: uid('sheet:' + s) for s in SHEETS}}, f, indent=1)
 
 # PCBWay's BOM: one line per part number
 groups = {}

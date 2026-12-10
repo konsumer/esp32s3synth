@@ -12,8 +12,9 @@ and connects by three 4-pin JST PH 2.0 cables.
 - MIDI in and out on 3.5mm TRS (type A), straight to the ESP32's UART
 - every SMD part is on the back: one-sided assembly, and nothing under the keypad
 
-The board is made by code: `gen.py` places it, Freerouting routes it, `route.py` pours ground. Edit `gen.py`, not the
-`.kicad_pcb`, which is regenerated each time.
+The board is made by code: `gen.py` places it, `sch.py` draws its schematic from the same parts and nets, Freerouting
+routes it, `route.py` pours ground. Edit `gen.py`, not the `.kicad_*` files, which are regenerated each time. The build
+fails on an ERC error, and its DRC checks the board against the schematic (`host-schematic.pdf` is the one to read).
 
 ```sh
 hw/build.sh place   # place and render only
@@ -47,6 +48,7 @@ TXD carries the ESP32's boot messages, so it goes to the DAC (muted until the MC
 | `host-gerbers.zip` | the PCB (copper, mask, silkscreen, paste, outline, drills) |
 | `host-bom.csv` | assembly: PCBWay's BOM columns, one line per part number (19 lines, 109 parts) |
 | `host-pos.csv` | assembly: centroid/placement, both sides (95 SMD on the bottom, 14 through-hole on the top) |
+| `host-schematic.pdf` | the schematic: power, MCU, keys and encoders, audio, MIDI, the screen board's cables |
 | `drc.rpt` | KiCad's check (left: the jacks' noses past the edge, on purpose, and J3's GND has one thermal spoke) |
 
 PCB options (anything not listed: the default):

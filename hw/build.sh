@@ -1,5 +1,6 @@
 #!/bin/sh
-# The host board, from scratch: place (gen.py), route (Freerouting), pour ground, check, and the files to order it.
+# The host board, from scratch: place (gen.py), its schematic (sch.py), route (Freerouting), pour ground, check, and
+# the files to order it.
 #
 #   hw/build.sh          all of it
 #   hw/build.sh place    only gen.py and the renders (no Freerouting needed)
@@ -18,6 +19,10 @@ OUT=host/out
 
 mkdir -p $OUT
 "$PY" gen.py
+# the schematic, from the same parts and nets; an ERC error stops the build
+"$PY" sch.py
+"$CLI" sch erc --exit-code-violations -o $OUT/erc.rpt host/host.kicad_sch || { echo "ERC: see $OUT/erc.rpt"; exit 1; }
+"$CLI" sch export pdf -o $OUT/host-schematic.pdf host/host.kicad_sch
 
 if [ "$1" != "place" ]; then
   if [ -z "$FREEROUTING" ]; then
@@ -34,7 +39,8 @@ if [ "$1" != "place" ]; then
   "$PY" route.py export $PCB $OUT/host.dsn
   $FREEROUTING -de $OUT/host.dsn -do $OUT/host.ses -mp 30 --gui.enabled=false
   "$PY" route.py import $PCB $OUT/host.ses
-  "$CLI" pcb drc --exit-code-violations -o $OUT/drc.rpt $PCB || echo "DRC: see $OUT/drc.rpt"
+  # with the board checked against the schematic
+  "$CLI" pcb drc --schematic-parity --exit-code-violations -o $OUT/drc.rpt $PCB || echo "DRC: see $OUT/drc.rpt"
 
   # PCBWay: gerbers and drills (zipped), the placement file (both sides: SMD on the back, THT on the top), and the
   # BOM (gen.py writes it)

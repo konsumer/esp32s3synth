@@ -5,3 +5,4 @@ hw/host/*-backups/
 *.lck
 __pycache__/
 .DS_Store
+hw/host/design.json

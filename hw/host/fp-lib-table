@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "synth")(type "KiCad")(uri "${KIPRJMOD}/../lib/synth.pretty")(options "")(descr "esp32s3synth's own footprints"))
+)
