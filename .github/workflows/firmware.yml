@@ -1,0 +1,62 @@
+# Builds both firmwares: the CH32V203's first (the ESP32's carries it), then the ESP32's, merged into one image to
+# flash at 0x0. Each run keeps them as an artifact; a tag (v*) makes a release with them.
+name: firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['fw/**', '.github/workflows/firmware.yml']
+  pull_request:
+    paths: ['fw/**', '.github/workflows/firmware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('fw/esp32/platformio.ini', 'fw/ch32/platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Tools
+        run: |
+          pip install platformio "esptool>=4.8,<5"
+          pio pkg install -g -p https://github.com/Community-PIO-CH32V/platform-ch32v.git
+
+      - name: CH32V203 firmware
+        run: pio run -d fw/ch32
+
+      - name: ESP32-S3 firmware
+        run: pio run -d fw/esp32
+
+      - name: One image to flash
+        run: |
+          mkdir -p dist
+          B=fw/esp32/.pio/build/synth
+          esptool.py --chip esp32s3 merge_bin -o dist/esp32s3synth-esp32s3.bin --flash_mode keep --flash_size 16MB \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0x10000 $B/firmware.bin
+          cp fw/ch32/.pio/build/ch32v203/firmware.bin dist/esp32s3synth-ch32v203.bin
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: dist/*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*

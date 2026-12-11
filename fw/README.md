@@ -15,6 +15,22 @@ the CH32V203's firmware 9KB of its 64KB.
 The hardware side of all this (pins, addresses, the codec's registers, the matrix, LINK's frames) is in
 [hw/README.md's firmware reference](../hw/README.md#firmware-reference).
 
+## Installing
+
+No tools needed: CI builds both firmwares on every change (GitHub Actions, `.github/workflows/firmware.yml`). Take
+`esp32s3synth-esp32s3.bin` from a [release](https://github.com/konsumer/esp32s3synth/releases) (or a run's `firmware` artifact, in the Actions tab):
+one image, with the CH32V203's firmware inside it. Then flash it to the screen board over its USB-C, at 0x0:
+
+- in a browser (Chrome or Edge): [esptool-js](https://espressif.github.io/esptool-js/), Connect, flash address 0x0,
+  the file, Program
+- or: `esptool.py --chip esp32s3 write_flash 0x0 esp32s3synth-esp32s3.bin`
+
+(If it won't connect: hold BOOT while plugging it in.) On its first start it sets the host board up: it programs the
+CH32V203 (a progress bar, a few seconds), then shows the test screen (below). `esp32s3synth-ch32v203.bin` is the
+CH32V203's firmware alone, for a WCH-LinkE on J7 if programming over the cable ever fails.
+
+A tag (`git tag v0.1 && git push --tags`) makes a release with both files.
+
 ## Building
 
 [PlatformIO](https://platformio.org/) (its CLI, or its VS Code extension). The CH32V203's firmware is built first:
@@ -65,10 +81,26 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 
 `gfx`, `midi` and `synth` are plain C with no ESP-IDF in them: they can be tested, or used, on a computer.
 
+## Setup and test (`esp32/main/setup.c`)
+
+What a new board needs once, and a check of every part of it:
+
+- at start, if the CH32V203 is blank or has an older firmware (`LINK_FW_VERSION`), it's programmed over the cable,
+  with a progress bar; if that fails, why, and TRY AGAIN or SKIP
+- the first time (and from SETUP, top right of the demo), the test screen:
+  - status: the screen, touch (CAL: calibrate again), the host board's codec, the CH32V203's firmware (FLASH: again),
+    the SD card, the battery, what's on the USB host port
+  - every control: a knob passes when it's turned both ways and pushed, a button or key when it's pressed. On screen
+    and on its LED: red to do, yellow half done (a knob), green done, white while held (so the LEDs' order is checked
+    too). LEDS cycles them all white, red, green, blue
+  - audio: a 440Hz tone on the speaker, the left output, the right output; the line in's and the mic's levels
+  - MIDI: LOOP sends a note out of MIDI OUT and waits for it at MIDI IN (with a cable from one to the other)
+  - the LINK header: each pin's level (pulled up)
+  - DONE: on to the demo (and it won't come up by itself again)
+
 ## The demo (`esp32/main`)
 
-It uses every part of the board, so it doubles as a check of a new board. At start it sets everything up and
-flashes the CH32V203 if needed. Then the screen shows the board's 8 knobs, 14 buttons and 27 keys as they're laid
+It uses every part of the board. The screen shows the board's 8 knobs, 14 buttons and 27 keys as they're laid
 out. Each one lights up on screen, and its LED on the board, while it's used:
 
 - the keys (on the board, on the screen, from MIDI IN or a USB-MIDI keyboard) play the synth. Its sound comes out of

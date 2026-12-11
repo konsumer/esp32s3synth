@@ -4,6 +4,7 @@
 // A request: 0x57 0xAB, the command, its data's length (2 bytes, little-endian), the data, then the sum of the
 // command, length and data (8 bits). An answer: 0x55 0xAA, the command, a status (0: done), the length (2), the data,
 // the same kind of sum. Flashed data is XORed with an 8-byte key made from the chip's UID and its ID.
+#include <stdio.h>
 #include <string.h>
 
 #include "esp_log.h"
@@ -32,6 +33,29 @@ extern const uint8_t ch32_bin_end[] asm("_binary_firmware_bin_end");
 #endif
 
 static const char* TAG = "ch32isp";
+static ch32_progress_t progress;
+static char error[80];
+
+// a failure: logged, and kept for ch32_flash_error
+#define FAIL(...)                               \
+  do {                                          \
+    snprintf(error, sizeof error, __VA_ARGS__); \
+    ESP_LOGE(TAG, "%s", error);                 \
+  } while (0)
+
+static void step(int percent, const char* what) {
+  if (progress) {
+    progress(percent, what);
+  }
+}
+
+void ch32_flash_progress(ch32_progress_t cb) {
+  progress = cb;
+}
+
+const char* ch32_flash_error(void) {
+  return error;
+}
 
 // a request; its answer's data into ans (up to max). Returns its length, or -1 (no answer, or it said no).
 static int isp(uint8_t cmd, const uint8_t* d, int n, uint8_t* ans, int max, int ms) {
@@ -78,9 +102,11 @@ bool ch32_flash(const uint8_t* bin, int len) {
   }
 #endif
   if (!bin || len <= 0 || len > FLASH_MAX) {
-    ESP_LOGE(TAG, "no firmware to flash (build fw/ch32, then this)");
+    FAIL("no firmware to flash (build fw/ch32, then this)");
     return false;
   }
+  error[0] = 0;
+  step(0, "starting its bootloader");
   link_uart(ISP_BAUD);
   link_reset(true);
   uint8_t a[64];
@@ -90,7 +116,7 @@ bool ch32_flash(const uint8_t* bin, int len) {
   uint8_t id[18] = {0, 0};
   memcpy(id + 2, "MCU ISP & WCH.CN", 16);
   if (isp(ISP_IDENTIFY, id, sizeof id, a, sizeof a, 100) < 2) {
-    ESP_LOGE(TAG, "no answer from its bootloader");
+    FAIL("no answer from its bootloader");
     goto done;
   }
   uint8_t chip = a[0], family = a[1];
@@ -100,11 +126,11 @@ bool ch32_flash(const uint8_t* bin, int len) {
   uint8_t rc[2] = {0x1F, 0x00};
   int n = isp(ISP_READ_CONFIG, rc, 2, a, sizeof a, 100);
   if (n < 26) {
-    ESP_LOGE(TAG, "no configuration");
+    FAIL("no configuration");
     goto done;
   }
   if (a[2] != 0xA5) {
-    ESP_LOGE(TAG, "read protected (RDPR 0x%02x): unprotect it with a WCH-LinkE (J7) first", a[2]);
+    FAIL("read protected (RDPR 0x%02x): unprotect it with a WCH-LinkE (J7) first", a[2]);
     goto done;
   }
   uint8_t key[8], uid_sum = 0;
@@ -120,15 +146,16 @@ bool ch32_flash(const uint8_t* bin, int len) {
     ksum += key[i];
   }
   if (isp(ISP_KEY, seed, sizeof seed, a, sizeof a, 100) < 1 || a[0] != ksum) {
-    ESP_LOGE(TAG, "key not accepted");
+    FAIL("key not accepted");
     goto done;
   }
 
   // erase (1KB sectors), then program and verify, CHUNK bytes at a time: the address (4), a pad byte, the data
+  step(5, "erasing");
   int sectors = (len + 1023) / 1024;
   uint8_t e[4] = {(uint8_t)sectors, (uint8_t)(sectors >> 8), 0, 0};
   if (isp(ISP_ERASE, e, 4, a, sizeof a, 2000) < 0) {
-    ESP_LOGE(TAG, "erase failed");
+    FAIL("erase failed");
     goto done;
   }
   for (int pass = 0; pass < 2; pass++) {
@@ -145,8 +172,11 @@ bool ch32_flash(const uint8_t* bin, int len) {
       for (int i = 0; i < padded; i++) {
         d[5 + i] = (i < k ? bin[at + i] : 0xFF) ^ key[i % 8];
       }
+      if ((at / CHUNK) % 16 == 0) {
+        step(10 + (pass ? 45 : 0) + 45 * at / len, pass ? "verifying" : "writing");
+      }
       if (isp(cmd, d, 5 + padded, a, sizeof a, 200) < 1 || a[0] != 0) {
-        ESP_LOGE(TAG, "%s failed at 0x%x", pass ? "verify" : "program", at);
+        FAIL("%s failed at 0x%x", pass ? "verify" : "program", at);
         goto done;
       }
     }
@@ -158,10 +188,19 @@ bool ch32_flash(const uint8_t* bin, int len) {
   uint8_t end[1] = {0};
   isp(ISP_END, end, 1, a, sizeof a, 100);
   ESP_LOGI(TAG, "flashed %d bytes", len);
+  step(100, "done");
   ok = true;
 
 done:
   link_uart(LINK_BAUD);
   link_reset(false);
   return ok;
+}
+
+bool ch32_have_firmware(void) {
+#if HAVE_CH32_BIN
+  return true;
+#else
+  return false;
+#endif
 }

@@ -7,7 +7,8 @@
 // reset it. Buttons: A/B octave down/up, C the next wave, D monitor the line in, E sync out on/off, F all notes off.
 // The LINK header (the CH32V203's spare pins): PB8 is a CV out (PWM) following the cutoff; the others are inputs,
 // their changes shown with the MIDI messages. (They can be I2C, SPI, a UART and ADC inputs too: see link.h.)
-// Hold BOOT while it starts to calibrate the touch panel again.
+// Setup (setup.c): the CH32V203 is flashed (with its progress on screen) when it's blank or older, and the test
+// screen runs the first time, and from SETUP. Hold BOOT while it starts to calibrate the touch panel again.
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +32,7 @@
 #include "nvs_flash.h"
 #include "rgb.h"
 #include "sdcard.h"
+#include "setup.h"
 #include "synth.h"
 #include "touch.h"
 #include "ui.h"
@@ -42,6 +44,8 @@ static QueueHandle_t notes;  // note events for the audio task: (note | on << 7)
 static ui_state_t ui;
 static volatile bool host, monitor;
 static volatile float peak_in[2], peak_mic;
+static volatile int tone;  // setup's test tones (TONE_*)
+static setup_env_t env;
 static int octave, wave = WAVE_SAW;
 static uint8_t leds[LINK_LEDS_N][3];
 static bool leds_changed = true, redraw = true;
@@ -85,6 +89,21 @@ static void audio_cb(audio_dev_t dev, const int16_t* in, int16_t* out, int frame
       }
     }
     synth_render(&synth, out, frames);
+  }
+  // setup's test tones: 440Hz, on the speaker, or the host board's left or right
+  static float phase[2];
+  int t = tone, mask = dev == AUDIO_ONBOARD ? (t & TONE_SPEAKER ? 3 : 0) : (t & TONE_OUT_L ? 1 : 0) | (t & TONE_OUT_R ? 2 : 0);
+  if (mask) {
+    for (int i = 0; i < frames; i++) {
+      int16_t v = (int16_t)(sinf(phase[dev] * 6.2831853f) * 8000);
+      phase[dev] += 440.0f / AUDIO_RATE;
+      phase[dev] -= phase[dev] >= 1;
+      for (int c = 0; c < 2; c++) {
+        if (mask >> c & 1) {
+          out[2 * i + c] = v;
+        }
+      }
+    }
   }
 }
 
@@ -263,6 +282,22 @@ static void turn(int k, int detents) {
   }
 }
 
+// the demo's LEDs, and the LINK header's pins
+static void start_board(void) {
+  for (int i = 0; i < LINK_LEDS_N; i++) {
+    memcpy(leds[i], i < LINK_KNOBS ? (uint8_t[]){0, 0, 0} : i < LINK_SW_FIRST_KEY ? (uint8_t[]){8, 8, 8}
+                                                                                  : (uint8_t[]){0, 0, 12},
+           3);
+  }
+  // the LINK header's spare pins: PB8 a CV out (PWM: through an RC filter) following the cutoff, the rest inputs pulled up
+  if (ui.ch32) {
+    for (int p = 0; p < LINK_SPARE_PINS; p++) {
+      link_pin_mode(p, p == LINK_PIN_PB8 ? LINK_MODE_PWM : LINK_MODE_INPUT_PULLUP);
+    }
+  }
+  leds_changed = true;
+}
+
 // ------------------------------------------------------------------------------------------------ start ---
 
 void app_main(void) {
@@ -310,22 +345,19 @@ void app_main(void) {
     gpio_set_level(PIN_AMP_EN, 0);  // the speaker on (with the host board, its jack is the output)
   }
 
-  // the CH32V203: flashed if it's blank or an older firmware
+  // setup: the CH32V203 flashed if it's blank or an older firmware (on screen), then the test screen the first time
+  env = (setup_env_t){.lcd = ui.lcd, .touch = touch, .host = host, .sd = ui.sd, .sd_mb = ui.sd_mb, .ch32 = &ui.ch32, .ch32_version = &ui.ch32_version, .tone = &tone, .peak_in = peak_in, .peak_mic = &peak_mic};
   if (host) {
-    ui.ch32 = link_start(true);
+    ui.ch32 = link_start(false);
     ui.ch32_version = link_version();
-  }
-  for (int i = 0; i < LINK_LEDS_N; i++) {
-    memcpy(leds[i], i < LINK_KNOBS ? (uint8_t[]){0, 0, 0} : i < LINK_SW_FIRST_KEY ? (uint8_t[]){8, 8, 8}
-                                                                                  : (uint8_t[]){0, 0, 12},
-           3);
-  }
-  // the LINK header's spare pins: PB8 a CV out (PWM: through an RC filter) following the cutoff, the rest inputs pulled up
-  if (ui.ch32) {
-    for (int p = 0; p < LINK_SPARE_PINS; p++) {
-      link_pin_mode(p, p == LINK_PIN_PB8 ? LINK_MODE_PWM : LINK_MODE_INPUT_PULLUP);
+    if ((!ui.ch32 || ui.ch32_version != LINK_FW_VERSION) && ch32_have_firmware()) {
+      setup_flash(&env);
     }
   }
+  if (!setup_done()) {
+    setup_run(&env);
+  }
+  start_board();
   memcpy(ui.knob, KNOB_DEFAULT, sizeof ui.knob);
   memcpy(ui.knob_name, KNOB_NAMES, sizeof ui.knob_name);
   ui.wave = wave;
@@ -405,6 +437,9 @@ void app_main(void) {
       } else if (hit == 201) {
         sync_set(!ui.sync);
         redraw = true;
+      } else if (hit == 300) {
+        setup_run(&env);
+        start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
       }
       touched = hit;
     }

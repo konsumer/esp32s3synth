@@ -78,15 +78,34 @@ static bool is_down(const ui_state_t* s, int id) {
   return s->down[id / 8] >> (id % 8) & 1;
 }
 
-static void meter(int x, int y, const char* label, float v) {
+void ui_meter(int x, int y, int w, const char* label, float v) {
   gfx_text(x, y, label, 1, GRAY);
-  int w = X(110), fill = (int)(fminf(v, 1) * w);
-  gfx_rect(X(40), y, w + 2, 7, GRAY);
-  gfx_fill_rect(X(40) + 1, y + 1, fill, 5, v > 0.9f ? RED : v > 0.5f ? YELLOW
-                                                                     : GREEN);
+  int bx = x + X(38), bw = w - X(38) - 2, fill = (int)(fminf(v, 1) * bw);
+  gfx_rect(bx, y, bw + 2, 7, GRAY);
+  gfx_fill_rect(bx + 1, y + 1, fill, 5, v > 0.9f ? RED : v > 0.5f ? YELLOW
+                                                                  : GREEN);
 }
 
-static void button(int x, int y, int w, int h, const char* label, bool on) {
+void ui_present(void) {
+  send();
+}
+
+int ui_x(int v) {
+  return X(v);
+}
+
+int ui_y(int v) {
+  return Y(v);
+}
+
+static void setup_box(int* x, int* y, int* w, int* h) {
+  *x = W - X(44);
+  *y = 1;
+  *w = X(42);
+  *h = Y(13);
+}
+
+void ui_button(int x, int y, int w, int h, const char* label, bool on) {
   gfx_round_rect(x, y, w, h, 3, on ? ORANGE : DARK, true);
   gfx_text(x + (w - gfx_text_width(label, 1)) / 2, y + (h - 7) / 2, label, 1, on ? BLACK : WHITE);
 }
@@ -97,25 +116,24 @@ void ui_draw(const ui_state_t* s) {
 
   // the status line
   char st[96];
-  snprintf(st, sizeof st, "%s  %s  CH32 %s  SD %s  %.2fV%s", s->lcd, s->host ? "HOST" : "no host",
-           s->ch32 ? "ok" : "--", s->sd ? "ok" : "--", s->battery, s->touch_cal ? "" : "  (BOOT: calibrate)");
+  snprintf(st, sizeof st, "%s  %s  CH32 %s  SD %s  %.2fV", s->lcd, s->host ? "HOST" : "no host",
+           s->ch32 ? "ok" : "--", s->sd ? "ok" : "--", s->battery);
   gfx_text(2, 3, st, 1, CYAN);
-  if (s->ch32) {
-    gfx_printf(W - X(30), 3, 1, GRAY, "v%d", s->ch32_version);
-  }
+  setup_box(&x, &y, &w, &h);
+  ui_button(x, y, w, h, "SETUP", false);
 
   // the synth: waves, levels, toggles, MIDI
   for (int i = 0; i < 4; i++) {
     wave_box(i, &x, &y, &w, &h);
-    button(x, y, w, h, WAVES[i], s->wave == i);
+    ui_button(x, y, w, h, WAVES[i], s->wave == i);
   }
-  meter(X(2), Y(38), "IN L", s->level_in[0]);
-  meter(X(2), Y(48), "IN R", s->level_in[1]);
-  meter(X(2), Y(58), "MIC", s->level_mic);
+  ui_meter(X(2), Y(38), X(152), "IN L", s->level_in[0]);
+  ui_meter(X(2), Y(48), X(152), "IN R", s->level_in[1]);
+  ui_meter(X(2), Y(58), X(152), "MIC", s->level_mic);
   toggle_box(0, &x, &y, &w, &h);
-  button(x, y, w, h, "MONITOR IN", s->monitor);
+  ui_button(x, y, w, h, "MONITOR IN", s->monitor);
   toggle_box(1, &x, &y, &w, &h);
-  button(x, y, w, h, "SYNC OUT", s->sync);
+  ui_button(x, y, w, h, "SYNC OUT", s->sync);
   gfx_text(X(2), Y(90), "MIDI", 1, GRAY);
   for (int i = 0; i < 4; i++) {
     gfx_text(X(32), Y(90 + i * 10), s->midi[i], 1, i ? GRAY : WHITE);
@@ -139,7 +157,7 @@ void ui_draw(const ui_state_t* s) {
     char l[2] = {(char)('A' + b), 0};
     x = X(166 + 21 * (b % 7));
     y = Y(110 + 18 * (b / 7));
-    button(x, y, X(18), Y(14), l, is_down(s, LINK_SW_BUTTON(b)));
+    ui_button(x, y, X(18), Y(14), l, is_down(s, LINK_SW_BUTTON(b)));
   }
 
   // the keys: white, then black over them
@@ -162,6 +180,10 @@ void ui_draw(const ui_state_t* s) {
 
 int ui_hit(int px, int py) {
   int x, y, w, h;
+  setup_box(&x, &y, &w, &h);
+  if (in(px, py, x, y, w, h)) {
+    return 300;
+  }
   for (int pass = 1; pass >= 0; pass--) {  // (black keys first: they're on top)
     for (int n = 0; n < 27; n++) {
       key_box(n, &x, &y, &w, &h);

@@ -84,3 +84,10 @@ void link_reset(bool boot);
 // Flashes the CH32V203 with bin (its ROM's bootloader, over LINK), then starts it. NULL: this firmware's. Returns
 // false if it failed (it's left in its bootloader: run it again). Takes a few seconds.
 bool ch32_flash(const uint8_t* bin, int len);
+// Called as ch32_flash goes (from its task): how far (0-100) and what it's doing. NULL: nothing.
+typedef void (*ch32_progress_t)(int percent, const char* what);
+void ch32_flash_progress(ch32_progress_t cb);
+// Why the last ch32_flash failed ("" if it didn't).
+const char* ch32_flash_error(void);
+// The firmware this one carries for the CH32V203 (LINK_FW_VERSION), or false if it has none (fw/ch32 not built).
+bool ch32_have_firmware(void);

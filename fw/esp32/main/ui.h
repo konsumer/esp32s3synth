@@ -27,7 +27,15 @@ typedef struct {
 void ui_init(int w, int h);
 void ui_draw(const ui_state_t* s);
 // What a touch at x, y hits: a key (its switch id), a wave (100 + wave), the monitor (200) or sync (201) toggle,
-// or -1.
+// SETUP (300), or -1.
 int ui_hit(int x, int y);
 // The 3-point touch calibration, full screen (blocks until it's done).
 void ui_calibrate(void);
+
+// For other screens (setup.c): draw with gfx, then ui_present sends what changed. ui_x/ui_y scale from the 320x240
+// layout grid to the screen.
+void ui_present(void);
+int ui_x(int v);
+int ui_y(int v);
+void ui_button(int x, int y, int w, int h, const char* label, bool on);
+void ui_meter(int x, int y, int w, const char* label, float v);  // a label, then a level bar (0-1), w wide in all
