@@ -18,6 +18,7 @@ PCB=host/host.kicad_pcb
 OUT=host/out
 
 mkdir -p $OUT
+"$PY" models.py
 "$PY" gen.py
 # the schematic, from the same parts and nets; an ERC error stops the build
 "$PY" sch.py
@@ -52,6 +53,10 @@ if [ "$1" != "place" ]; then
   "$CLI" pcb export pos --side both --format csv --units mm -o $OUT/host-pos.csv $PCB
 fi
 
+# the README's picture: a copy of the board with the 4" screen board on it (render.py)
+"$PY" render.py $PCB host/render.kicad_pcb
+"$CLI" pcb render --side top -w 2400 -h 1350 --quality high --floor --rotate '-32,0,0' --zoom 1.15 \
+  --background opaque -o render.png host/render.kicad_pcb
 "$CLI" pcb render --side top -w 2400 -h 1200 -o $OUT/top.png $PCB
 "$CLI" pcb render --side bottom -w 2400 -h 1200 -o $OUT/bottom.png $PCB
 echo "done: $OUT"

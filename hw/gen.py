@@ -5,14 +5,15 @@
 # and everything a FM-1 style synth needs around it:
 #
 #   8 encoders (with push) and 41 keys/buttons, read by a CH32V203 as an 8x9 diode matrix, on I2C (screen's I2C port)
-#   PCM5102A stereo DAC (I2S from the screen's I/O and UART ports) to a 3.5mm line/headphone out
-#   MIDI in and out on 3.5mm TRS (type A) to the ESP32 directly
+#   ES8388 codec (I2S on the screen's I/O and UART ports, set up over I2C): 3.5mm headphone/line out and line in
+#   MIDI in and out on 3.5mm TRS (type A), on the CH32V203's UART (to the ESP32 over I2C)
 #
 # Origin top-left, y down, mm. Top (F) side: key contacts, encoders, jacks, cable connectors. Every SMD part is on the
 # back (B), so a rubber keypad or dome sheet lies flat on the front, and assembly is one-sided.
 
 import csv
 import json
+import math
 import os
 import uuid
 import pcbnew
@@ -25,14 +26,20 @@ KLIB = '/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/'
 LIB = os.path.join(HERE, 'lib', 'synth.pretty')
 
 W, H = 244, 118  # the board
-SX, SY = 104, 38  # the screen board's center (all three sizes)
-
-# the screen boards' mounting holes (3.2mm), from fm1buddy's case: centered on the board, so all three share (SX, SY)
+MODELS = '${KIPRJMOD}/../lib/synth.3dshapes/'  # models.py's
+# The screen board sits in the top-left corner, face up, its USB-C end on the left: its USB-C at the board's left
+# edge, its SD card at the top (the 2.8" and the 4"; the 3.5"'s is at its other edge). All three share the corner
+# (SCREEN_AT) and its top-left hole. Each: its size, its holes (3.2mm, from its corner) and how far it's moved from
+# SCREEN_AT (the 3.5"'s holes are 0.5 and 0.7 in from the others': moved so its top-left one is theirs). From
+# fm1buddy's case (LCDwiki's drawings).
+SCREEN_AT = (1, 1)
 SCREENS = {
-  '2.8': (78, 42),
-  '3.5': (94.5, 47.9),
-  '4': (104.21, 53.04),
+  '2.8': ((86, 50), [(4, 4), (82, 4), (4, 46), (82, 46)], (0, 0)),
+  '3.5': ((101.5, 54.5), [(3.5, 3.3), (98, 3.3), (3.5, 51.2), (98, 51.2)], (0.5, 0.7)),
+  '4': ((112.21, 61.04), [(4, 4), (108.21, 4), (4, 57.04), (108.21, 57.04)], (0, 0)),
 }
+SCREEN_HOLES = [(SCREEN_AT[0] + m[0] + hx, SCREEN_AT[1] + m[1] + hy) for _, hs, m in SCREENS.values() for hx, hy in hs]
+SX, SY = SCREEN_AT[0] + 112.21 / 2, SCREEN_AT[1] + 61.04 / 2  # the 4"'s center
 
 
 def mm(v):
@@ -65,6 +72,7 @@ CAPS = {
   '2.2uF': ('2.2uF 16V X5R 0603', 'CL10A225KO8NNNC'),
   '2.2nF': ('2.2nF 50V C0G 0603', 'CL10C222JB8NNNC'),
   '10uF': ('10uF 25V X5R 0805', 'CL21A106KAYNNNE'),
+  '47uF': ('47uF 10V X5R 1206', 'GRM31CR61A476ME15L', 'Murata'),
 }
 BY_FP = {
   'Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm': (
@@ -78,7 +86,8 @@ BY_FP = {
 BY_VALUE = {
   '1N4148W': ('Switching diode 100V 150mA SOD-123', 'Diodes Inc', '1N4148W-7-F', ''),
   'CH32V203C8T6': ('RISC-V MCU 64K flash, LQFP-48', 'WCH', 'CH32V203C8T6', 'Blank: programmed over SWD later'),
-  'PCM5102A': ('Stereo audio DAC, I2S, TSSOP-20', 'Texas Instruments', 'PCM5102APWR', ''),
+  'ES8388': ('Stereo audio codec: ADC, DAC, headphone amp; I2S, I2C; QFN-28 4x4', 'Everest Semiconductor', 'ES8388',
+             ''),
   'HCPL-060L': ('Optocoupler 10MBd logic output, 3.3V, SOIC-8', 'Broadcom', 'HCPL-060L-500E', ''),
   'BLM18PG221SN1D': ('Ferrite bead 220R at 100MHz, 1.4A, 0603', 'Murata', 'BLM18PG221SN1D',
                      'Any 0603 bead of about 220R at 100MHz'),
@@ -92,8 +101,8 @@ def catalog(fp_id, value):
   if fp_id.startswith('Resistor_SMD:'):
     return ('Resistor %s 1%% 0603' % value, 'Yageo', 'RC0603FR-07%s' % R_MPN[value], 'Any 0603 1% equivalent')
   if fp_id.startswith('Capacitor_SMD:'):
-    d, m = CAPS[value]
-    return ('Capacitor ' + d, 'Samsung', m, 'Any equivalent')
+    c = CAPS[value]
+    return ('Capacitor ' + c[0], c[2] if len(c) > 2 else 'Samsung', c[1], 'Any equivalent')
   return BY_VALUE.get(value)
 
 
@@ -124,7 +133,7 @@ SYM_BY_FP = {
 }
 SYM_BY_VALUE = {
   'CH32V203C8T6': 'MCU_WCH_RiscV:CH32V203CxTx',
-  'PCM5102A': 'Audio:PCM5102A',
+  'ES8388': 'Audio:ES8388',
   'HCPL-060L': 'Isolator:HCPL-0601',  # (KiCad has no HCPL-060L: the 3.3V one, the same pins)
   'BLM18PG221SN1D': 'Device:FerriteBead',
 }
@@ -292,30 +301,30 @@ def encoder(label, cx, cy, i):
   rs, cs = take(2, i, label + ' push')
   a, b, s = 'ENC%d_A' % ne[0], 'ENC%d_B' % ne[0], 'ENC%d_S' % ne[0]
   # the footprint's origin is pin A; the shaft is at (7.5, 2.5) from it
-  place(ENC, 'E%d' % ne[0], 'EC11 ' + label, cx - 7.5, cy - 2.5, pads={'A': a, 'B': b, 'C': c, 'S1': s, 'S2': cs})
+  fp = place(ENC, 'E%d' % ne[0], 'EC11 ' + label, cx - 7.5, cy - 2.5, pads={'A': a, 'B': b, 'C': c, 'S1': s, 'S2': cs})
+  # KiCad has no 3D model for it: models.py's, with a knob
+  fp.Models().clear()
+  m = pcbnew.FP_3DMODEL()
+  m.m_Filename = MODELS + 'EC11_Knob.wrl'
+  fp.Models().push_back(m)
   diode(cx - 3.6, cy, ra, a, rot=90)
   diode(cx, cy, rb, b, rot=90)
   diode(cx + 3.6, cy, rs, s, rot=90)
   text(label, cx, cy - 9.2, 1.2)
 
 
-# left: MASTER SELECT / PRESETS ALGORITHM (a channel between the rows for the screen board's USB-C plug), OCT- OCT+
-encoder('MASTER', 14, 16, 0)
-encoder('SELECT', 36, 16, 1)
-encoder('PRESETS', 14, 60, 2)
-encoder('ALGORITHM', 36, 60, 3)
-# right: KNOB1-4
-for i in range(4):
-  encoder('KNOB%d' % (i + 1), 175 + 19 * i, 16, 4 + i)
+# Right of the screen: KNOB1-8 in two rows of 4, and buttons A-N in two rows of 7. Plain names: a firmware gives them
+# its own (an FM-1's: MASTER SELECT PRESETS ALGORITHM KNOB1-4; FX SCL ENV LFO EDIT GLO, HOME SAVE ARP SEQ PLAY REC,
+# OCT- OCT+), and its case's labels.
+RX = 181  # the middle of the right side
+for i in range(8):
+  encoder('KNOB%d' % (i + 1), RX + 26 * (i % 4 - 1.5), 15 + 23 * (i // 4), i)
 
 # the rest go in columns 3-8, in this order (8 to a column)
 switches = []
-BUTTONS = [['FX', 'SCL', 'ENV', 'LFO', 'EDIT', 'GLO'], ['HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC']]
-for ri, names in enumerate(BUTTONS):
-  for ci, n in enumerate(names):
-    switches.append((n, 174.75 + 11.5 * ci, 37 + 13 * ri, n))
-switches.append(('OCT-', 14, 79, 'OCT-'))
-switches.append(('OCT+', 36, 79, 'OCT+'))
+for i in range(14):
+  n = chr(ord('A') + i)
+  switches.append((n, RX + 14 * (i % 7 - 3), 55 + 13 * (i // 7), n))
 
 # the keyboard: 16 white keys (F to G) and 11 black ones over them, as on the FM-1
 NOTES = ['F', 'G', 'A', 'B', 'C', 'D', 'E']
@@ -337,21 +346,23 @@ for k, (label, x, y, silk) in enumerate(switches):
 # ---------------------------------------------------------------------------------------------- the MCU ---
 SHEET[0] = 'MCU'
 # CH32V203C8T6 (LQFP48, the STM32F103C8 pinout). Rows PA0-PA7, columns PB0 PB1 PB10-PB15 PA8, I2C1 (slave) PB6/PB7,
-# INT (to the ESP32, open drain, active low) PB8, the DAC's soft mute PB9, SWD PA13/PA14 (WCH-LinkE)
+# INT (to the ESP32, open drain, active low) PB8, MIDI on USART1 (PA9 TX, PA10 RX), SWD PA13/PA14 (WCH-LinkE)
 COL_PINS = ['18', '19', '21', '22', '25', '26', '27', '28', '29']
 mcu = {'1': '+3V3', '7': 'NRST', '8': 'GND', '9': '+3V3', '23': 'GND', '24': '+3V3', '35': 'GND', '36': '+3V3',
-       '47': 'GND', '48': '+3V3', '44': 'BOOT0', '42': 'SCL', '43': 'SDA', '45': 'INT', '46': 'XSMT', '34': 'SWDIO',
-       '37': 'SWCLK'}
+       '47': 'GND', '48': '+3V3', '44': 'BOOT0', '42': 'SCL', '43': 'SDA', '45': 'INT', '34': 'SWDIO', '37': 'SWCLK',
+       '30': 'MIDI_TX', '31': 'MIDI_RX'}
 for r in range(ROWS):
   mcu[str(10 + r)] = 'R%d' % r
 for c, p in enumerate(COL_PINS):
   mcu[p] = 'C%d' % c
-UX, UY = 104, 46
+UX, UY = 54, 46
 place('Package_QFP:LQFP-48_7x7mm_P0.5mm', 'U1', 'CH32V203C8T6', UX, UY, back=True, pads=mcu)
 
 R0603 = 'Resistor_SMD:R_0603_1608Metric'
 C0603 = 'Capacitor_SMD:C_0603_1608Metric'
 C0805 = 'Capacitor_SMD:C_0805_2012Metric'
+C1206 = 'Capacitor_SMD:C_1206_3216Metric'
+CAP_FP = {'10uF': C0805, '47uF': C1206}  # the rest 0603
 nr, nc_ = [0], [0]
 
 
@@ -362,7 +373,7 @@ def res(value, x, y, a, b, rot=0):
 
 def cap(value, x, y, a, b='GND', rot=0, big=False):
   nc_[0] += 1
-  place(C0805 if big else C0603, 'C%d' % nc_[0], value, x, y, rot, back=True, pads={'1': a, '2': b}, hide_ref=True)
+  place(CAP_FP.get(value, C0603), 'C%d' % nc_[0], value, x, y, rot, back=True, pads={'1': a, '2': b}, hide_ref=True)
 
 
 for i, (x, y) in enumerate([(UX - 6, UY - 3), (UX + 6, UY + 3), (UX - 3, UY + 6), (UX + 3, UY - 6)]):
@@ -370,72 +381,143 @@ for i, (x, y) in enumerate([(UX - 6, UY - 3), (UX + 6, UY + 3), (UX - 3, UY + 6)
 cap('10uF', UX - 8, UY + 8, '+3V3', big=True)
 cap('100nF', UX - 9, UY - 8, 'NRST')
 res('10k', UX + 8, UY - 8, 'BOOT0', 'GND')
-swd = place('Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', 'J7', 'SWD', 132, 52,
+swd = place('Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', 'J7', 'SWD', 34, 44,
       pads={'1': '+3V3', '2': 'SWDIO', '3': 'SWCLK', '4': 'GND'})
 swd.SetExcludedFromPosFiles(True)  # pads only: not fitted
 swd.SetExcludedFromBOM(True)
 swd.SetDNP(True)
-text('SWD: 3V3 DIO CLK GND', 132, 47.5, 0.8)
+text('SWD: 3V3 DIO CLK GND', 34, 39.5, 0.8)
 
 # --------------------------------------------------------------------------------------- the screen board ---
 SHEET[0] = 'Screen board'
 # Cables (JST PH 2.0, 4 pins) to the screen board's ports. Its pins, from its silkscreen (check the order on yours,
 # and that the cable isn't crossed, before powering up):
 #   I2C   3.3V GND IO15(SCL) IO16(SDA)   the touch panel's bus too; its 3.3V powers this board (on battery too)
-#   I/O   IO2 IO3 IO14 IO21              all four are the ESP32's, so firmware picks what each does: here I2S BCK and
-#                                        LRCK, MIDI out, and the MCU's INT
-#   UART  RXD TXD GND 5V                 RXD is MIDI in; TXD is I2S data (its boot messages
-#                                        reach only the DAC, which is muted then, not MIDI out); 5V not used
+#   I/O   IO2 IO3 IO14 IO21              all four are the ESP32's, so firmware picks what each does: here I2S BCK,
+#                                        LRCK and MCLK, and the MCU's INT
+#   UART  RXD TXD GND 5V                 RXD is I2S data in (from the ADC); TXD is I2S data out (its boot messages
+#                                        reach only the codec, not yet set up then); 5V not used
+# MIDI goes through the MCU (its USART1), to the ESP32 over I2C.
 PH = 'Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal'
-place(PH, 'J1', 'I2C', 100, 26, pads={'1': '+3V3', '2': 'GND', '3': 'SCL', '4': 'SDA'})
-place(PH, 'J2', 'IO', 112, 26, pads={'1': 'I2S_BCK', '2': 'I2S_LRCK', '3': 'MIDI_TX', '4': 'INT'})
-place(PH, 'J3', 'UART', 96, 58, pads={'1': 'MIDI_RX', '2': 'I2S_DIN', '3': 'GND'})
-text('I2C', 103, 35, 0.8)
-text('IO', 115, 35, 0.8)
-text('UART', 99, 67, 0.8)
+place(PH, 'J1', 'I2C', 50, 26, pads={'1': '+3V3', '2': 'GND', '3': 'SCL', '4': 'SDA'})
+place(PH, 'J2', 'IO', 62, 26, pads={'1': 'I2S_BCK', '2': 'I2S_LRCK', '3': 'I2S_MCLK', '4': 'INT'})
+place(PH, 'J3', 'UART', 46, 58, pads={'1': 'I2S_ADC', '2': 'I2S_DIN', '3': 'GND'})
+text('I2C', 53, 35, 0.8)
+text('IO', 65, 35, 0.8)
+text('UART', 49, 67, 0.8)
 
-# screen standoffs, for each size
+# screen standoffs: the top-left one shared by all three sizes (and the host's own, in that corner), the rest for each
 nh = 4
-for size, (dx, dy) in SCREENS.items():
-  for sx in (-1, 1):
-    for sy in (-1, 1):
-      nh += 1
-      # (no courtyard: the sizes' holes are close, but only one size is ever fitted)
-      place('synth:MountingHole_3.2mm_M3_NoCourtyard', 'H%d' % nh, 'M3 ' + size + '"',
-            SX + sx * dx / 2, SY + sy * dy / 2, hide_ref=True)
-  text(size + '"', SX - dx / 2 + 4.5, SY - dy / 2, 0.8)
-# the host board's own
-for i, (x, y) in enumerate([(4.5, 4.5), (W - 4.5, 4.5), (4.5, H - 4.5), (W - 4.5, H - 4.5)]):
+for size, ((bw, bh), holes, (mx, my)) in SCREENS.items():
+  x0, y0 = SCREEN_AT[0] + mx, SCREEN_AT[1] + my
+  for hx, hy in holes[1:]:
+    nh += 1
+    # (no courtyard: the sizes' holes are close, but only one size is ever fitted)
+    place('synth:MountingHole_3.2mm_M3_NoCourtyard', 'H%d' % nh, 'M3 ' + size + '"', x0 + hx, y0 + hy, hide_ref=True)
+  text(size + '"', x0 + holes[3][0] - 5, y0 + holes[3][1] + 0.5, 0.8)
+  # its outline, on the fab layer (for the case, and to check)
+  for a, b in [((0, 0), (bw, 0)), ((bw, 0), (bw, bh)), ((bw, bh), (0, bh)), ((0, bh), (0, 0))]:
+    s = pcbnew.PCB_SHAPE(board)
+    s.SetShape(pcbnew.SHAPE_T_SEGMENT)
+    s.SetStart(pt(x0 + a[0], y0 + a[1]))
+    s.SetEnd(pt(x0 + b[0], y0 + b[1]))
+    s.SetLayer(pcbnew.F_Fab)
+    s.SetWidth(mm(0.1))
+    board.Add(s)
+# the host board's own (the top-left one: the screen boards' too)
+TL = (SCREEN_AT[0] + 4, SCREEN_AT[1] + 4)
+for i, (x, y) in enumerate([TL, (W - 4.5, 4.5), (4.5, H - 4.5), (W - 4.5, H - 4.5)]):
   place('MountingHole:MountingHole_3.2mm_M3', 'H%d' % (i + 1), 'M3', x, y, hide_ref=True)
 
 # ------------------------------------------------------------------------------------------------- power ---
 SHEET[0] = 'Power'
 # 3.3V from the screen board (its I2C port, J1: the board's own regulator, so it's there on battery too). This board
 # takes about 40-50mA. A bulk capacitor where it comes in.
-cap('10uF', 103, 31, '+3V3', big=True)
+cap('10uF', 53, 31, '+3V3', big=True)
 
-# ----------------------------------------------------------------------------------------------- the DAC ---
+# --------------------------------------------------------------------------------------------- the codec ---
 SHEET[0] = 'Audio'
-# PCM5102A: I2S (its own clock from BCK: SCK to ground), 2.1Vrms out, through an RC to the jack
-DX, DY = 128, 30
-place('Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm', 'U2', 'PCM5102A', DX, DY, back=True, pads={
-  '1': '+3V3', '2': 'CAPP', '3': 'GND', '4': 'CAPM', '5': 'VNEG', '6': 'DAC_L', '7': 'DAC_R', '8': '+3V3A', '9': 'GND',
-  '10': 'GND', '11': 'GND', '12': 'GND', '13': 'I2S_BCK', '14': 'I2S_DIN', '15': 'I2S_LRCK', '16': 'GND', '17': 'XSMT',
-  '18': 'LDOO', '19': 'GND', '20': '+3V3'})
-cap('100nF', DX - 5, DY - 4, '+3V3', rot=90)  # CPVDD
-cap('2.2uF', DX - 5, DY, 'CAPP', 'CAPM', rot=90)
-cap('2.2uF', DX - 5, DY + 4, 'VNEG', rot=90)
-cap('100nF', DX + 5, DY - 4, '+3V3', rot=90)  # DVDD
-cap('1uF', DX + 5, DY, 'LDOO', rot=90)
-# AVDD through a ferrite bead: the ESP32's 3.3V (Wi-Fi bursts) kept out of the analog side
-place('Inductor_SMD:L_0603_1608Metric', 'FB1', 'BLM18PG221SN1D', DX + 9, DY + 5, 90, back=True,
+# ES8388, as its datasheet's typical circuit (rev 5.0): the DAC to the headphone/line out (LOUT1/ROUT1, 47uF and 10R
+# for headphones), the ADC from the line in (LIN1/RIN1, 1uF), 33R on the I2S lines. The ESP32 sets it up over I2C (CE
+# low: address 0x10) and clocks it (MCLK at 256fs; BCK and LRCK, the codec a slave). Digital side on +3V3, the analog
+# and headphone side on +3V3A, through a ferrite bead (the ESP32's Wi-Fi bursts kept out of it).
+CX, CY = 84, 34
+place('Package_DFN_QFN:QFN-28-1EP_4x4mm_P0.45mm_EP2.6x2.6mm', 'U2', 'ES8388', CX, CY, back=True, pads={
+  '1': 'MCLK_C', '2': '+3V3', '3': '+3V3', '4': 'GND', '5': 'BCK_C', '6': 'DIN_C', '7': 'LRCK_C', '8': 'ADC_C',
+  '10': 'VREF', '11': 'HP_R', '12': 'HP_L', '13': 'GND', '16': '+3V3A', '17': '+3V3A', '18': 'GND', '19': 'ADCVREF',
+  '20': 'VMID', '23': 'IN_R', '24': 'IN_L', '26': 'GND', '27': 'SDA', '28': 'SCL', '29': 'GND'})
+# Pre-routed, for Freerouting to keep: CE (pin 26, GND) straight into the exposed pad, and SDA (pin 27, between it
+# and SCL) out to a via. Left to itself, it takes CE up and walls SDA in.
+
+
+def track(name, pts, w=0.25):
+  for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+    t = pcbnew.PCB_TRACK(board)
+    t.SetStart(pcbnew.VECTOR2I(mm(x0), mm(y0)))
+    t.SetEnd(pcbnew.VECTOR2I(mm(x1), mm(y1)))
+    t.SetWidth(mm(w))
+    t.SetLayer(pcbnew.B_Cu)
+    t.SetNet(net(name))
+    board.Add(t)
+
+
+def via(name, x, y):
+  v = pcbnew.PCB_VIA(board)
+  v.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+  v.SetWidth(mm(0.6))
+  v.SetDrill(mm(0.3))
+  v.SetNet(net(name))
+  board.Add(v)
+
+
+track('GND', [(CX + 0.45, CY - 1.95), (CX + 0.45, CY - 1.0)])
+track('SDA', [(CX + 0.9, CY - 1.95), (CX + 0.9, CY - 3.4)])
+via('SDA', CX + 0.9, CY - 3.4)
+def clear_of_holes(x, y, r=4.5):
+  return all(math.hypot(x - hx, y - hy) > r for hx, hy in SCREEN_HOLES)
+
+
+# its parts in rows below it (turned upright: 4mm apart), and a few above to the sides: the room just above it
+# left for I2C and power
+spots = iter([(x, y) for y in (21.5, 41.5, 47, 52.5) for x in range(72, 101, 4)
+              if (y != 21.5 or not 76 < x < 96) and clear_of_holes(x, y)])
+
+
+def near(kind, *args):
+  x, y = next(spots)
+  if kind == 'cap':
+    cap(args[0], x, y, *args[1:], rot=90)
+  else:
+    res(args[0], x, y, *args[1:], rot=90)
+
+
+x, y = next(spots)
+place('Inductor_SMD:L_0603_1608Metric', 'FB1', 'BLM18PG221SN1D', x, y, 90, back=True,
       pads={'1': '+3V3', '2': '+3V3A'}, hide_ref=True)
-cap('10uF', DX + 5, DY + 5, '+3V3A', rot=90, big=True)  # AVDD
-res('10k', DX + 9, DY, 'XSMT', 'GND', rot=90)  # muted until the MCU lets it play
-res('470', DX - 3, DY - 9, 'DAC_L', 'OUT_L')
-res('470', DX + 3, DY - 9, 'DAC_R', 'OUT_R')
-cap('2.2nF', DX - 3, DY - 11, 'OUT_L')
-cap('2.2nF', DX + 3, DY - 11, 'OUT_R')
+near('cap', '10uF', '+3V3')  # DVDD, PVDD
+near('cap', '100nF', '+3V3')
+near('cap', '100nF', '+3V3')
+near('cap', '10uF', '+3V3A')  # AVDD, HPVDD
+near('cap', '10uF', '+3V3A')
+near('cap', '100nF', '+3V3A')
+near('cap', '100nF', '+3V3A')
+near('cap', '10uF', 'VMID')  # its references
+near('cap', '10uF', 'ADCVREF')
+near('cap', '100nF', 'ADCVREF')
+near('cap', '10uF', 'VREF')
+near('cap', '100nF', 'VREF')
+# the I2S resistors in a column beside its I2S pins (1, 5-8: its right edge, on the back), pad 2 (the left one, there)
+# to the codec
+for i, (s, c) in enumerate([('I2S_MCLK', 'MCLK_C'), ('I2S_BCK', 'BCK_C'), ('I2S_DIN', 'DIN_C'), ('I2S_LRCK', 'LRCK_C'),
+                            ('I2S_ADC', 'ADC_C')]):
+  res('33', CX + 5, CY - 3.4 + 1.7 * i, s, c)
+for side in 'LR':  # out: 47uF and 10R (headphones; line inputs are fine with it too)
+  near('cap', '47uF', 'HP_' + side, 'HPC_' + side)
+  near('res', '10', 'HPC_' + side, 'OUT_' + side)
+for side in 'LR':  # in: a 6dB pad (10k/10k: hot line levels don't clip), then 1uF
+  near('res', '10k', 'LINE_' + side, 'PAD_' + side)
+  near('res', '10k', 'PAD_' + side, 'GND')
+  near('cap', '1uF', 'PAD_' + side, 'IN_' + side)
 
 # ----------------------------------------------------------------------------------------------- jacks ---
 SHEET[0] = 'MIDI'
@@ -444,14 +526,15 @@ SHEET[0] = 'MIDI'
 JACK = 'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge'  # KiCad's, without its edge notch
 JY = 4.5
 JD = dict(hide_ref=True)
-place(JACK, 'J4', 'MIDI IN', 74, JY, 180, pads={'T': 'MIDI_IN_T', 'R': 'MIDI_IN_R'}, **JD)
-place(JACK, 'J5', 'MIDI OUT', 90, JY, 180, pads={'T': 'MIDI_OUT_T', 'R': 'MIDI_OUT_R', 'S': 'GND'}, **JD)
-place(JACK, 'J6', 'OUT', 128, JY, 180, pads={'T': 'OUT_L', 'R': 'OUT_R', 'S': 'GND'}, sheet='Audio', **JD)
-for s, x in [('MIDI IN', 74), ('MIDI OUT', 90), ('OUT', 128)]:
+place(JACK, 'J4', 'MIDI IN', 17, JY, 180, pads={'T': 'MIDI_IN_T', 'R': 'MIDI_IN_R'}, **JD)
+place(JACK, 'J5', 'MIDI OUT', 31, JY, 180, pads={'T': 'MIDI_OUT_T', 'R': 'MIDI_OUT_R', 'S': 'GND'}, **JD)
+place(JACK, 'J8', 'AUDIO IN', 56, JY, 180, pads={'T': 'LINE_L', 'R': 'LINE_R', 'S': 'GND'}, sheet='Audio', **JD)
+place(JACK, 'J6', 'AUDIO OUT', 70, JY, 180, pads={'T': 'OUT_L', 'R': 'OUT_R', 'S': 'GND'}, sheet='Audio', **JD)
+for s, x in [('MIDI IN', 17), ('MIDI OUT', 31), ('AUDIO IN', 56), ('AUDIO OUT', 70)]:
   text(s, x, 15, 1.0)
 
 # MIDI in (type A: ring = source, tip = sink) through an HCPL-060L (the 3.3V HCPL-0601, a 6N137 in SO-8)
-OX, OY = 76, 24
+OX, OY = 19, 24
 place('Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', 'U4', 'HCPL-060L', OX, OY, back=True, pads={
   '2': 'OPTO_A', '3': 'MIDI_IN_T', '5': 'GND', '6': 'MIDI_RX', '7': '+3V3', '8': '+3V3'})
 res('220', OX - 4, OY - 8, 'MIDI_IN_R', 'OPTO_A')
@@ -459,10 +542,10 @@ diode(OX + 4, OY - 8, 'MIDI_IN_T', 'OPTO_A')  # across the LED, backwards
 res('1k', OX + 8, OY, 'MIDI_RX', '+3V3', rot=90)
 cap('100nF', OX + 8, OY + 5, '+3V3', rot=90)
 # MIDI out at 3.3V (the MIDI spec's 33 and 10 ohms)
-res('33', 90, 16 + 4, '+3V3', 'MIDI_OUT_R')
-res('10', 90, 16 + 7, 'MIDI_TX', 'MIDI_OUT_T')
+res('33', 31, 16 + 4, '+3V3', 'MIDI_OUT_R')
+res('10', 31, 16 + 7, 'MIDI_TX', 'MIDI_OUT_T')
 
-text('esp32s3synth host v0.1', SX, SY + 26, 1.2, back=True)
+text('esp32s3synth host v0.1', SX, 78, 1.2, back=True)
 
 pcbnew.SaveBoard(OUT, board)
 
@@ -488,7 +571,8 @@ with open(os.path.join(HERE, 'host', 'out', 'host-bom.csv'), 'w', newline='') as
 
 # the matrix, for the MCU's firmware and the docs
 with open(os.path.join(HERE, 'host', 'matrix.md'), 'w') as f:
-  f.write('# Key matrix\n\nRows R0-R7 = PA0-PA7 (inputs, pull-up). Columns C0-C8 = PB0 PB1 PB10 PB11 PB12 PB13 PB14 PB15 '
+  f.write('# Key matrix\n\nRows R0-R7 = PA0-PA7 (inputs, pull-up). '
+          'Columns C0-C8 = PB0 PB1 PB10 PB11 PB12 PB13 PB14 PB15 '
           'PA8 (one driven low at a time).\n\n| | ' + ' | '.join('C%d' % c for c in range(COLS)) + ' |\n')
   f.write('|---' * (COLS + 1) + '|\n')
   for r in range(ROWS):

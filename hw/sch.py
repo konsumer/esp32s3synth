@@ -23,20 +23,24 @@ NOTES = {
   'Power': '3.3V comes from the screen board (its I2C port, J1), from its own regulator: there on battery too.\n'
            'This board takes about 40-50mA. The DAC\'s analog side gets it through a ferrite bead (+3V3A).',
   'MCU': 'CH32V203: reads the key matrix (rows PA0-PA7 with pull-ups, columns driven low one at a time) and answers\n'
-         'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed. PB9 unmutes the DAC.\n'
+         'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed. MIDI in and out on its USART1\n'
+         '(PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
          'Programmed over J7 (SWD, not fitted) with a WCH-LinkE.',
-  'Keys and encoders': 'Each switch: row -> diode -> switch -> column. An encoder\'s common pin is a column, A and B go\n'
+  'Keys and encoders': 'Each switch: row -> diode -> switch -> column. An encoder\'s common pin is a column, A and B '
+                       'go\n'
                        'through diodes to two rows. The keys are bare contact pads (domes or a carbon-pill keypad).\n'
                        'The map of rows and columns: hw/host/matrix.md',
-  'Audio': 'PCM5102A: I2S from the ESP32 (its own clock from BCK), 2.1Vrms out through an RC filter.\n'
-           'XSMT is pulled low (muted) until the MCU lets it play.',
+  'Audio': 'ES8388 codec, as its datasheet\'s typical circuit: DAC to the headphone/line out (47uF, 10R), ADC from '
+           'the\nline in (6dB pad, 1uF). The ESP32 sets it up over I2C (address 0x10) and clocks it (MCLK 256fs, BCK, '
+           'LRCK).\n'
+           'Analog and headphone supply (+3V3A) through a ferrite bead.',
   'MIDI': '3.5mm TRS, type A (tip = sink / pin 5, ring = source / pin 4).\n'
-          'In: through the HCPL-060L (3.3V, 6N137 in SO-8; the symbol is the HCPL-0601\'s, the same pins) to the ESP32.\n'
+          'In: through the HCPL-060L (3.3V, 6N137 in SO-8; the symbol is the HCPL-0601\'s, the same pins) to the MCU.\n'
           'Out: 3.3V, the MIDI spec\'s 33 and 10 ohms.',
   'Screen board': 'Cables (JST PH 2.0, 4 pins) to the Freenove ESP32-S3 display board\'s ports:\n'
                   '  J1 I2C: 3.3V (powers this board), GND, IO15 SCL, IO16 SDA\n'
-                  '  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MIDI out, INT)\n'
-                  '  J3 UART: RXD (MIDI in), TXD (I2S data), GND, 5V (not used)\n'
+                  '  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MCLK, INT)\n'
+                  '  J3 UART: RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used)\n'
                   'H1-H4: this board\'s holes. H5-H16: standoffs for the 2.8", 3.5" and 4" boards.',
 }
 
@@ -197,7 +201,8 @@ def draw_sheet(sheet, parts, page, extra=()):
         s.append(prop(k, part[k], x, y, hide=True))
     for pin in it.pins:
       s.append(['pin', Q(pin[0]), ['uuid', Q(uid('pin:%s:%s' % (ref, pin[0])))]])
-    s.append(['instances', ['project', Q('host'), ['path', Q(sheet_path), ['reference', Q(ref)], ['unit', str(it.unit)]]]])
+    inst = ['path', Q(sheet_path), ['reference', Q(ref)], ['unit', str(it.unit)]]
+    s.append(['instances', ['project', Q('host'), inst]])
     tree.append(s)
     for pin in it.pins:
       number, _, kind, px, py, angle, hidden = pin

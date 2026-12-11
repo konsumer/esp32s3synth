@@ -825,7 +825,7 @@
         )
       )
     )
-    (property "Value" "EC11 MASTER"
+    (property "Value" "EC11 KNOB1"
       (at 43.18 42.14 0)
       (effects
         (font
@@ -1454,7 +1454,7 @@
         )
       )
     )
-    (property "Value" "EC11 SELECT"
+    (property "Value" "EC11 KNOB2"
       (at 185.42 42.14 0)
       (effects
         (font
@@ -2083,7 +2083,7 @@
         )
       )
     )
-    (property "Value" "EC11 PRESETS"
+    (property "Value" "EC11 KNOB3"
       (at 327.66 42.14 0)
       (effects
         (font
@@ -2712,7 +2712,7 @@
         )
       )
     )
-    (property "Value" "EC11 ALGORITHM"
+    (property "Value" "EC11 KNOB4"
       (at 106.68 57.38 0)
       (effects
         (font
@@ -3341,7 +3341,7 @@
         )
       )
     )
-    (property "Value" "EC11 KNOB1"
+    (property "Value" "EC11 KNOB5"
       (at 251.46 57.38 0)
       (effects
         (font
@@ -3970,7 +3970,7 @@
         )
       )
     )
-    (property "Value" "EC11 KNOB2"
+    (property "Value" "EC11 KNOB6"
       (at 43.18 72.62 0)
       (effects
         (font
@@ -4599,7 +4599,7 @@
         )
       )
     )
-    (property "Value" "EC11 KNOB3"
+    (property "Value" "EC11 KNOB7"
       (at 185.42 72.62 0)
       (effects
         (font
@@ -5228,7 +5228,7 @@
         )
       )
     )
-    (property "Value" "EC11 KNOB4"
+    (property "Value" "EC11 KNOB8"
       (at 327.66 72.62 0)
       (effects
         (font
@@ -5857,7 +5857,7 @@
         )
       )
     )
-    (property "Value" "FX"
+    (property "Value" "A"
       (at 104.14 87.86 0)
       (effects
         (font
@@ -5918,7 +5918,7 @@
     )
     (uuid "4b46b71c-2bb3-5dd8-9bff-f79260ecb7b8")
   )
-  (global_label "SW_FX"
+  (global_label "SW_A"
     (shape passive)
     (at 96.52 83.82 180)
     (fields_autoplaced yes)
@@ -5973,7 +5973,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 137.16 83.82 0)
+    (at 134.62 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -5981,7 +5981,7 @@
     (dnp no)
     (uuid "0fbd5ffd-bac3-557b-a1f5-2890a12c58f1")
     (property "Reference" "D25"
-      (at 137.16 79.78 0)
+      (at 134.62 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -5989,7 +5989,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 137.16 87.86 0)
+      (at 134.62 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -5997,7 +5997,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 137.16 83.82 0)
+      (at 134.62 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6006,7 +6006,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 137.16 83.82 0)
+      (at 134.62 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6015,7 +6015,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 137.16 83.82 0)
+      (at 134.62 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6040,18 +6040,18 @@
   )
   (wire
     (pts
-      (xy 133.35 83.82)
       (xy 130.81 83.82)
+      (xy 128.27 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "85da2b37-f3c9-52ed-a953-4e6b33a6c7ba")
+    (uuid "f40a7da4-c755-58a1-9dcf-0cac6e58d4db")
   )
-  (global_label "SW_FX"
+  (global_label "SW_A"
     (shape passive)
-    (at 130.81 83.82 180)
+    (at 128.27 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6061,7 +6061,7 @@
     )
     (uuid "19d6a9e7-d7aa-5b7e-9769-e99647dc870b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 130.81 83.82 0)
+      (at 128.27 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6072,18 +6072,18 @@
   )
   (wire
     (pts
+      (xy 138.43 83.82)
       (xy 140.97 83.82)
-      (xy 143.51 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "3b5ac027-801d-56b0-81e3-ede00916d202")
+    (uuid "a88052a7-3992-5ef0-91f6-b2606d55bbbd")
   )
   (global_label "R0"
     (shape passive)
-    (at 143.51 83.82 0)
+    (at 140.97 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6093,7 +6093,7 @@
     )
     (uuid "cda7c795-bf2c-502d-b8fc-c04729c97e57")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 143.51 83.82 0)
+      (at 140.97 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6104,7 +6104,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 170.18 83.82 0)
+    (at 167.64 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -6112,15 +6112,15 @@
     (dnp no)
     (uuid "e00e8291-a7ac-5cda-9060-ad8b161b3486")
     (property "Reference" "K2"
-      (at 170.18 79.78 0)
+      (at 167.64 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "SCL"
-      (at 170.18 87.86 0)
+    (property "Value" "B"
+      (at 167.64 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6128,7 +6128,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 170.18 83.82 0)
+      (at 167.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6137,7 +6137,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 170.18 83.82 0)
+      (at 167.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6146,7 +6146,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 170.18 83.82 0)
+      (at 167.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6171,18 +6171,18 @@
   )
   (wire
     (pts
-      (xy 165.1 83.82)
       (xy 162.56 83.82)
+      (xy 160.02 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "b56afefb-c2f3-538a-8022-a2be8d9dbc18")
+    (uuid "cfab4706-5aa4-5760-a04b-573fad3bee43")
   )
-  (global_label "SW_SCL"
+  (global_label "SW_B"
     (shape passive)
-    (at 162.56 83.82 180)
+    (at 160.02 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6192,7 +6192,7 @@
     )
     (uuid "6acdd1a8-b16c-5742-8dd5-04392ad7775c")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 162.56 83.82 0)
+      (at 160.02 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6203,18 +6203,18 @@
   )
   (wire
     (pts
+      (xy 172.72 83.82)
       (xy 175.26 83.82)
-      (xy 177.8 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "61db9a8f-152f-51d5-9fde-43175aaff44e")
+    (uuid "824072ad-40f2-5419-beda-6f311c88b6eb")
   )
   (global_label "C3"
     (shape passive)
-    (at 177.8 83.82 0)
+    (at 175.26 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6224,7 +6224,7 @@
     )
     (uuid "41447214-5b23-5ff7-a07d-bcd4aac1f18e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 177.8 83.82 0)
+      (at 175.26 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6235,7 +6235,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 205.74 83.82 0)
+    (at 198.12 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6243,7 +6243,7 @@
     (dnp no)
     (uuid "c609baa9-4d33-5f15-871f-66f12d6d512f")
     (property "Reference" "D26"
-      (at 205.74 79.78 0)
+      (at 198.12 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6251,7 +6251,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 205.74 87.86 0)
+      (at 198.12 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6259,7 +6259,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 205.74 83.82 0)
+      (at 198.12 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6268,7 +6268,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 205.74 83.82 0)
+      (at 198.12 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6277,7 +6277,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 205.74 83.82 0)
+      (at 198.12 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6302,18 +6302,18 @@
   )
   (wire
     (pts
-      (xy 201.93 83.82)
-      (xy 199.39 83.82)
+      (xy 194.31 83.82)
+      (xy 191.77 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "50c24838-f0ef-5037-b4ec-4e83793c14d2")
+    (uuid "07f7057f-f431-5ecf-a260-d2f4ed22b676")
   )
-  (global_label "SW_SCL"
+  (global_label "SW_B"
     (shape passive)
-    (at 199.39 83.82 180)
+    (at 191.77 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6323,7 +6323,7 @@
     )
     (uuid "1ade6a6e-941e-5145-ab75-c9ac5f4698e4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 199.39 83.82 0)
+      (at 191.77 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6334,18 +6334,18 @@
   )
   (wire
     (pts
-      (xy 209.55 83.82)
-      (xy 212.09 83.82)
+      (xy 201.93 83.82)
+      (xy 204.47 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "4f66886c-b701-58a2-b58c-42efb505b86e")
+    (uuid "0576feb0-4d4c-5cad-81a2-213481c4dffb")
   )
   (global_label "R1"
     (shape passive)
-    (at 212.09 83.82 0)
+    (at 204.47 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6355,7 +6355,7 @@
     )
     (uuid "94263632-6433-58d2-a3d6-0bf535c2db50")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 212.09 83.82 0)
+      (at 204.47 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6366,7 +6366,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 238.76 83.82 0)
+    (at 231.14 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -6374,15 +6374,15 @@
     (dnp no)
     (uuid "81e41104-97aa-5417-ad4e-3ce0c6bc5e32")
     (property "Reference" "K3"
-      (at 238.76 79.78 0)
+      (at 231.14 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "ENV"
-      (at 238.76 87.86 0)
+    (property "Value" "C"
+      (at 231.14 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6390,7 +6390,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 238.76 83.82 0)
+      (at 231.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6399,7 +6399,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 238.76 83.82 0)
+      (at 231.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6408,7 +6408,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 238.76 83.82 0)
+      (at 231.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6433,18 +6433,18 @@
   )
   (wire
     (pts
-      (xy 233.68 83.82)
-      (xy 231.14 83.82)
+      (xy 226.06 83.82)
+      (xy 223.52 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "8550fd0c-8cbf-5e32-af4d-417a1d6287fa")
+    (uuid "3b01f31e-2550-56a6-a7ad-67660910a0ea")
   )
-  (global_label "SW_ENV"
+  (global_label "SW_C"
     (shape passive)
-    (at 231.14 83.82 180)
+    (at 223.52 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6454,7 +6454,7 @@
     )
     (uuid "0c8fa633-6fa1-5f6d-87fb-676bd2cca48a")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 231.14 83.82 0)
+      (at 223.52 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6465,18 +6465,18 @@
   )
   (wire
     (pts
-      (xy 243.84 83.82)
-      (xy 246.38 83.82)
+      (xy 236.22 83.82)
+      (xy 238.76 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "430d0a36-2762-5d21-a440-559cf7844c72")
+    (uuid "eca6bd38-71f5-53d2-a5d9-7cb553f7ebcb")
   )
   (global_label "C3"
     (shape passive)
-    (at 246.38 83.82 0)
+    (at 238.76 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6486,7 +6486,7 @@
     )
     (uuid "4d68711b-cdb9-5d83-adc6-9ce292250373")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 246.38 83.82 0)
+      (at 238.76 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6497,7 +6497,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 274.32 83.82 0)
+    (at 264.16 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6505,7 +6505,7 @@
     (dnp no)
     (uuid "d0cf8e61-15df-5f60-80b8-f7bc1d750bac")
     (property "Reference" "D27"
-      (at 274.32 79.78 0)
+      (at 264.16 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6513,7 +6513,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 274.32 87.86 0)
+      (at 264.16 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6521,7 +6521,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 274.32 83.82 0)
+      (at 264.16 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6530,7 +6530,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 274.32 83.82 0)
+      (at 264.16 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6539,7 +6539,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 274.32 83.82 0)
+      (at 264.16 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6564,18 +6564,18 @@
   )
   (wire
     (pts
-      (xy 270.51 83.82)
-      (xy 267.97 83.82)
+      (xy 260.35 83.82)
+      (xy 257.81 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "0072becf-3212-5994-bc52-cdcd638fbbf7")
+    (uuid "f995f056-de35-52ba-981f-2e3aa71d2b09")
   )
-  (global_label "SW_ENV"
+  (global_label "SW_C"
     (shape passive)
-    (at 267.97 83.82 180)
+    (at 257.81 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6585,7 +6585,7 @@
     )
     (uuid "d516564a-bb9a-5e62-bde6-7b61799b67db")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 267.97 83.82 0)
+      (at 257.81 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6596,18 +6596,18 @@
   )
   (wire
     (pts
-      (xy 278.13 83.82)
-      (xy 280.67 83.82)
+      (xy 267.97 83.82)
+      (xy 270.51 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "410548b5-3773-5d7b-aefa-db508a69d3dd")
+    (uuid "d03ff4b9-257b-59d1-afcd-54e34bc8c829")
   )
   (global_label "R2"
     (shape passive)
-    (at 280.67 83.82 0)
+    (at 270.51 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6617,7 +6617,7 @@
     )
     (uuid "81f0b78f-0f21-5907-a374-a7a365a82595")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 280.67 83.82 0)
+      (at 270.51 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6628,7 +6628,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 307.34 83.82 0)
+    (at 294.64 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -6636,15 +6636,15 @@
     (dnp no)
     (uuid "6096ffd2-6507-5bad-9312-c0ed8821293d")
     (property "Reference" "K4"
-      (at 307.34 79.78 0)
+      (at 294.64 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "LFO"
-      (at 307.34 87.86 0)
+    (property "Value" "D"
+      (at 294.64 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6652,7 +6652,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 307.34 83.82 0)
+      (at 294.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6661,7 +6661,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 307.34 83.82 0)
+      (at 294.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6670,7 +6670,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 307.34 83.82 0)
+      (at 294.64 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6695,18 +6695,18 @@
   )
   (wire
     (pts
-      (xy 302.26 83.82)
-      (xy 299.72 83.82)
+      (xy 289.56 83.82)
+      (xy 287.02 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "c0b32de0-76e4-55ad-8bde-0f7302e56832")
+    (uuid "8b219acc-ea56-59ab-89ab-01a9f4cf76d4")
   )
-  (global_label "SW_LFO"
+  (global_label "SW_D"
     (shape passive)
-    (at 299.72 83.82 180)
+    (at 287.02 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6716,7 +6716,7 @@
     )
     (uuid "283ed8b7-2081-5224-a967-c5925b90d44b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 299.72 83.82 0)
+      (at 287.02 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6727,18 +6727,18 @@
   )
   (wire
     (pts
-      (xy 312.42 83.82)
-      (xy 314.96 83.82)
+      (xy 299.72 83.82)
+      (xy 302.26 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "0c5d27e9-d083-5aee-9efa-132c2c0a4b4b")
+    (uuid "d0d7c599-d389-5c9b-8466-de77c0a631ce")
   )
   (global_label "C3"
     (shape passive)
-    (at 314.96 83.82 0)
+    (at 302.26 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6748,7 +6748,7 @@
     )
     (uuid "1cd95ca6-67c7-5eae-be0a-9882d19b1255")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 314.96 83.82 0)
+      (at 302.26 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6759,7 +6759,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 340.36 83.82 0)
+    (at 327.66 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -6767,7 +6767,7 @@
     (dnp no)
     (uuid "bf2ca77c-8c55-5be8-b5c8-45843ab97308")
     (property "Reference" "D28"
-      (at 340.36 79.78 0)
+      (at 327.66 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6775,7 +6775,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 340.36 87.86 0)
+      (at 327.66 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6783,7 +6783,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 340.36 83.82 0)
+      (at 327.66 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6792,7 +6792,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 340.36 83.82 0)
+      (at 327.66 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6801,7 +6801,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 340.36 83.82 0)
+      (at 327.66 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6826,18 +6826,18 @@
   )
   (wire
     (pts
-      (xy 336.55 83.82)
-      (xy 334.01 83.82)
+      (xy 323.85 83.82)
+      (xy 321.31 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "7dea3239-d5c6-5b8b-9697-d3b6063aecb5")
+    (uuid "b1154f68-214c-5d3f-a810-fc39311ddeb8")
   )
-  (global_label "SW_LFO"
+  (global_label "SW_D"
     (shape passive)
-    (at 334.01 83.82 180)
+    (at 321.31 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6847,7 +6847,7 @@
     )
     (uuid "43fcf7b1-445c-50d0-83e3-aaf95070f4f7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 334.01 83.82 0)
+      (at 321.31 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6858,18 +6858,18 @@
   )
   (wire
     (pts
-      (xy 344.17 83.82)
-      (xy 346.71 83.82)
+      (xy 331.47 83.82)
+      (xy 334.01 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "5613e05b-a0d4-5f61-a899-ee78857b1e6b")
+    (uuid "77b64e3d-1d70-5c7d-a635-a21c012d4447")
   )
   (global_label "R3"
     (shape passive)
-    (at 346.71 83.82 0)
+    (at 334.01 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6879,7 +6879,7 @@
     )
     (uuid "9b8275df-825a-52d5-aa8d-a62824c15fd2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 346.71 83.82 0)
+      (at 334.01 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6890,7 +6890,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 375.92 83.82 0)
+    (at 358.14 83.82 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -6898,15 +6898,15 @@
     (dnp no)
     (uuid "0b3ddc5e-4ce8-5e51-a1ed-76eac7410451")
     (property "Reference" "K5"
-      (at 375.92 79.78 0)
+      (at 358.14 79.78 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "EDIT"
-      (at 375.92 87.86 0)
+    (property "Value" "E"
+      (at 358.14 87.86 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6914,7 +6914,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 375.92 83.82 0)
+      (at 358.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6923,7 +6923,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 375.92 83.82 0)
+      (at 358.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6932,7 +6932,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 375.92 83.82 0)
+      (at 358.14 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6957,18 +6957,18 @@
   )
   (wire
     (pts
-      (xy 370.84 83.82)
-      (xy 368.3 83.82)
+      (xy 353.06 83.82)
+      (xy 350.52 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "532444fa-1086-564f-93e1-7a84a1cfc561")
+    (uuid "f810f07e-f765-5d07-88da-4f552f48d7f0")
   )
-  (global_label "SW_EDIT"
+  (global_label "SW_E"
     (shape passive)
-    (at 368.3 83.82 180)
+    (at 350.52 83.82 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -6978,7 +6978,7 @@
     )
     (uuid "c82bc015-5a69-5b69-854b-05cebe0a406e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 368.3 83.82 0)
+      (at 350.52 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -6989,18 +6989,18 @@
   )
   (wire
     (pts
-      (xy 381 83.82)
-      (xy 383.54 83.82)
+      (xy 363.22 83.82)
+      (xy 365.76 83.82)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "2769493d-88b3-5607-8d64-222370e6f91c")
+    (uuid "22e63aec-e615-55ba-b206-27d3d307f74f")
   )
   (global_label "C3"
     (shape passive)
-    (at 383.54 83.82 0)
+    (at 365.76 83.82 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7010,7 +7010,7 @@
     )
     (uuid "52456171-7c66-5d50-80f8-83577e99a458")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 383.54 83.82 0)
+      (at 365.76 83.82 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7021,7 +7021,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 40.64 99.06 0)
+    (at 35.56 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -7029,7 +7029,7 @@
     (dnp no)
     (uuid "34b6aa1c-1197-5f30-b233-22dbc19237e1")
     (property "Reference" "D29"
-      (at 40.64 95.02 0)
+      (at 35.56 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7037,7 +7037,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 40.64 103.1 0)
+      (at 35.56 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7045,7 +7045,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 40.64 99.06 0)
+      (at 35.56 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7054,7 +7054,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 40.64 99.06 0)
+      (at 35.56 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7063,7 +7063,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 40.64 99.06 0)
+      (at 35.56 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7088,18 +7088,18 @@
   )
   (wire
     (pts
-      (xy 36.83 99.06)
-      (xy 34.29 99.06)
+      (xy 31.75 99.06)
+      (xy 29.21 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "22d31a53-7ed1-5e4c-b186-e5892763504b")
+    (uuid "57cc73ab-b2c8-56ee-a201-888fbf1e59e3")
   )
-  (global_label "SW_EDIT"
+  (global_label "SW_E"
     (shape passive)
-    (at 34.29 99.06 180)
+    (at 29.21 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7109,7 +7109,7 @@
     )
     (uuid "93fdab1c-a06d-5f67-9ea4-551d87e099f3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 34.29 99.06 0)
+      (at 29.21 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7120,18 +7120,18 @@
   )
   (wire
     (pts
-      (xy 44.45 99.06)
-      (xy 46.99 99.06)
+      (xy 39.37 99.06)
+      (xy 41.91 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "fd6c21eb-f03e-5f02-ae01-38040560cec8")
+    (uuid "e22bcdc3-353d-53f5-a5b1-5d2a52fd8ccd")
   )
   (global_label "R4"
     (shape passive)
-    (at 46.99 99.06 0)
+    (at 41.91 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7141,7 +7141,7 @@
     )
     (uuid "d3742757-c1bd-5382-a842-1e54fd116f47")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 46.99 99.06 0)
+      (at 41.91 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7152,7 +7152,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 73.66 99.06 0)
+    (at 68.58 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -7160,15 +7160,15 @@
     (dnp no)
     (uuid "4ddbdd47-e28e-569e-b0d0-b037dcf61a38")
     (property "Reference" "K6"
-      (at 73.66 95.02 0)
+      (at 68.58 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "GLO"
-      (at 73.66 103.1 0)
+    (property "Value" "F"
+      (at 68.58 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7176,7 +7176,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 73.66 99.06 0)
+      (at 68.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7185,7 +7185,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 73.66 99.06 0)
+      (at 68.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7194,7 +7194,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 73.66 99.06 0)
+      (at 68.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7219,18 +7219,18 @@
   )
   (wire
     (pts
-      (xy 68.58 99.06)
-      (xy 66.04 99.06)
+      (xy 63.5 99.06)
+      (xy 60.96 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "2f5e7168-7095-5751-bafe-ee398b27d154")
+    (uuid "7533e556-a765-58b5-95a5-ce6579ed401b")
   )
-  (global_label "SW_GLO"
+  (global_label "SW_F"
     (shape passive)
-    (at 66.04 99.06 180)
+    (at 60.96 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7240,7 +7240,7 @@
     )
     (uuid "5012f8a7-cce5-564d-b031-890a2c6454a1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 66.04 99.06 0)
+      (at 60.96 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7251,18 +7251,18 @@
   )
   (wire
     (pts
-      (xy 78.74 99.06)
-      (xy 81.28 99.06)
+      (xy 73.66 99.06)
+      (xy 76.2 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "79782b25-bd39-507e-ab80-112a3275471c")
+    (uuid "d9b0b215-4ad8-5caf-87f9-2fc59f0e7219")
   )
   (global_label "C3"
     (shape passive)
-    (at 81.28 99.06 0)
+    (at 76.2 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7272,7 +7272,7 @@
     )
     (uuid "043cd594-8318-59f3-a336-2f6fabe0af65")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 81.28 99.06 0)
+      (at 76.2 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7283,7 +7283,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 106.68 99.06 0)
+    (at 101.6 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -7291,7 +7291,7 @@
     (dnp no)
     (uuid "b167fa6f-89fe-5fc0-854e-4d62733094b8")
     (property "Reference" "D30"
-      (at 106.68 95.02 0)
+      (at 101.6 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7299,7 +7299,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 106.68 103.1 0)
+      (at 101.6 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7307,7 +7307,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 106.68 99.06 0)
+      (at 101.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7316,7 +7316,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 106.68 99.06 0)
+      (at 101.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7325,7 +7325,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 106.68 99.06 0)
+      (at 101.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7350,18 +7350,18 @@
   )
   (wire
     (pts
-      (xy 102.87 99.06)
-      (xy 100.33 99.06)
+      (xy 97.79 99.06)
+      (xy 95.25 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "45dcdfcb-f500-559b-8506-e0d11703e56c")
+    (uuid "2abf2194-13b2-5fac-a43f-4cc77a242a25")
   )
-  (global_label "SW_GLO"
+  (global_label "SW_F"
     (shape passive)
-    (at 100.33 99.06 180)
+    (at 95.25 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7371,7 +7371,7 @@
     )
     (uuid "8589b7d8-aa04-5083-856d-103a5ad4ae60")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 100.33 99.06 0)
+      (at 95.25 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7382,18 +7382,18 @@
   )
   (wire
     (pts
-      (xy 110.49 99.06)
-      (xy 113.03 99.06)
+      (xy 105.41 99.06)
+      (xy 107.95 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "1d0646dd-10ba-5e15-bf82-bdeea81ebc5c")
+    (uuid "5c03a8d9-1549-5880-92a0-f9ee08ba37a1")
   )
   (global_label "R5"
     (shape passive)
-    (at 113.03 99.06 0)
+    (at 107.95 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7403,7 +7403,7 @@
     )
     (uuid "73de9801-41b9-5b1e-9b5d-4dc51868b223")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 113.03 99.06 0)
+      (at 107.95 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7414,7 +7414,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 142.24 99.06 0)
+    (at 132.08 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -7422,15 +7422,15 @@
     (dnp no)
     (uuid "037d1077-eab2-5f41-a637-9e016a88fb64")
     (property "Reference" "K7"
-      (at 142.24 95.02 0)
+      (at 132.08 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "HOME"
-      (at 142.24 103.1 0)
+    (property "Value" "G"
+      (at 132.08 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7438,7 +7438,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 142.24 99.06 0)
+      (at 132.08 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7447,7 +7447,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 142.24 99.06 0)
+      (at 132.08 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7456,7 +7456,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 142.24 99.06 0)
+      (at 132.08 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7481,18 +7481,18 @@
   )
   (wire
     (pts
-      (xy 137.16 99.06)
-      (xy 134.62 99.06)
+      (xy 127 99.06)
+      (xy 124.46 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "bb87b225-68eb-5af4-9f90-033539d71c15")
+    (uuid "2669b571-3b7d-5bd3-9f2a-78a49c96b69f")
   )
-  (global_label "SW_HOME"
+  (global_label "SW_G"
     (shape passive)
-    (at 134.62 99.06 180)
+    (at 124.46 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7502,7 +7502,7 @@
     )
     (uuid "c45232b7-f410-511d-9097-57cd7b0ec305")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 134.62 99.06 0)
+      (at 124.46 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7513,18 +7513,18 @@
   )
   (wire
     (pts
-      (xy 147.32 99.06)
-      (xy 149.86 99.06)
+      (xy 137.16 99.06)
+      (xy 139.7 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "0d7b228b-24ca-5337-9bf2-08fe7453fecc")
+    (uuid "b5af7f1c-b7a2-5297-8431-f045bb7b4481")
   )
   (global_label "C3"
     (shape passive)
-    (at 149.86 99.06 0)
+    (at 139.7 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7534,7 +7534,7 @@
     )
     (uuid "ff9c640e-a99a-57f2-b967-d1f97da6f9e4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 149.86 99.06 0)
+      (at 139.7 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7545,7 +7545,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 177.8 99.06 0)
+    (at 165.1 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -7553,7 +7553,7 @@
     (dnp no)
     (uuid "9cea7f18-e0ef-5b42-b39d-740941e3ec71")
     (property "Reference" "D31"
-      (at 177.8 95.02 0)
+      (at 165.1 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7561,7 +7561,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 177.8 103.1 0)
+      (at 165.1 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7569,7 +7569,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 177.8 99.06 0)
+      (at 165.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7578,7 +7578,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 177.8 99.06 0)
+      (at 165.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7587,7 +7587,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 177.8 99.06 0)
+      (at 165.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7612,18 +7612,18 @@
   )
   (wire
     (pts
-      (xy 173.99 99.06)
-      (xy 171.45 99.06)
+      (xy 161.29 99.06)
+      (xy 158.75 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "d497e103-4940-57a6-97c0-c81b5a95c5f2")
+    (uuid "ff958638-0a28-5155-84cf-07c70b2e2652")
   )
-  (global_label "SW_HOME"
+  (global_label "SW_G"
     (shape passive)
-    (at 171.45 99.06 180)
+    (at 158.75 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7633,7 +7633,7 @@
     )
     (uuid "80719e29-d5d6-51e6-9bb1-d0f807cb0835")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 171.45 99.06 0)
+      (at 158.75 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7644,18 +7644,18 @@
   )
   (wire
     (pts
-      (xy 181.61 99.06)
-      (xy 184.15 99.06)
+      (xy 168.91 99.06)
+      (xy 171.45 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "1414d3cb-6e25-5321-ac8a-23c37af5e5c6")
+    (uuid "3e85649d-e5b6-5b48-afd3-790f33adfb8a")
   )
   (global_label "R6"
     (shape passive)
-    (at 184.15 99.06 0)
+    (at 171.45 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7665,7 +7665,7 @@
     )
     (uuid "a162d04c-01d6-5780-80b3-e593ce1227b7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 184.15 99.06 0)
+      (at 171.45 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7676,7 +7676,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 213.36 99.06 0)
+    (at 195.58 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -7684,15 +7684,15 @@
     (dnp no)
     (uuid "fd7b362a-7263-5b63-a4a7-44ca3f0716e0")
     (property "Reference" "K8"
-      (at 213.36 95.02 0)
+      (at 195.58 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "SAVE"
-      (at 213.36 103.1 0)
+    (property "Value" "H"
+      (at 195.58 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7700,7 +7700,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 213.36 99.06 0)
+      (at 195.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7709,7 +7709,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 213.36 99.06 0)
+      (at 195.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7718,7 +7718,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 213.36 99.06 0)
+      (at 195.58 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7743,18 +7743,18 @@
   )
   (wire
     (pts
-      (xy 208.28 99.06)
-      (xy 205.74 99.06)
+      (xy 190.5 99.06)
+      (xy 187.96 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "e4b46178-0e86-5b95-a6d2-165402913722")
+    (uuid "e03a3ae2-1e20-5291-a358-e88e6687b49e")
   )
-  (global_label "SW_SAVE"
+  (global_label "SW_H"
     (shape passive)
-    (at 205.74 99.06 180)
+    (at 187.96 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7764,7 +7764,7 @@
     )
     (uuid "3b3ccc3d-f57d-5d0c-93e8-504f57f8e586")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 205.74 99.06 0)
+      (at 187.96 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7775,18 +7775,18 @@
   )
   (wire
     (pts
-      (xy 218.44 99.06)
-      (xy 220.98 99.06)
+      (xy 200.66 99.06)
+      (xy 203.2 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "560e8704-f96a-5d70-a2fe-4ef9c9c4cd81")
+    (uuid "7d551bd8-49a6-560b-8b09-43876cee6b2d")
   )
   (global_label "C3"
     (shape passive)
-    (at 220.98 99.06 0)
+    (at 203.2 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7796,7 +7796,7 @@
     )
     (uuid "bf9e16dc-4cb3-5aba-8739-33c0d33ee1ac")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 220.98 99.06 0)
+      (at 203.2 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7807,7 +7807,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 246.38 99.06 0)
+    (at 228.6 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -7815,7 +7815,7 @@
     (dnp no)
     (uuid "ab14bbed-01b8-5f65-8cd3-5f713f11e9a6")
     (property "Reference" "D32"
-      (at 246.38 95.02 0)
+      (at 228.6 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7823,7 +7823,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 246.38 103.1 0)
+      (at 228.6 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7831,7 +7831,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 246.38 99.06 0)
+      (at 228.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7840,7 +7840,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 246.38 99.06 0)
+      (at 228.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7849,7 +7849,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 246.38 99.06 0)
+      (at 228.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7874,18 +7874,18 @@
   )
   (wire
     (pts
-      (xy 242.57 99.06)
-      (xy 240.03 99.06)
+      (xy 224.79 99.06)
+      (xy 222.25 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "5008eed8-9aaa-5080-8147-8481b04dcd96")
+    (uuid "013bdedf-5318-5e87-8f07-e247a8c6ae6d")
   )
-  (global_label "SW_SAVE"
+  (global_label "SW_H"
     (shape passive)
-    (at 240.03 99.06 180)
+    (at 222.25 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7895,7 +7895,7 @@
     )
     (uuid "d4271f8c-32d8-5d97-b7d0-d6e125576cd4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 240.03 99.06 0)
+      (at 222.25 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7906,18 +7906,18 @@
   )
   (wire
     (pts
-      (xy 250.19 99.06)
-      (xy 252.73 99.06)
+      (xy 232.41 99.06)
+      (xy 234.95 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "d4b1c3ab-9acc-57d9-83d6-82844bb2b45e")
+    (uuid "f2462b53-aae8-5218-911d-792e913410c4")
   )
   (global_label "R7"
     (shape passive)
-    (at 252.73 99.06 0)
+    (at 234.95 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -7927,7 +7927,7 @@
     )
     (uuid "9c7e4243-86e5-500d-8e98-694103e7f696")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 252.73 99.06 0)
+      (at 234.95 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7938,7 +7938,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 281.94 99.06 0)
+    (at 261.62 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -7946,15 +7946,15 @@
     (dnp no)
     (uuid "834c5e09-3d4f-53b3-95a2-868922dbb811")
     (property "Reference" "K9"
-      (at 281.94 95.02 0)
+      (at 261.62 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "ARP"
-      (at 281.94 103.1 0)
+    (property "Value" "I"
+      (at 261.62 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7962,7 +7962,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 281.94 99.06 0)
+      (at 261.62 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7971,7 +7971,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 281.94 99.06 0)
+      (at 261.62 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -7980,7 +7980,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 281.94 99.06 0)
+      (at 261.62 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8005,18 +8005,18 @@
   )
   (wire
     (pts
-      (xy 276.86 99.06)
-      (xy 274.32 99.06)
+      (xy 256.54 99.06)
+      (xy 254 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "3d2fe674-f136-5727-8392-96395547d0d7")
+    (uuid "9d00eacb-93f3-52bb-8ee6-78582e6e800c")
   )
-  (global_label "SW_ARP"
+  (global_label "SW_I"
     (shape passive)
-    (at 274.32 99.06 180)
+    (at 254 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8026,7 +8026,7 @@
     )
     (uuid "2603f47c-c008-5574-9400-261650d164fb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 274.32 99.06 0)
+      (at 254 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8037,18 +8037,18 @@
   )
   (wire
     (pts
-      (xy 287.02 99.06)
-      (xy 289.56 99.06)
+      (xy 266.7 99.06)
+      (xy 269.24 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "31500275-b81f-5575-b834-9c6c76edfcb7")
+    (uuid "460bd386-1318-5178-a770-ba252d2710e4")
   )
   (global_label "C4"
     (shape passive)
-    (at 289.56 99.06 0)
+    (at 269.24 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8058,7 +8058,7 @@
     )
     (uuid "e478c2cf-9a8c-512d-9c31-71fae9fa0056")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 289.56 99.06 0)
+      (at 269.24 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8069,7 +8069,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 314.96 99.06 0)
+    (at 292.1 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -8077,7 +8077,7 @@
     (dnp no)
     (uuid "2857a8f8-924a-5434-a8b4-b9df29ae8c30")
     (property "Reference" "D33"
-      (at 314.96 95.02 0)
+      (at 292.1 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8085,7 +8085,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 314.96 103.1 0)
+      (at 292.1 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8093,7 +8093,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 314.96 99.06 0)
+      (at 292.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8102,7 +8102,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 314.96 99.06 0)
+      (at 292.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8111,7 +8111,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 314.96 99.06 0)
+      (at 292.1 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8136,18 +8136,18 @@
   )
   (wire
     (pts
-      (xy 311.15 99.06)
-      (xy 308.61 99.06)
+      (xy 288.29 99.06)
+      (xy 285.75 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "9d2f086e-b7ba-576a-b13b-e6fb6f31d7db")
+    (uuid "92f15f98-16c8-53c9-80cd-861480147da2")
   )
-  (global_label "SW_ARP"
+  (global_label "SW_I"
     (shape passive)
-    (at 308.61 99.06 180)
+    (at 285.75 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8157,7 +8157,7 @@
     )
     (uuid "8730c284-304f-523e-b62c-d25bb9e54427")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 308.61 99.06 0)
+      (at 285.75 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8168,18 +8168,18 @@
   )
   (wire
     (pts
-      (xy 318.77 99.06)
-      (xy 321.31 99.06)
+      (xy 295.91 99.06)
+      (xy 298.45 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "bd4516a7-3349-5129-8875-03a26051fb22")
+    (uuid "00e63a8a-7fd9-5c5a-be01-a4d082fee941")
   )
   (global_label "R0"
     (shape passive)
-    (at 321.31 99.06 0)
+    (at 298.45 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8189,7 +8189,7 @@
     )
     (uuid "2c8615af-8feb-573b-9dbf-dcaad342fa93")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 321.31 99.06 0)
+      (at 298.45 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8200,7 +8200,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 350.52 99.06 0)
+    (at 325.12 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -8208,15 +8208,15 @@
     (dnp no)
     (uuid "4e305773-c8bc-5e6f-9eb5-f496be93d6ae")
     (property "Reference" "K10"
-      (at 350.52 95.02 0)
+      (at 325.12 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "SEQ"
-      (at 350.52 103.1 0)
+    (property "Value" "J"
+      (at 325.12 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8224,7 +8224,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 350.52 99.06 0)
+      (at 325.12 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8233,7 +8233,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 350.52 99.06 0)
+      (at 325.12 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8242,7 +8242,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 350.52 99.06 0)
+      (at 325.12 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8267,18 +8267,18 @@
   )
   (wire
     (pts
-      (xy 345.44 99.06)
-      (xy 342.9 99.06)
+      (xy 320.04 99.06)
+      (xy 317.5 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "6f8c1d98-b202-53ce-b45a-96094bb5a1c9")
+    (uuid "edd24ecf-910e-5c2c-9ddb-646d987ae7af")
   )
-  (global_label "SW_SEQ"
+  (global_label "SW_J"
     (shape passive)
-    (at 342.9 99.06 180)
+    (at 317.5 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8288,7 +8288,7 @@
     )
     (uuid "6961a062-5bca-5bfb-96e5-9827d1998c4d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 342.9 99.06 0)
+      (at 317.5 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8299,18 +8299,18 @@
   )
   (wire
     (pts
-      (xy 355.6 99.06)
-      (xy 358.14 99.06)
+      (xy 330.2 99.06)
+      (xy 332.74 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "f9e3757b-0455-5238-b442-dbd932e8f35e")
+    (uuid "423d6974-f037-53af-b729-0bcfc85b4cc1")
   )
   (global_label "C4"
     (shape passive)
-    (at 358.14 99.06 0)
+    (at 332.74 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8320,7 +8320,7 @@
     )
     (uuid "93f23035-8ef4-54c4-ae02-bfc0641079a1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 358.14 99.06 0)
+      (at 332.74 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8331,7 +8331,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 383.54 99.06 0)
+    (at 355.6 99.06 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -8339,7 +8339,7 @@
     (dnp no)
     (uuid "8a6a17c0-609e-51fb-b06a-5be1ce15b378")
     (property "Reference" "D34"
-      (at 383.54 95.02 0)
+      (at 355.6 95.02 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8347,7 +8347,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 383.54 103.1 0)
+      (at 355.6 103.1 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8355,7 +8355,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 383.54 99.06 0)
+      (at 355.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8364,7 +8364,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 383.54 99.06 0)
+      (at 355.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8373,7 +8373,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 383.54 99.06 0)
+      (at 355.6 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8398,18 +8398,18 @@
   )
   (wire
     (pts
-      (xy 379.73 99.06)
-      (xy 377.19 99.06)
+      (xy 351.79 99.06)
+      (xy 349.25 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "8c308e16-479b-59ae-9471-adb4b0ed58f0")
+    (uuid "5c0e2172-e2b8-5518-89ac-73268cbc40d9")
   )
-  (global_label "SW_SEQ"
+  (global_label "SW_J"
     (shape passive)
-    (at 377.19 99.06 180)
+    (at 349.25 99.06 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8419,7 +8419,7 @@
     )
     (uuid "4564f55c-ad85-5120-98f7-b0bc9fa64c26")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 377.19 99.06 0)
+      (at 349.25 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8430,18 +8430,18 @@
   )
   (wire
     (pts
-      (xy 387.35 99.06)
-      (xy 389.89 99.06)
+      (xy 359.41 99.06)
+      (xy 361.95 99.06)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "998b7466-75ab-5450-b314-838a7adfe62b")
+    (uuid "7bdd2597-a7e8-5c0f-9972-0e8f3628e8c2")
   )
   (global_label "R1"
     (shape passive)
-    (at 389.89 99.06 0)
+    (at 361.95 99.06 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8451,7 +8451,7 @@
     )
     (uuid "34c13da6-9428-5cd7-926a-f9776d5bf617")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 389.89 99.06 0)
+      (at 361.95 99.06 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8462,7 +8462,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 40.64 114.3 0)
+    (at 38.1 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -8470,15 +8470,15 @@
     (dnp no)
     (uuid "d9b64933-79d1-536b-8e6f-16c8ce95cf3a")
     (property "Reference" "K11"
-      (at 40.64 110.26 0)
+      (at 38.1 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "PLAY"
-      (at 40.64 118.34 0)
+    (property "Value" "K"
+      (at 38.1 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8486,7 +8486,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 40.64 114.3 0)
+      (at 38.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8495,7 +8495,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 40.64 114.3 0)
+      (at 38.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8504,7 +8504,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 40.64 114.3 0)
+      (at 38.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8529,18 +8529,18 @@
   )
   (wire
     (pts
-      (xy 35.56 114.3)
       (xy 33.02 114.3)
+      (xy 30.48 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "63ddf9e9-6adc-53aa-a30f-9ae7438f43cb")
+    (uuid "d71cfc84-7e74-5653-8346-96d266256d1b")
   )
-  (global_label "SW_PLAY"
+  (global_label "SW_K"
     (shape passive)
-    (at 33.02 114.3 180)
+    (at 30.48 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8550,7 +8550,7 @@
     )
     (uuid "734f057b-cedd-5db6-9437-2c0d7c61e0dc")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 33.02 114.3 0)
+      (at 30.48 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8561,18 +8561,18 @@
   )
   (wire
     (pts
+      (xy 43.18 114.3)
       (xy 45.72 114.3)
-      (xy 48.26 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "eb085bb6-11aa-51f4-945c-d575c4373b1c")
+    (uuid "141051eb-77d2-59df-bb64-91d27a724989")
   )
   (global_label "C4"
     (shape passive)
-    (at 48.26 114.3 0)
+    (at 45.72 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8582,7 +8582,7 @@
     )
     (uuid "f1384b4e-ccbc-5bcb-916c-bc3ba28b3202")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 48.26 114.3 0)
+      (at 45.72 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8593,7 +8593,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 76.2 114.3 0)
+    (at 71.12 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -8601,7 +8601,7 @@
     (dnp no)
     (uuid "d506cd54-bfdb-5c3a-aa09-ab16a09866dc")
     (property "Reference" "D35"
-      (at 76.2 110.26 0)
+      (at 71.12 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8609,7 +8609,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 76.2 118.34 0)
+      (at 71.12 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8617,7 +8617,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 76.2 114.3 0)
+      (at 71.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8626,7 +8626,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 76.2 114.3 0)
+      (at 71.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8635,7 +8635,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 76.2 114.3 0)
+      (at 71.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8660,18 +8660,18 @@
   )
   (wire
     (pts
-      (xy 72.39 114.3)
-      (xy 69.85 114.3)
+      (xy 67.31 114.3)
+      (xy 64.77 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "afc8518d-1bc3-56a3-991f-b7691a74756a")
+    (uuid "e414ac20-972d-55f2-b36d-1808b8cc1329")
   )
-  (global_label "SW_PLAY"
+  (global_label "SW_K"
     (shape passive)
-    (at 69.85 114.3 180)
+    (at 64.77 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8681,7 +8681,7 @@
     )
     (uuid "66cf86b4-0295-5e63-9dc6-df17b01192de")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 69.85 114.3 0)
+      (at 64.77 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8692,18 +8692,18 @@
   )
   (wire
     (pts
-      (xy 80.01 114.3)
-      (xy 82.55 114.3)
+      (xy 74.93 114.3)
+      (xy 77.47 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "c3113ccc-c672-5831-ac8a-143ca1679411")
+    (uuid "f0d15024-a056-5865-a6d7-9403ea8991a2")
   )
   (global_label "R2"
     (shape passive)
-    (at 82.55 114.3 0)
+    (at 77.47 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8713,7 +8713,7 @@
     )
     (uuid "98517299-b034-56bd-8f4c-438cb3fcc40e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 82.55 114.3 0)
+      (at 77.47 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8724,7 +8724,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 109.22 114.3 0)
+    (at 101.6 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -8732,15 +8732,15 @@
     (dnp no)
     (uuid "12e9ab88-2494-587b-9828-6fb7829ff053")
     (property "Reference" "K12"
-      (at 109.22 110.26 0)
+      (at 101.6 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "REC"
-      (at 109.22 118.34 0)
+    (property "Value" "L"
+      (at 101.6 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8748,7 +8748,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 109.22 114.3 0)
+      (at 101.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8757,7 +8757,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 109.22 114.3 0)
+      (at 101.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8766,7 +8766,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 109.22 114.3 0)
+      (at 101.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8791,18 +8791,18 @@
   )
   (wire
     (pts
-      (xy 104.14 114.3)
-      (xy 101.6 114.3)
+      (xy 96.52 114.3)
+      (xy 93.98 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "d520f279-aa8f-5d7c-9984-39bcdad8420d")
+    (uuid "e3c61ea4-9ab8-5ca3-b473-1a1f9da7e5db")
   )
-  (global_label "SW_REC"
+  (global_label "SW_L"
     (shape passive)
-    (at 101.6 114.3 180)
+    (at 93.98 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8812,7 +8812,7 @@
     )
     (uuid "b3208ed7-5006-5a18-b66c-9296744a581b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 101.6 114.3 0)
+      (at 93.98 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8823,18 +8823,18 @@
   )
   (wire
     (pts
-      (xy 114.3 114.3)
-      (xy 116.84 114.3)
+      (xy 106.68 114.3)
+      (xy 109.22 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "1fe8bd5d-bd1f-5f61-9e67-541a29b90fb3")
+    (uuid "85254b7f-9094-5042-ba08-98a5ab5a100c")
   )
   (global_label "C4"
     (shape passive)
-    (at 116.84 114.3 0)
+    (at 109.22 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8844,7 +8844,7 @@
     )
     (uuid "6a1282f6-65f1-5c2f-a2c5-6df449d0329b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 116.84 114.3 0)
+      (at 109.22 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8855,7 +8855,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 144.78 114.3 0)
+    (at 134.62 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -8863,7 +8863,7 @@
     (dnp no)
     (uuid "c9469b32-f254-537e-8768-b46e6fbf887e")
     (property "Reference" "D36"
-      (at 144.78 110.26 0)
+      (at 134.62 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8871,7 +8871,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 144.78 118.34 0)
+      (at 134.62 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8879,7 +8879,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 144.78 114.3 0)
+      (at 134.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8888,7 +8888,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 144.78 114.3 0)
+      (at 134.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8897,7 +8897,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 144.78 114.3 0)
+      (at 134.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8922,18 +8922,18 @@
   )
   (wire
     (pts
-      (xy 140.97 114.3)
-      (xy 138.43 114.3)
+      (xy 130.81 114.3)
+      (xy 128.27 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "cb1e473b-5a31-5261-910a-330c2ec52719")
+    (uuid "595db005-2009-5f3a-9c44-5a044d8a9d21")
   )
-  (global_label "SW_REC"
+  (global_label "SW_L"
     (shape passive)
-    (at 138.43 114.3 180)
+    (at 128.27 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8943,7 +8943,7 @@
     )
     (uuid "5a445501-5219-5ef1-a30f-5bf88937ba1d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 138.43 114.3 0)
+      (at 128.27 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8954,18 +8954,18 @@
   )
   (wire
     (pts
-      (xy 148.59 114.3)
-      (xy 151.13 114.3)
+      (xy 138.43 114.3)
+      (xy 140.97 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "c47e5d77-7df4-58f4-9ae3-68c2b87874e1")
+    (uuid "626aa74f-9b2c-56a2-a592-c94667b649c1")
   )
   (global_label "R3"
     (shape passive)
-    (at 151.13 114.3 0)
+    (at 140.97 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -8975,7 +8975,7 @@
     )
     (uuid "6b955306-0528-5fa6-a2f4-95f7217c520a")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 151.13 114.3 0)
+      (at 140.97 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -8986,7 +8986,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 177.8 114.3 0)
+    (at 165.1 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -8994,15 +8994,15 @@
     (dnp no)
     (uuid "6a822369-4bc6-57ec-8376-a4098835a758")
     (property "Reference" "K13"
-      (at 177.8 110.26 0)
+      (at 165.1 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "OCT-"
-      (at 177.8 118.34 0)
+    (property "Value" "M"
+      (at 165.1 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9010,7 +9010,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 177.8 114.3 0)
+      (at 165.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9019,7 +9019,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 177.8 114.3 0)
+      (at 165.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9028,7 +9028,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 177.8 114.3 0)
+      (at 165.1 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9053,18 +9053,18 @@
   )
   (wire
     (pts
-      (xy 172.72 114.3)
-      (xy 170.18 114.3)
+      (xy 160.02 114.3)
+      (xy 157.48 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "51f3fc86-32ca-5bd3-be5e-00c886583c25")
+    (uuid "fd250c41-03ee-5967-9a21-5568efa7e20d")
   )
-  (global_label "SW_OCT-"
+  (global_label "SW_M"
     (shape passive)
-    (at 170.18 114.3 180)
+    (at 157.48 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9074,7 +9074,7 @@
     )
     (uuid "f7e6d52a-5561-58c2-84ef-b980c718295d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 170.18 114.3 0)
+      (at 157.48 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9085,18 +9085,18 @@
   )
   (wire
     (pts
-      (xy 182.88 114.3)
-      (xy 185.42 114.3)
+      (xy 170.18 114.3)
+      (xy 172.72 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "b876ffb8-bd8d-5679-881e-2bcfd121c8a2")
+    (uuid "a16481b0-2ba6-5f8d-89b3-76fae4a7b6f2")
   )
   (global_label "C4"
     (shape passive)
-    (at 185.42 114.3 0)
+    (at 172.72 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9106,7 +9106,7 @@
     )
     (uuid "9271c42d-b037-513e-a3b8-4918ed257a7f")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 185.42 114.3 0)
+      (at 172.72 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9117,7 +9117,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 213.36 114.3 0)
+    (at 198.12 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -9125,7 +9125,7 @@
     (dnp no)
     (uuid "0477d71d-e571-5002-8524-a8332d9dc3ab")
     (property "Reference" "D37"
-      (at 213.36 110.26 0)
+      (at 198.12 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9133,7 +9133,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 213.36 118.34 0)
+      (at 198.12 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9141,7 +9141,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 213.36 114.3 0)
+      (at 198.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9150,7 +9150,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 213.36 114.3 0)
+      (at 198.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9159,7 +9159,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 213.36 114.3 0)
+      (at 198.12 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9184,18 +9184,18 @@
   )
   (wire
     (pts
-      (xy 209.55 114.3)
-      (xy 207.01 114.3)
+      (xy 194.31 114.3)
+      (xy 191.77 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "f067a6e5-d145-5a38-818e-99d7fd0b2693")
+    (uuid "4371f0d9-1a41-5227-97b4-be20ec3efcef")
   )
-  (global_label "SW_OCT-"
+  (global_label "SW_M"
     (shape passive)
-    (at 207.01 114.3 180)
+    (at 191.77 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9205,7 +9205,7 @@
     )
     (uuid "0c222814-f897-55cb-a1d9-2ff47db81358")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 207.01 114.3 0)
+      (at 191.77 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9216,18 +9216,18 @@
   )
   (wire
     (pts
-      (xy 217.17 114.3)
-      (xy 219.71 114.3)
+      (xy 201.93 114.3)
+      (xy 204.47 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "0d9b4d85-a8fc-5510-9a03-f24daca15249")
+    (uuid "6de286ea-d6b7-550b-83be-93dd666c35cb")
   )
   (global_label "R4"
     (shape passive)
-    (at 219.71 114.3 0)
+    (at 204.47 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9237,7 +9237,7 @@
     )
     (uuid "9db1e4cf-7412-5c32-9177-5ee7bbadf6c7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 219.71 114.3 0)
+      (at 204.47 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9248,7 +9248,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 248.92 114.3 0)
+    (at 228.6 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -9256,15 +9256,15 @@
     (dnp no)
     (uuid "e720bb99-6779-5d13-b576-66b0ac390bf2")
     (property "Reference" "K14"
-      (at 248.92 110.26 0)
+      (at 228.6 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "OCT+"
-      (at 248.92 118.34 0)
+    (property "Value" "N"
+      (at 228.6 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9272,7 +9272,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 248.92 114.3 0)
+      (at 228.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9281,7 +9281,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 248.92 114.3 0)
+      (at 228.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9290,7 +9290,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 248.92 114.3 0)
+      (at 228.6 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9315,18 +9315,18 @@
   )
   (wire
     (pts
-      (xy 243.84 114.3)
-      (xy 241.3 114.3)
+      (xy 223.52 114.3)
+      (xy 220.98 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "869f01bb-75ec-5122-bfe2-75647eb637c9")
+    (uuid "3f33a288-ee0e-560c-8a4b-14e88fa4d517")
   )
-  (global_label "SW_OCT+"
+  (global_label "SW_N"
     (shape passive)
-    (at 241.3 114.3 180)
+    (at 220.98 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9336,7 +9336,7 @@
     )
     (uuid "7042e8e1-c720-5674-9056-30035ffd5b95")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 241.3 114.3 0)
+      (at 220.98 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9347,18 +9347,18 @@
   )
   (wire
     (pts
-      (xy 254 114.3)
-      (xy 256.54 114.3)
+      (xy 233.68 114.3)
+      (xy 236.22 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "203868ad-55cb-5e19-acaa-5006361bda44")
+    (uuid "65163ba9-35b9-5eb0-ae42-bc2435d5cde9")
   )
   (global_label "C4"
     (shape passive)
-    (at 256.54 114.3 0)
+    (at 236.22 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9368,7 +9368,7 @@
     )
     (uuid "7f524f4d-a6c2-5a8f-bb9f-4df9917296c2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 256.54 114.3 0)
+      (at 236.22 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9379,7 +9379,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 284.48 114.3 0)
+    (at 261.62 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -9387,7 +9387,7 @@
     (dnp no)
     (uuid "abec536d-1987-5435-a1e4-8f82ab773ebc")
     (property "Reference" "D38"
-      (at 284.48 110.26 0)
+      (at 261.62 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9395,7 +9395,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 284.48 118.34 0)
+      (at 261.62 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9403,7 +9403,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 284.48 114.3 0)
+      (at 261.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9412,7 +9412,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 284.48 114.3 0)
+      (at 261.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9421,7 +9421,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 284.48 114.3 0)
+      (at 261.62 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9446,18 +9446,18 @@
   )
   (wire
     (pts
-      (xy 280.67 114.3)
-      (xy 278.13 114.3)
+      (xy 257.81 114.3)
+      (xy 255.27 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "c208aca1-bb2a-536a-becd-5973f38d6c73")
+    (uuid "46539fa7-4ddf-5f22-84c1-c87567f6ced8")
   )
-  (global_label "SW_OCT+"
+  (global_label "SW_N"
     (shape passive)
-    (at 278.13 114.3 180)
+    (at 255.27 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9467,7 +9467,7 @@
     )
     (uuid "8872b9d6-77ac-561e-960a-4969fbd150ea")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 278.13 114.3 0)
+      (at 255.27 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9478,18 +9478,18 @@
   )
   (wire
     (pts
-      (xy 288.29 114.3)
-      (xy 290.83 114.3)
+      (xy 265.43 114.3)
+      (xy 267.97 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "f96e2551-b533-5514-bfee-7f679f168cbf")
+    (uuid "0ab51c14-4e69-56eb-8d69-fc8576b3e368")
   )
   (global_label "R5"
     (shape passive)
-    (at 290.83 114.3 0)
+    (at 267.97 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9499,7 +9499,7 @@
     )
     (uuid "a32baba6-3b83-5320-80ae-ada122e2905d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 290.83 114.3 0)
+      (at 267.97 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9510,7 +9510,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 317.5 114.3 0)
+    (at 294.64 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -9518,7 +9518,7 @@
     (dnp no)
     (uuid "30e99315-dae9-5fa3-95ff-d66d97902d46")
     (property "Reference" "K15"
-      (at 317.5 110.26 0)
+      (at 294.64 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9526,7 +9526,7 @@
       )
     )
     (property "Value" "F0"
-      (at 317.5 118.34 0)
+      (at 294.64 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9534,7 +9534,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 317.5 114.3 0)
+      (at 294.64 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9543,7 +9543,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 317.5 114.3 0)
+      (at 294.64 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9552,7 +9552,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 317.5 114.3 0)
+      (at 294.64 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9577,18 +9577,18 @@
   )
   (wire
     (pts
-      (xy 312.42 114.3)
-      (xy 309.88 114.3)
+      (xy 289.56 114.3)
+      (xy 287.02 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "2c3e4f31-4d48-517d-8a70-bc1ec9c34fbb")
+    (uuid "29d9e757-8a80-5978-abf5-7b8c5ce45fdf")
   )
   (global_label "SW_F0"
     (shape passive)
-    (at 309.88 114.3 180)
+    (at 287.02 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9598,7 +9598,7 @@
     )
     (uuid "b105a8c8-37e1-5391-b910-d0e85b8c7b50")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 309.88 114.3 0)
+      (at 287.02 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9609,18 +9609,18 @@
   )
   (wire
     (pts
-      (xy 322.58 114.3)
-      (xy 325.12 114.3)
+      (xy 299.72 114.3)
+      (xy 302.26 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "27175390-3aef-56a3-8c6f-89792099b624")
+    (uuid "a5558b2e-d783-5adc-8bd7-a812670016ea")
   )
   (global_label "C4"
     (shape passive)
-    (at 325.12 114.3 0)
+    (at 302.26 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9630,7 +9630,7 @@
     )
     (uuid "c32bdea7-dfb3-5cd4-88e0-fb8bc4744cc3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 325.12 114.3 0)
+      (at 302.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9641,7 +9641,7 @@
   )
   (symbol
     (lib_id "Diode:1N4148W")
-    (at 350.52 114.3 0)
+    (at 327.66 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -9649,7 +9649,7 @@
     (dnp no)
     (uuid "47a30429-8c14-5999-ad29-85afd01d2056")
     (property "Reference" "D39"
-      (at 350.52 110.26 0)
+      (at 327.66 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9657,7 +9657,7 @@
       )
     )
     (property "Value" "1N4148W"
-      (at 350.52 118.34 0)
+      (at 327.66 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9665,7 +9665,7 @@
       )
     )
     (property "Footprint" "Diode_SMD:D_SOD-123"
-      (at 350.52 114.3 0)
+      (at 327.66 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9674,7 +9674,7 @@
       )
     )
     (property "Datasheet" "https://www.vishay.com/docs/85748/1n4148w.pdf"
-      (at 350.52 114.3 0)
+      (at 327.66 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9683,7 +9683,7 @@
       )
     )
     (property "Description" "75V 0.15A Fast Switching Diode, SOD-123"
-      (at 350.52 114.3 0)
+      (at 327.66 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9708,18 +9708,18 @@
   )
   (wire
     (pts
-      (xy 346.71 114.3)
-      (xy 344.17 114.3)
+      (xy 323.85 114.3)
+      (xy 321.31 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "19f7635b-ebe9-5869-bb1a-03afbbcd4057")
+    (uuid "65a1909f-d4c2-5c3b-be68-e00acafd304e")
   )
   (global_label "SW_F0"
     (shape passive)
-    (at 344.17 114.3 180)
+    (at 321.31 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9729,7 +9729,7 @@
     )
     (uuid "949cfd1b-caf3-52be-a99e-5e762d0f82e8")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 344.17 114.3 0)
+      (at 321.31 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9740,18 +9740,18 @@
   )
   (wire
     (pts
-      (xy 354.33 114.3)
-      (xy 356.87 114.3)
+      (xy 331.47 114.3)
+      (xy 334.01 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "70170457-7611-5c41-999a-1b8bccd2f496")
+    (uuid "b25f9ef7-bedf-55c6-971c-a5d5c1868976")
   )
   (global_label "R6"
     (shape passive)
-    (at 356.87 114.3 0)
+    (at 334.01 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9761,7 +9761,7 @@
     )
     (uuid "2e33cf78-21d5-5a52-94f9-2580b908ec5b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 356.87 114.3 0)
+      (at 334.01 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9772,7 +9772,7 @@
   )
   (symbol
     (lib_id "Switch:SW_Push")
-    (at 383.54 114.3 0)
+    (at 360.68 114.3 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -9780,7 +9780,7 @@
     (dnp no)
     (uuid "fbd45d42-493e-5c74-9d0f-2f48dcca01ee")
     (property "Reference" "K16"
-      (at 383.54 110.26 0)
+      (at 360.68 110.26 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9788,7 +9788,7 @@
       )
     )
     (property "Value" "Fs0"
-      (at 383.54 118.34 0)
+      (at 360.68 118.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9796,7 +9796,7 @@
       )
     )
     (property "Footprint" "synth:KeyPad_6mm"
-      (at 383.54 114.3 0)
+      (at 360.68 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9805,7 +9805,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 383.54 114.3 0)
+      (at 360.68 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9814,7 +9814,7 @@
       )
     )
     (property "Description" "Push button switch, generic, two pins"
-      (at 383.54 114.3 0)
+      (at 360.68 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9839,18 +9839,18 @@
   )
   (wire
     (pts
-      (xy 378.46 114.3)
-      (xy 375.92 114.3)
+      (xy 355.6 114.3)
+      (xy 353.06 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "7239ee36-f9e8-52fb-9214-212632b6fba3")
+    (uuid "d2af201d-f73d-5096-b455-59441afe7242")
   )
   (global_label "SW_Fs0"
     (shape passive)
-    (at 375.92 114.3 180)
+    (at 353.06 114.3 180)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9860,7 +9860,7 @@
     )
     (uuid "930cf002-4010-5847-a7a7-d1cd8d29813d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 375.92 114.3 0)
+      (at 353.06 114.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -9871,18 +9871,18 @@
   )
   (wire
     (pts
-      (xy 388.62 114.3)
-      (xy 391.16 114.3)
+      (xy 365.76 114.3)
+      (xy 368.3 114.3)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "46ff4d6f-9210-5d72-a1e3-d8072572e444")
+    (uuid "339ff51d-a6b4-560d-b40c-47af9b6e16d1")
   )
   (global_label "C4"
     (shape passive)
-    (at 391.16 114.3 0)
+    (at 368.3 114.3 0)
     (fields_autoplaced yes)
     (effects
       (font
@@ -9892,7 +9892,7 @@
     )
     (uuid "e6a7e7a4-b987-5bec-b849-fe7a5a4c793e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 391.16 114.3 0)
+      (at 368.3 114.3 0)
       (effects
         (font
           (size 1.27 1.27)

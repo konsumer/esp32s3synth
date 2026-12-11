@@ -30,7 +30,8 @@ def flatten(lib, name):
     out = ['symbol', Q(name)]
     # as KiCad merges them: the parent's flags, the child's fields then the parent's it doesn't have, the parent's
     # drawing and pins
-    out += [x for x in parent[2:] if isinstance(x, list) and x[0] not in ('property', 'symbol') and x[0] not in own_keys]
+    skip = ('property', 'symbol')
+    out += [x for x in parent[2:] if isinstance(x, list) and x[0] not in skip and x[0] not in own_keys]
     out += [x for x in own if isinstance(x, list) and x[0] == 'property']
     out += [x for x in parent[2:] if isinstance(x, list) and x[0] == 'property' and x[1] not in own_props]
     out += [x for x in own if not (isinstance(x, list) and x[0] == 'property')]

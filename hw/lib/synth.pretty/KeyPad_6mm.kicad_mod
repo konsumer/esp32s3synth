@@ -16,4 +16,6 @@
     (options (clearance outline) (anchor circle))
     (primitives
       (gr_circle (center -2.8 0) (end 0 0) (width 0.8) (fill no))))
+  (model "${KIPRJMOD}/../lib/synth.3dshapes/SnapDome_6mm.wrl"
+    (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
