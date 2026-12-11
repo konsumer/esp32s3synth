@@ -244,8 +244,8 @@ static void draw(setup_env_t* e, const test_t* t) {
   gfx_text(X(2), y, "LINK", 1, WHITE);
   for (int p = 0; p < LINK_SPARE_PINS; p++) {
     int on = t->pins >= 0 && (t->pins >> p & 1);
-    gfx_fill_rect(X(50) + p * X(13), y, X(11), 8, t->pins < 0 ? DARK : on ? GREEN
-                                                                          : RED);
+    gfx_fill_rect(X(50) + p * X(8), y, X(6), 8, t->pins < 0 ? DARK : on ? GREEN
+                                                                        : RED);
   }
   y += dy;
   gfx_text(X(2), y, t->last_midi, 1, GRAY);
