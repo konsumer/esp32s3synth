@@ -35,6 +35,8 @@ void ui_calibrate(void);
 // For other screens (setup.c): draw with gfx, then ui_present sends what changed. ui_x/ui_y scale from the 320x240
 // layout grid to the screen.
 void ui_present(void);
+// The screen as drawn (lcd_width x lcd_height RGB565): for devtools' screenshot.
+const uint16_t* ui_pixels(void);
 int ui_x(int v);
 int ui_y(int v);
 void ui_button(int x, int y, int w, int h, const char* label, bool on);

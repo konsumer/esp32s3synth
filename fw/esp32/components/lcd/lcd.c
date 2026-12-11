@@ -70,16 +70,31 @@ static void run(const uint8_t* s, uint8_t madctl) {
 }
 
 // RDDID4 (0xD3): a dummy byte, then 00 93 41 (ILI9341) or 00 77 96 (ST7796). Read slowly, CS held across.
-static uint32_t read_id(void) {
-  uint8_t rx[4] = {0};
+static void read_cmd(uint8_t cmd, uint8_t* rx, int n) {
   spi_device_acquire_bus(dev, portMAX_DELAY);
   spi_transaction_t t = {
-      .length = 8, .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_CS_KEEP_ACTIVE, .tx_data = {0xD3}, .user = (void*)0};
+      .length = 8, .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_CS_KEEP_ACTIVE, .tx_data = {cmd}, .user = (void*)0};
   spi_device_polling_transmit(dev, &t);
-  spi_transaction_t r = {.length = 32, .rxlength = 32, .rx_buffer = rx, .user = (void*)1};
+  spi_transaction_t r = {.length = 8 * n, .rxlength = 8 * n, .rx_buffer = rx, .user = (void*)1};
   spi_device_polling_transmit(dev, &r);
   spi_device_release_bus(dev);
-  return (uint32_t)rx[1] << 16 | rx[2] << 8 | rx[3];
+}
+
+// RDDID4 (0xD3): 00 93 41 on an ILI9341, 00 77 96 on an ST7796, after a dummy (which panel takes a bit, which a byte).
+// The 4"'s MISO is slow to fall, smearing each one into the next bit (77 96 reads 7f df): so the first byte that isn't
+// 0 is matched by its top nibble.
+static lcd_type_t read_id(uint32_t* raw) {
+  uint8_t rx[4] = {0};
+  read_cmd(0xD3, rx, 4);
+  *raw = (uint32_t)rx[0] << 24 | rx[1] << 16 | rx[2] << 8 | rx[3];
+  for (int i = 0; i < 4; i++) {
+    if (rx[i] && rx[i] != 0xFF) {
+      int n = rx[i] >> 4;
+      return n == 7 ? LCD_ST7796 : n == 9 || n == 0xD ? LCD_ILI9341
+                                                      : LCD_NONE;
+    }
+  }
+  return LCD_NONE;
 }
 
 lcd_type_t lcd_init(bool flip) {
@@ -89,16 +104,14 @@ lcd_type_t lcd_init(bool flip) {
   spi_bus_config_t b = {.sclk_io_num = PIN_LCD_SCK, .mosi_io_num = PIN_LCD_MOSI, .miso_io_num = PIN_LCD_MISO, .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = CHUNK * 2};
   ESP_ERROR_CHECK(spi_bus_initialize(HOST, &b, SPI_DMA_CH_AUTO));
 
-  add_device(4 * 1000 * 1000);  // slowly, to read its ID
+  add_device(1 * 1000 * 1000);  // slowly, to read its ID
   cmd(0x01, NULL, 0);           // software reset
   vTaskDelay(pdMS_TO_TICKS(150));
-  uint32_t id = read_id();
+  uint32_t id;
+  lcd_type_t type = read_id(&id);
   spi_bus_remove_device(dev);
   add_device(40 * 1000 * 1000);
-
-  lcd_type_t type = id == 0x009341 ? LCD_ILI9341 : id == 0x007796 ? LCD_ST7796
-                                                                  : LCD_NONE;
-  ESP_LOGI(TAG, "ID %06lx: %s", (unsigned long)id, type == LCD_ILI9341 ? "ILI9341" : type == LCD_ST7796 ? "ST7796"
+  ESP_LOGI(TAG, "ID %08lx: %s", (unsigned long)id, type == LCD_ILI9341 ? "ILI9341" : type == LCD_ST7796 ? "ST7796"
                                                                                                         : "?");
 #ifdef LCD_DEFAULT_ST7796
   if (type == LCD_NONE) {

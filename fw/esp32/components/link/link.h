@@ -35,6 +35,10 @@ int link_version(void);
 
 // Asks what happened (call every few ms): up to max events into ev. Returns how many (0 if it didn't answer).
 int link_poll(link_event_t* ev, int max);
+// An event that didn't happen (for tests: devtools' press, turn, midi): link_poll gives it next, CH32V203 or not.
+void link_inject(const link_event_t* e);
+// Any command (hostproto.h), its answer's data in ans (LINK_MAX_DATA): its length, or -1 (no answer).
+int link_ask(uint8_t cmd, const uint8_t* data, int n, uint8_t* ans);
 // The switches down now, LINK_SWITCHES bits (id's bit id % 8 of byte id / 8). False: it didn't answer.
 bool link_state(uint8_t bits[(LINK_SWITCHES + 7) / 8]);
 

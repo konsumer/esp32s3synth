@@ -19,6 +19,8 @@ bool touch_read_raw(int* rx, int* ry);
 bool touch_read(int* x, int* y);
 // A calibration saved before (not the guess).
 bool touch_calibrated(void);
+// A touch that isn't there (for tests: devtools' tap): touch_read gives x, y (screen) for the next ms.
+void touch_inject(int x, int y, int ms);
 // The calibration that takes 3 raw points to 3 screen points (not in a line). False: they were in a line.
 bool touch_cal_solve(const int sx[3], const int sy[3], const int rx[3], const int ry[3], touch_cal_t* c);
 // Uses c from now on; save: and keeps it in NVS.

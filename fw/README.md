@@ -2,13 +2,14 @@
 
 A reference firmware for the board: small, plain C, no libraries beyond ESP-IDF and WCH's SDK. Each feature is a
 component of its own. A synth firmware can take the ones it needs and drop the rest. Most of the room is left for
-the instrument itself: the demo takes about 450KB of the ESP32-S3's 16MB flash and 20KB of its static RAM, and
-the CH32V203's firmware 9KB of its 64KB.
+the instrument itself: the demo takes about 475KB of the ESP32-S3's 16MB flash and 20KB of its static RAM, and
+the CH32V203's firmware 14KB of its 64KB.
 
 | folder | what |
 |---|---|
 | [esp32/](esp32) | the ESP32-S3 (screen board): ESP-IDF, through PlatformIO. Components in `esp32/components/`, the demo in `esp32/main/` |
 | [ch32/](ch32) | the host board's CH32V203: the key matrix, LINK, MIDI, USB host, the LEDs, sync out. WCH's none-OS SDK, through PlatformIO |
+| [tools/](tools) | `devtool.py`: the firmware's console from a computer: its log, commands, screenshots (for people, scripts and LLM agents) |
 | [common/](common) | `hostproto.h`: LINK, the protocol between the two (both firmwares include it) |
 | [probe/](probe) | an I2C scan for the screen board (Arduino): a first check of the boards and cables |
 
@@ -78,8 +79,35 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `rgb` | the screen board's RGB LED (RMT) | board |
 | `battery` | the battery's voltage and a rough charge | board |
 | `sdcard` | the SD card (4-bit), mounted as FAT at `/sd` | board |
+| `devtools` | a console on the USB-C (where the log goes): commands in, answers out; screenshots, log levels; the app adds its own | (nothing) |
 
 `gfx`, `midi` and `synth` are plain C with no ESP-IDF in them: they can be tested, or used, on a computer.
+
+## Looking inside: the console and devtool.py
+
+The screen board's USB-C carries the log and a console (`devtools`). `tools/devtool.py` drives it from a computer, so
+a person, a script or an LLM agent can see what it's doing and work it without hands (`pip install pyserial`):
+
+```sh
+tools/devtool.py log 10 --reset      # the log from the start (--reset restarts it), for 10s
+tools/devtool.py cmd help            # every command
+tools/devtool.py cmd status          # which screen is up, the board's parts, the knobs, the last MIDI
+tools/devtool.py shot screen.png     # a screenshot
+tools/devtool.py cmd press key5      # press the 6th key (k1-k8: a knob's push, A-N: a button), 150ms
+tools/devtool.py cmd turn 1 -5       # turn knob 1 five detents left
+tools/devtool.py cmd tap 457 9       # touch the screen there
+tools/devtool.py cmd midi 90 3c 64   # as if a note came in at MIDI IN
+tools/devtool.py cmd link 01         # any LINK command to the CH32V203 (hex): its answer
+tools/devtool.py run test.txt        # commands from a file (sleep <ms>, shot <file>); stops at the first failure
+```
+
+Presses, turns, taps and MIDI go in where the real ones do (`link_inject`, `touch_inject`), so they work on the
+screen board alone, without a host board. Opening the port doesn't reset the board. More: `log * debug`, `heap`,
+`version`, `reboot`, `setup` (the setup & test screen), `forget` (setup again at the next start).
+
+The protocol, for other tools: a command is a line; its answer is lines starting `=`, ending `=OK` or `=ERR why`;
+log lines never start with `=`. `devtools_cmd` adds a command (see main.c's).
+[AGENTS.md](AGENTS.md) is the short version for LLM agents.
 
 ## Setup and test (`esp32/main/setup.c`)
 

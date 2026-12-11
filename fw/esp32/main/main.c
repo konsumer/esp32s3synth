@@ -17,6 +17,7 @@
 #include "audio.h"
 #include "battery.h"
 #include "board.h"
+#include "devtools.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "es8311.h"
@@ -46,6 +47,7 @@ static volatile bool host, monitor;
 static volatile float peak_in[2], peak_mic;
 static volatile int tone;  // setup's test tones (TONE_*)
 static setup_env_t env;
+static volatile bool open_setup;  // (devtools' setup)
 static int octave, wave = WAVE_SAW;
 static uint8_t leds[LINK_LEDS_N][3];
 static bool leds_changed = true, redraw = true;
@@ -298,9 +300,134 @@ static void start_board(void) {
   leds_changed = true;
 }
 
+// ---------------------------------------------------------------------------------------- devtools ---
+// Commands on the USB-C console (devtools.h, fw/tools/devtool.py): to look at it all, and to work it without hands.
+
+static const char* cmd_status(int argc, char** argv) {
+  devtools_printf("screen %s", setup_screen ? setup_screen : "demo");
+  devtools_printf("lcd %s %dx%d, touch %s", ui.lcd, lcd_width(), lcd_height(), touch_calibrated() ? "calibrated" : "not calibrated");
+  devtools_printf("host %s, ch32 %s v%d, sd %s %luMB, battery %.2fV", host ? "yes" : "no", ui.ch32 ? "ok" : "no",
+                  ui.ch32_version, ui.sd ? "ok" : "no", (unsigned long)ui.sd_mb, battery_volts());
+  char k[96];
+  int n = 0;
+  for (int i = 0; i < LINK_KNOBS; i++) {
+    n += snprintf(k + n, sizeof k - n, "%s%s %d", i ? ", " : "", KNOB_NAMES[i], ui.knob[i]);
+  }
+  devtools_printf("knobs %s", k);
+  devtools_printf("wave %d, octave %d, voices %d, monitor %d, sync %d", wave, octave, ui.voices, monitor, ui.sync);
+  devtools_printf("levels in %.2f %.2f, mic %.2f", ui.level_in[0], ui.level_in[1], ui.level_mic);
+  for (int i = 0; i < 4; i++) {
+    if (ui.midi[i][0]) {
+      devtools_printf("log %s", ui.midi[i]);
+    }
+  }
+  return NULL;
+}
+
+static const char* cmd_tap(int argc, char** argv) {
+  if (argc < 3) {
+    return "tap x y [ms]";
+  }
+  touch_inject(atoi(argv[1]), atoi(argv[2]), argc > 3 ? atoi(argv[3]) : 150);
+  return NULL;
+}
+
+// a switch by name: k1-k8 (a knob's push), A-N (a button), key0-key26 (a key, from the lowest), or its id
+static int switch_id(const char* s) {
+  int n;
+  if ((s[0] == 'k' || s[0] == 'K') && s[1] >= '1' && s[1] <= '8' && !s[2]) {
+    return LINK_SW_KNOB(s[1] - '1');
+  }
+  if (!s[1] && ((s[0] >= 'A' && s[0] <= 'N') || (s[0] >= 'a' && s[0] <= 'n'))) {
+    return LINK_SW_BUTTON((s[0] | 0x20) - 'a');
+  }
+  if (!strncmp(s, "key", 3) && (n = atoi(s + 3)) >= 0 && n < 27 && s[3]) {
+    return LINK_SW_KEY(n);
+  }
+  n = atoi(s);
+  return (s[0] >= '0' && s[0] <= '9' && n < LINK_SWITCHES) ? n : -1;
+}
+
+static const char* cmd_press(int argc, char** argv) {
+  int id = argc > 1 ? switch_id(argv[1]) : -1;
+  if (id < 0) {
+    return "press <k1-k8|A-N|key0-key26|id> [ms]";
+  }
+  link_inject(&(link_event_t){.kind = LINK_DOWN, .id = (uint8_t)id});
+  vTaskDelay(pdMS_TO_TICKS(argc > 2 ? atoi(argv[2]) : 150));
+  link_inject(&(link_event_t){.kind = LINK_UP, .id = (uint8_t)id});
+  return NULL;
+}
+
+static const char* cmd_turn(int argc, char** argv) {
+  int k = argc > 2 ? atoi(argv[1]) : 0, d = argc > 2 ? atoi(argv[2]) : 0;
+  if (k < 1 || k > LINK_KNOBS || !d || d < -127 || d > 127) {
+    return "turn <knob 1-8> <detents, - left>";
+  }
+  link_inject(&(link_event_t){.kind = LINK_TURN, .id = (uint8_t)(k - 1), .turn = (int8_t)d});
+  return NULL;
+}
+
+static const char* cmd_midi(int argc, char** argv) {
+  if (argc < 2) {
+    return "midi <hex bytes> (e.g. 90 3c 64)";
+  }
+  for (int i = 1; i < argc; i++) {
+    link_inject(&(link_event_t){.kind = LINK_MIDI_IN, .b = (uint8_t)strtol(argv[i], NULL, 16)});
+  }
+  return NULL;
+}
+
+static const char* cmd_link(int argc, char** argv) {
+  if (argc < 2) {
+    return "link <cmd> [data...] (hex)";
+  }
+  uint8_t d[LINK_MAX_DATA], a[LINK_MAX_DATA];
+  int n = 0;
+  for (int i = 2; i < argc && n < LINK_MAX_DATA; i++) {
+    d[n++] = (uint8_t)strtol(argv[i], NULL, 16);
+  }
+  int len = link_ask((uint8_t)strtol(argv[1], NULL, 16), d, n, a);
+  if (len < 0) {
+    return "no answer";
+  }
+  char s[3 * LINK_MAX_DATA + 1] = "";
+  for (int i = 0; i < len; i++) {
+    sprintf(s + 3 * i, "%02x ", a[i]);
+  }
+  devtools_printf("%d: %s", len, s);
+  return NULL;
+}
+
+static const char* cmd_setup(int argc, char** argv) {
+  if (setup_screen) {
+    return "it's up already";
+  }
+  open_setup = true;
+  return NULL;
+}
+
+static const char* cmd_forget(int argc, char** argv) {
+  setup_forget();
+  return NULL;
+}
+
+static void devtools_init(void) {
+  devtools_start();
+  devtools_cmd("status", NULL, "what it is and what it's doing", cmd_status);
+  devtools_cmd("tap", "x y [ms]", "touch the screen there (150ms)", cmd_tap);
+  devtools_cmd("press", "<k1-k8|A-N|key0-key26|id> [ms]", "press a knob, button or key (150ms)", cmd_press);
+  devtools_cmd("turn", "<knob 1-8> <detents>", "turn a knob (- to the left)", cmd_turn);
+  devtools_cmd("midi", "<hex...>", "MIDI in, as if at the MIDI IN jack", cmd_midi);
+  devtools_cmd("link", "<cmd> [data...]", "a LINK command to the CH32V203 (hex, hostproto.h): its answer", cmd_link);
+  devtools_cmd("setup", NULL, "the setup & test screen", cmd_setup);
+  devtools_cmd("forget", NULL, "setup comes up again at the next start", cmd_forget);
+}
+
 // ------------------------------------------------------------------------------------------------ start ---
 
 void app_main(void) {
+  devtools_init();
   if (nvs_flash_init() != ESP_OK) {
     nvs_flash_erase();
     nvs_flash_init();
@@ -312,7 +439,7 @@ void app_main(void) {
   gpio_set_level(PIN_AMP_EN, 1);  // (off until the codec's set up: no pop)
 
   i2c_master_bus_config_t bc = {
-      .i2c_port = I2C_NUM_0, .sda_io_num = PIN_I2C_SDA, .scl_io_num = PIN_I2C_SCL, .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7};
+      .i2c_port = I2C_NUM_0, .sda_io_num = PIN_I2C_SDA, .scl_io_num = PIN_I2C_SCL, .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7, .flags.enable_internal_pullup = true};  // (the board has its own: these only help)
   i2c_master_bus_handle_t bus;
   ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
 
@@ -320,6 +447,7 @@ void app_main(void) {
   lcd_type_t lt = lcd_init(false);
   ui.lcd = lt == LCD_ST7796 ? "4in" : "2.8in";
   ui_init(lcd_width(), lcd_height());
+  devtools_screen(ui_pixels(), lcd_width(), lcd_height());
   lcd_backlight(true);
   bool touch = touch_init(bus, lcd_width(), lcd_height(), false);
   if (touch && (!touch_calibrated() || !gpio_get_level(PIN_BOOT))) {
@@ -372,9 +500,9 @@ void app_main(void) {
     int64_t now = esp_timer_get_time();
 
     // the board: turns, presses, MIDI
-    if (ui.ch32) {
+    {
       link_event_t ev[48];
-      int n = link_poll(ev, 48);
+      int n = link_poll(ev, 48);  // (the board's, or devtools')
       for (int i = 0; i < n; i++) {
         midi_msg_t m;
         switch (ev[i].kind) {
@@ -412,14 +540,14 @@ void app_main(void) {
             break;
         }
       }
-      if (leds_changed) {
+      if (leds_changed && ui.ch32) {
         leds_changed = !link_leds(0, leds[0], LINK_LEDS_N);
       }
     }
 
     // the screen: a key held, or a button tapped
     int x, y, hit = -1;
-    if (touch && touch_read(&x, &y)) {
+    if (touch_read(&x, &y)) {  // (the panel's, or devtools')
       hit = ui_hit(x, y);
     }
     if (hit != touched) {
@@ -437,7 +565,8 @@ void app_main(void) {
       } else if (hit == 201) {
         sync_set(!ui.sync);
         redraw = true;
-      } else if (hit == 300) {
+      } else if (hit == 300 || open_setup) {
+        open_setup = false;
         setup_run(&env);
         start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
       }

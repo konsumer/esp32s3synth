@@ -55,6 +55,15 @@ bool setup_done(void) {
   return v;
 }
 
+void setup_forget(void) {
+  nvs_handle_t n;
+  if (nvs_open("setup", NVS_READWRITE, &n) == ESP_OK) {
+    nvs_erase_key(n, "done");
+    nvs_commit(n);
+    nvs_close(n);
+  }
+}
+
 static void set_done(void) {
   nvs_handle_t n;
   if (nvs_open("setup", NVS_READWRITE, &n) == ESP_OK) {
@@ -84,7 +93,11 @@ static void progress(int percent, const char* what) {
   flash_screen(percent, what);
 }
 
+const char* volatile setup_screen;
+
 bool setup_flash(setup_env_t* e) {
+  const char* was = setup_screen;
+  setup_screen = "flash";
   for (;;) {
     flash_screen(0, "starting");
     ch32_flash_progress(progress);
@@ -95,6 +108,7 @@ bool setup_flash(setup_env_t* e) {
     if (ok && *e->ch32) {
       flash_screen(100, "done: it answers");
       vTaskDelay(pdMS_TO_TICKS(800));
+      setup_screen = was;
       return true;
     }
     // it failed: why, and what to do
@@ -113,6 +127,7 @@ bool setup_flash(setup_env_t* e) {
     ui_button(box[1][0], box[1][1], box[1][2], box[1][3], "SKIP (BOOT)", false);
     ui_present();
     if (wait_tap(box, 2) != 0) {
+      setup_screen = was;
       return false;
     }
   }
@@ -297,6 +312,7 @@ static void leds(const test_t* t, uint8_t out[LINK_LEDS_N][3]) {
 }
 
 void setup_run(setup_env_t* e) {
+  setup_screen = "setup";
   static test_t t;
   memset(&t, 0, sizeof t);
   t.usb = "nothing";
@@ -313,9 +329,9 @@ void setup_run(setup_env_t* e) {
   int64_t next_draw = 0, next_pins = 0;
   for (;;) {
     int64_t now = esp_timer_get_time();
-    if (*e->ch32) {
+    {
       link_event_t ev[48];
-      int n = link_poll(ev, 48);
+      int n = link_poll(ev, 48);  // (the board's, or devtools')
       for (int i = 0; i < n; i++) {
         midi_msg_t m;
         switch (ev[i].kind) {
@@ -348,6 +364,8 @@ void setup_run(setup_env_t* e) {
             break;
         }
       }
+    }
+    if (*e->ch32) {
       if (now >= next_pins) {
         t.pins = link_pin_read();
         next_pins = now + 100000;
@@ -377,6 +395,7 @@ void setup_run(setup_env_t* e) {
           *e->tone = 0;
           gpio_set_level(PIN_AMP_EN, e->host);  // (the speaker as it was: off with a host board)
           set_done();
+          setup_screen = NULL;
           return;
         case B_CAL:
           ui_calibrate();

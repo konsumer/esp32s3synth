@@ -18,6 +18,9 @@ static bool ok;
 static int version = -1;
 static uint8_t seq;
 static int baud;
+static link_event_t injected[32];
+static int n_injected;
+static portMUX_TYPE inj_mux = portMUX_INITIALIZER_UNLOCKED;
 
 // the UART on the one wire: TX open drain and RX on IO2 (its own bytes come back: dropped)
 void link_uart(int rate) {
@@ -92,6 +95,9 @@ static int ask_wait(uint8_t cmd, const uint8_t* data, int n, uint8_t* ans, int w
     crc = link_crc(crc, f[i]);
   }
   f[n + 3] = crc;
+  if (!lock) {
+    return -1;  // (not started)
+  }
   xSemaphoreTake(lock, portMAX_DELAY);
   int len = -1;
   if (link_send_raw(f, n + 4)) {
@@ -156,14 +162,37 @@ int link_version(void) {
   return version;
 }
 
+void link_inject(const link_event_t* e) {
+  portENTER_CRITICAL(&inj_mux);
+  if (n_injected < (int)(sizeof injected / sizeof *injected)) {
+    injected[n_injected++] = *e;
+  }
+  portEXIT_CRITICAL(&inj_mux);
+}
+
+int link_ask(uint8_t cmd, const uint8_t* data, int n, uint8_t* ans) {
+  return ask(cmd, data, n, ans);
+}
+
 int link_poll(link_event_t* ev, int max) {
+  int k = 0;
+  portENTER_CRITICAL(&inj_mux);
+  while (k < n_injected && k < max) {
+    ev[k] = injected[k];
+    k++;
+  }
+  memmove(injected, injected + k, (n_injected - k) * sizeof *injected);
+  n_injected -= k;
+  portEXIT_CRITICAL(&inj_mux);
+  if (!ok) {
+    return k;
+  }
   uint8_t a[LINK_MAX_DATA];
   int n = ask(LINK_POLL, &seq, 1, a);
   if (n < LINK_KNOBS) {
-    return 0;
+    return k;
   }
   seq++;  // (asked again with the same number, it answers the same: nothing's lost if its answer was)
-  int k = 0;
   for (int i = 0; i < LINK_KNOBS && k < max; i++) {
     if (a[i]) {
       ev[k++] = (link_event_t){.kind = LINK_TURN, .id = (uint8_t)i, .turn = (int8_t)a[i]};

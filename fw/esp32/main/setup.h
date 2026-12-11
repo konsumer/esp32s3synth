@@ -26,3 +26,7 @@ bool setup_flash(setup_env_t* e);
 void setup_run(setup_env_t* e);
 // Whether setup's been finished once (saved in NVS).
 bool setup_done(void);
+// Forgets that it was (setup_run comes up at the next start).
+void setup_forget(void);
+// Which of its screens is up ("flash", "setup"), or NULL.
+extern const char* volatile setup_screen;

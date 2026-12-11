@@ -5,6 +5,7 @@
 #include "board.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs.h"
@@ -63,7 +64,21 @@ bool touch_read_raw(int* rx, int* ry) {
   return true;
 }
 
+static int inj_x, inj_y;
+static int64_t inj_until;
+
+void touch_inject(int x, int y, int ms) {
+  inj_x = x;
+  inj_y = y;
+  inj_until = esp_timer_get_time() + ms * 1000LL;
+}
+
 bool touch_read(int* x, int* y) {
+  if (esp_timer_get_time() < inj_until) {
+    *x = inj_x;
+    *y = inj_y;
+    return true;
+  }
   int rx, ry;
   if (!touch_read_raw(&rx, &ry)) {
     return false;

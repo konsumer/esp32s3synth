@@ -86,6 +86,10 @@ void ui_meter(int x, int y, int w, const char* label, float v) {
                                                                   : GREEN);
 }
 
+const uint16_t* ui_pixels(void) {
+  return screen.px;
+}
+
 void ui_present(void) {
   send();
 }
