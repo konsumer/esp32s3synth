@@ -45,9 +45,12 @@ static QueueHandle_t notes;  // note events for the audio task: (note | on << 7)
 static ui_state_t ui;
 static volatile bool host, monitor;
 static volatile float peak_in[2], peak_mic;
-static volatile int tone;  // setup's test tones (TONE_*)
+static volatile int tone;                 // setup's test tones (TONE_*)
+static volatile uint32_t blocks[2];       // audio blocks each codec's task has done (devtools' audio)
+static volatile int raw_mic, raw_out[2];  // the mic's last block's peak, and each codec's output's
 static setup_env_t env;
-static volatile bool open_setup;  // (devtools' setup)
+static i2c_master_bus_handle_t bus;  // (the touch panel, the codecs)
+static volatile bool open_setup;     // (devtools' setup)
 static int octave, wave = WAVE_SAW;
 static uint8_t leds[LINK_LEDS_N][3];
 static bool leds_changed = true, redraw = true;
@@ -67,6 +70,7 @@ static float peak(const int16_t* in, int ch, int frames) {
 // both codecs call this, each from its own task: the synth plays on the host board's codec if there is one (else
 // the speaker); the other one's input is only measured
 static void audio_cb(audio_dev_t dev, const int16_t* in, int16_t* out, int frames, void* user) {
+  blocks[dev]++;
   bool main_out = host ? dev == AUDIO_HOST : dev == AUDIO_ONBOARD;
   memset(out, 0, frames * 4);
   if (dev == AUDIO_HOST) {
@@ -80,6 +84,7 @@ static void audio_cb(audio_dev_t dev, const int16_t* in, int16_t* out, int frame
   } else {
     float p = peak(in, 0, frames);
     peak_mic = p > peak_mic ? p : peak_mic;
+    raw_mic = (int)(p * 32768);
   }
   if (main_out) {
     uint8_t e;
@@ -107,6 +112,7 @@ static void audio_cb(audio_dev_t dev, const int16_t* in, int16_t* out, int frame
       }
     }
   }
+  raw_out[dev] = (int)(peak(out, 0, frames) * 32768);
 }
 
 static void note(int n, bool on) {
@@ -324,6 +330,44 @@ static const char* cmd_status(int argc, char** argv) {
   return NULL;
 }
 
+static const char* cmd_audio(int argc, char** argv) {
+  devtools_printf("blocks onboard %lu, host %lu; mic peak %d; out peak %d %d; amp %s", (unsigned long)blocks[AUDIO_ONBOARD],
+                  (unsigned long)blocks[AUDIO_HOST], raw_mic, raw_out[0], raw_out[1], gpio_get_level(PIN_AMP_EN) ? "off" : "on");
+  char s[200];
+  int n = 0;
+  static const uint8_t R[] = {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D,
+                              0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x1B, 0x1C, 0x31, 0x32,
+                              0x37, 0x45, 0xFD, 0xFE, 0xFF};
+  for (int i = 0; i < sizeof R; i++) {
+    n += snprintf(s + n, sizeof s - n, "%02x:%02x ", R[i], es8311_reg(R[i]) & 0xFF);
+  }
+  devtools_printf("es8311 %s", s);
+  return NULL;
+}
+
+// a register on the I2C bus: read, or written then read
+static const char* cmd_i2c(int argc, char** argv) {
+  if (argc < 3) {
+    return "i2c <addr> <reg> [value] (hex)";
+  }
+  i2c_device_config_t d = {.dev_addr_length = I2C_ADDR_BIT_LEN_7, .device_address = strtol(argv[1], NULL, 16), .scl_speed_hz = 100000};
+  i2c_master_dev_handle_t h;
+  if (i2c_master_bus_add_device(bus, &d, &h) != ESP_OK) {
+    return "can't add it";
+  }
+  uint8_t b[2] = {(uint8_t)strtol(argv[2], NULL, 16), argc > 3 ? (uint8_t)strtol(argv[3], NULL, 16) : 0}, v;
+  esp_err_t e = argc > 3 ? i2c_master_transmit(h, b, 2, 50) : ESP_OK;
+  if (e == ESP_OK) {
+    e = i2c_master_transmit_receive(h, b, 1, &v, 1, 50);
+  }
+  i2c_master_bus_rm_device(h);
+  if (e != ESP_OK) {
+    return "no answer";
+  }
+  devtools_printf("%02x", v);
+  return NULL;
+}
+
 static const char* cmd_tap(int argc, char** argv) {
   if (argc < 3) {
     return "tap x y [ms]";
@@ -415,6 +459,8 @@ static const char* cmd_forget(int argc, char** argv) {
 static void devtools_init(void) {
   devtools_start();
   devtools_cmd("status", NULL, "what it is and what it's doing", cmd_status);
+  devtools_cmd("audio", NULL, "the codecs: blocks done, the mic, the ES8311's registers", cmd_audio);
+  devtools_cmd("i2c", "<addr> <reg> [value]", "an I2C register: read, or write then read (hex)", cmd_i2c);
   devtools_cmd("tap", "x y [ms]", "touch the screen there (150ms)", cmd_tap);
   devtools_cmd("press", "<k1-k8|A-N|key0-key26|id> [ms]", "press a knob, button or key (150ms)", cmd_press);
   devtools_cmd("turn", "<knob 1-8> <detents>", "turn a knob (- to the left)", cmd_turn);
@@ -440,7 +486,6 @@ void app_main(void) {
 
   i2c_master_bus_config_t bc = {
       .i2c_port = I2C_NUM_0, .sda_io_num = PIN_I2C_SDA, .scl_io_num = PIN_I2C_SCL, .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7, .flags.enable_internal_pullup = true};  // (the board has its own: these only help)
-  i2c_master_bus_handle_t bus;
   ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
 
   // the screen and touch

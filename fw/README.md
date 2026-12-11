@@ -103,7 +103,8 @@ tools/devtool.py run test.txt        # commands from a file (sleep <ms>, shot <f
 
 Presses, turns, taps and MIDI go in where the real ones do (`link_inject`, `touch_inject`), so they work on the
 screen board alone, without a host board. Opening the port doesn't reset the board. More: `log * debug`, `heap`,
-`version`, `reboot`, `setup` (the setup & test screen), `forget` (setup again at the next start).
+`version`, `reboot`, `gpio <pin> [0|1]`, `i2c <addr> <reg> [value]`, `audio` (each codec's blocks and peaks, the
+ES8311's registers), `setup` (the setup & test screen), `forget` (setup again at the next start).
 
 The protocol, for other tools: a command is a line; its answer is lines starting `=`, ending `=OK` or `=ERR why`;
 log lines never start with `=`. `devtools_cmd` adds a command (see main.c's).

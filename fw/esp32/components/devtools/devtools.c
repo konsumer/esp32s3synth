@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "driver/gpio.h"
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
 #include "esp_app_desc.h"
@@ -133,6 +134,23 @@ static const char* version(int argc, char** argv) {
   return NULL;
 }
 
+// a GPIO's level, or (with a level) setting it: an output from then on
+static const char* gpio_cmd(int argc, char** argv) {
+  if (argc < 2) {
+    return "gpio <pin> [0|1]";
+  }
+  int pin = atoi(argv[1]);
+  if (!GPIO_IS_VALID_GPIO(pin)) {
+    return "no such pin";
+  }
+  if (argc > 2) {
+    gpio_set_direction(pin, GPIO_MODE_INPUT_OUTPUT);
+    gpio_set_level(pin, atoi(argv[2]));
+  }
+  devtools_printf("%d", gpio_get_level(pin));
+  return NULL;
+}
+
 static const char* reboot(int argc, char** argv) {
   devtools_printf("OK");
   fflush(stdout);
@@ -197,6 +215,7 @@ void devtools_start(void) {
   devtools_cmd("log", "<tag|*> <level>", "a log level (none, error, warn, info, debug, verbose)", log_level);
   devtools_cmd("heap", NULL, "free memory", heap);
   devtools_cmd("version", NULL, "this firmware, and how long it's been up", version);
+  devtools_cmd("gpio", "<pin> [0|1]", "a pin's level, or set it (an output then)", gpio_cmd);
   devtools_cmd("reboot", NULL, "start again", reboot);
   xTaskCreate(task, "devtools", 6144, NULL, 3, NULL);
 }

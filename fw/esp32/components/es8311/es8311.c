@@ -64,10 +64,16 @@ bool es8311_init(i2c_master_bus_handle_t bus) {
   return true;
 }
 
+int es8311_reg(uint8_t r) {
+  uint8_t v;
+  return dev && i2c_master_transmit_receive(dev, &r, 1, &v, 1, 50) == ESP_OK ? v : -1;
+}
+
 void es8311_volume(int v) {
   v = v < 0 ? 0 : v > 100 ? 100
                           : v;
-  wr(0x32, (uint8_t)(v * 0xBF / 100));  // 0.5dB steps, 0xBF = 0dB
+  // 0.5dB steps (0xBF: 0dB): 1-100 over -48dB to +12dB, the part of its range a speaker can use; 0, muted
+  wr(0x32, (uint8_t)(v ? 0x5F + v * (0xD7 - 0x5F) / 100 : 0));
 }
 
 void es8311_mic_gain(int g) {
