@@ -327,7 +327,7 @@
       (embedded_fonts no)
     )
   )
-  (text "Cables (JST PH 2.0, 4 pins) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, IO15 SCL, IO16 SDA\n  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MCLK, INT)\n  J3 UART: RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used)\nH1-H4: this board's holes. H5-H16: standoffs for the 2.8\", 3.5\" and 4\" boards."
+  (text "Cables (JST PH 2.0, 4 pins) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, IO15 SCL, IO16 SDA\n  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MCLK, INT)\n  J3 UART: RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used)\nH1-H4: this board's holes (H1, top left: the screen boards' too). H5-H13: the other standoffs\nfor the 2.8\", 3.5\" and 4\" boards."
     (exclude_from_sim no)
     (at 20 15 0)
     (effects
@@ -340,7 +340,7 @@
   )
   (symbol
     (lib_id "Connector_Generic:Conn_01x04")
-    (at 38.1 43.18 0)
+    (at 38.1 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -348,7 +348,7 @@
     (dnp no)
     (uuid "2586bf12-7b97-5433-a803-b9bd9ca60a10")
     (property "Reference" "J1"
-      (at 38.1 39.14 0)
+      (at 38.1 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -356,7 +356,7 @@
       )
     )
     (property "Value" "I2C"
-      (at 38.1 49.76 0)
+      (at 38.1 52.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -364,7 +364,7 @@
       )
     )
     (property "Footprint" "Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal"
-      (at 38.1 43.18 0)
+      (at 38.1 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -373,7 +373,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 38.1 43.18 0)
+      (at 38.1 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -382,7 +382,7 @@
       )
     )
     (property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
-      (at 38.1 43.18 0)
+      (at 38.1 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -413,38 +413,6 @@
   )
   (wire
     (pts
-      (xy 33.02 40.64)
-      (xy 30.48 40.64)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "0cb6f4c5-1a44-545e-913f-ca732bbab633")
-  )
-  (global_label "+3V3"
-    (shape passive)
-    (at 30.48 40.64 180)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify right)
-    )
-    (uuid "67ed2455-6e58-530e-b458-1915b5cfbdc7")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 30.48 40.64 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
-  (wire
-    (pts
       (xy 33.02 43.18)
       (xy 30.48 43.18)
     )
@@ -454,7 +422,7 @@
     )
     (uuid "dbac4486-5b6f-5fb2-82fa-3f6884da3d1f")
   )
-  (global_label "GND"
+  (global_label "+3V3"
     (shape passive)
     (at 30.48 43.18 180)
     (fields_autoplaced yes)
@@ -464,7 +432,7 @@
       )
       (justify right)
     )
-    (uuid "525eb511-4f69-54a7-89c4-9e1e9f3fe0eb")
+    (uuid "67ed2455-6e58-530e-b458-1915b5cfbdc7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 30.48 43.18 0)
       (effects
@@ -486,7 +454,7 @@
     )
     (uuid "4821a5e5-c558-5db2-835d-d7745d5133f4")
   )
-  (global_label "SCL"
+  (global_label "GND"
     (shape passive)
     (at 30.48 45.72 180)
     (fields_autoplaced yes)
@@ -496,7 +464,7 @@
       )
       (justify right)
     )
-    (uuid "a1adf230-4993-5148-a5ab-443757420cb4")
+    (uuid "525eb511-4f69-54a7-89c4-9e1e9f3fe0eb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 30.48 45.72 0)
       (effects
@@ -518,7 +486,7 @@
     )
     (uuid "6bfd153b-25fc-5566-8b0f-ed894151aec2")
   )
-  (global_label "SDA"
+  (global_label "SCL"
     (shape passive)
     (at 30.48 48.26 180)
     (fields_autoplaced yes)
@@ -528,7 +496,7 @@
       )
       (justify right)
     )
-    (uuid "d7dac10e-bed1-5c09-bdd6-e64df494e72a")
+    (uuid "a1adf230-4993-5148-a5ab-443757420cb4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 30.48 48.26 0)
       (effects
@@ -539,9 +507,41 @@
       )
     )
   )
+  (wire
+    (pts
+      (xy 33.02 50.8)
+      (xy 30.48 50.8)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "03410bae-b7f4-5051-83d3-7a331090421d")
+  )
+  (global_label "SDA"
+    (shape passive)
+    (at 30.48 50.8 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "d7dac10e-bed1-5c09-bdd6-e64df494e72a")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 30.48 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
   (symbol
     (lib_id "Connector_Generic:Conn_01x04")
-    (at 63.5 43.18 0)
+    (at 63.5 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -549,7 +549,7 @@
     (dnp no)
     (uuid "2ec814f0-a72b-5761-a22d-0c267ed36fb7")
     (property "Reference" "J2"
-      (at 63.5 39.14 0)
+      (at 63.5 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -557,7 +557,7 @@
       )
     )
     (property "Value" "IO"
-      (at 63.5 49.76 0)
+      (at 63.5 52.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -565,7 +565,7 @@
       )
     )
     (property "Footprint" "Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal"
-      (at 63.5 43.18 0)
+      (at 63.5 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -574,7 +574,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 63.5 43.18 0)
+      (at 63.5 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -583,7 +583,7 @@
       )
     )
     (property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
-      (at 63.5 43.18 0)
+      (at 63.5 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -614,38 +614,6 @@
   )
   (wire
     (pts
-      (xy 58.42 40.64)
-      (xy 55.88 40.64)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "913f2cdb-797d-50d3-b23c-b7c5eb9c25a0")
-  )
-  (global_label "I2S_BCK"
-    (shape passive)
-    (at 55.88 40.64 180)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify right)
-    )
-    (uuid "c5b7d2a6-e781-5170-a014-c3588f2b77a3")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 55.88 40.64 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
-  (wire
-    (pts
       (xy 58.42 43.18)
       (xy 55.88 43.18)
     )
@@ -655,7 +623,7 @@
     )
     (uuid "40f9415e-0f60-5513-8a36-1981139e834f")
   )
-  (global_label "I2S_LRCK"
+  (global_label "I2S_BCK"
     (shape passive)
     (at 55.88 43.18 180)
     (fields_autoplaced yes)
@@ -665,7 +633,7 @@
       )
       (justify right)
     )
-    (uuid "d92452a9-daf0-55a6-8dc6-6075e11c7422")
+    (uuid "c5b7d2a6-e781-5170-a014-c3588f2b77a3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 55.88 43.18 0)
       (effects
@@ -687,7 +655,7 @@
     )
     (uuid "ae946994-94b1-58c8-998a-a26705b9ba2d")
   )
-  (global_label "I2S_MCLK"
+  (global_label "I2S_LRCK"
     (shape passive)
     (at 55.88 45.72 180)
     (fields_autoplaced yes)
@@ -697,7 +665,7 @@
       )
       (justify right)
     )
-    (uuid "d258bab5-590a-5fb4-8a30-bc3f149552bb")
+    (uuid "d92452a9-daf0-55a6-8dc6-6075e11c7422")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 55.88 45.72 0)
       (effects
@@ -719,7 +687,7 @@
     )
     (uuid "ee834d8e-edfa-5616-82eb-96b54e9b2b95")
   )
-  (global_label "INT"
+  (global_label "I2S_MCLK"
     (shape passive)
     (at 55.88 48.26 180)
     (fields_autoplaced yes)
@@ -729,7 +697,7 @@
       )
       (justify right)
     )
-    (uuid "485c7c9a-87c2-560f-ab38-ba9fd197e21c")
+    (uuid "d258bab5-590a-5fb4-8a30-bc3f149552bb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 55.88 48.26 0)
       (effects
@@ -740,9 +708,41 @@
       )
     )
   )
+  (wire
+    (pts
+      (xy 58.42 50.8)
+      (xy 55.88 50.8)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "3a0a8388-8a1b-553e-b744-de901e12f43b")
+  )
+  (global_label "INT"
+    (shape passive)
+    (at 55.88 50.8 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "485c7c9a-87c2-560f-ab38-ba9fd197e21c")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 55.88 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
   (symbol
     (lib_id "Connector_Generic:Conn_01x04")
-    (at 88.9 43.18 0)
+    (at 88.9 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
@@ -750,7 +750,7 @@
     (dnp no)
     (uuid "4269e6d2-11fe-5719-9531-835dcb0c3131")
     (property "Reference" "J3"
-      (at 88.9 39.14 0)
+      (at 88.9 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -758,7 +758,7 @@
       )
     )
     (property "Value" "UART"
-      (at 88.9 49.76 0)
+      (at 88.9 52.3 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -766,7 +766,7 @@
       )
     )
     (property "Footprint" "Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal"
-      (at 88.9 43.18 0)
+      (at 88.9 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -775,7 +775,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 88.9 43.18 0)
+      (at 88.9 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -784,7 +784,7 @@
       )
     )
     (property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
-      (at 88.9 43.18 0)
+      (at 88.9 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -815,38 +815,6 @@
   )
   (wire
     (pts
-      (xy 83.82 40.64)
-      (xy 81.28 40.64)
-    )
-    (stroke
-      (width 0)
-      (type default)
-    )
-    (uuid "7aa10b18-546b-56e1-8473-851f0b2de154")
-  )
-  (global_label "I2S_ADC"
-    (shape passive)
-    (at 81.28 40.64 180)
-    (fields_autoplaced yes)
-    (effects
-      (font
-        (size 1.27 1.27)
-      )
-      (justify right)
-    )
-    (uuid "92c052f8-74d4-54b7-ad93-3dfde0232e54")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 81.28 40.64 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-  )
-  (wire
-    (pts
       (xy 83.82 43.18)
       (xy 81.28 43.18)
     )
@@ -856,7 +824,7 @@
     )
     (uuid "f91f4814-7760-5028-9e98-2fbf7a638c97")
   )
-  (global_label "I2S_DIN"
+  (global_label "I2S_ADC"
     (shape passive)
     (at 81.28 43.18 180)
     (fields_autoplaced yes)
@@ -866,7 +834,7 @@
       )
       (justify right)
     )
-    (uuid "23f4933b-2f2d-59fb-a338-c27288503e20")
+    (uuid "92c052f8-74d4-54b7-ad93-3dfde0232e54")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 81.28 43.18 0)
       (effects
@@ -888,7 +856,7 @@
     )
     (uuid "b48f4805-74b1-5d4c-962f-8ed47d2c8ee6")
   )
-  (global_label "GND"
+  (global_label "I2S_DIN"
     (shape passive)
     (at 81.28 45.72 180)
     (fields_autoplaced yes)
@@ -898,7 +866,7 @@
       )
       (justify right)
     )
-    (uuid "a00a066d-d2cd-5096-a8be-daca954c705a")
+    (uuid "23f4933b-2f2d-59fb-a338-c27288503e20")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 81.28 45.72 0)
       (effects
@@ -909,13 +877,45 @@
       )
     )
   )
+  (wire
+    (pts
+      (xy 83.82 48.26)
+      (xy 81.28 48.26)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "9bcb477f-bba8-5ec3-a057-945ff3ca45f8")
+  )
+  (global_label "GND"
+    (shape passive)
+    (at 81.28 48.26 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "a00a066d-d2cd-5096-a8be-daca954c705a")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 81.28 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
   (no_connect
-    (at 83.82 48.26)
+    (at 83.82 50.8)
     (uuid "da1af377-b638-5bfc-92bb-30d0b5b8fde3")
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 99.06 43.18 0)
+    (at 99.06 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -923,7 +923,7 @@
     (dnp no)
     (uuid "19fb5f5a-c7f6-5274-88ba-aa5fc04d23e9")
     (property "Reference" "H5"
-      (at 99.06 39.14 0)
+      (at 99.06 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -931,7 +931,7 @@
       )
     )
     (property "Value" "M3 2.8\""
-      (at 99.06 47.22 0)
+      (at 99.06 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -939,7 +939,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 99.06 43.18 0)
+      (at 99.06 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -948,7 +948,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 99.06 43.18 0)
+      (at 99.06 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -957,7 +957,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 99.06 43.18 0)
+      (at 99.06 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -976,7 +976,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 106.68 43.18 0)
+    (at 106.68 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -984,7 +984,7 @@
     (dnp no)
     (uuid "b9ed6a91-9e76-5a40-9c54-306c3704485a")
     (property "Reference" "H6"
-      (at 106.68 39.14 0)
+      (at 106.68 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -992,7 +992,7 @@
       )
     )
     (property "Value" "M3 2.8\""
-      (at 106.68 47.22 0)
+      (at 106.68 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1000,7 +1000,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 106.68 43.18 0)
+      (at 106.68 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1009,7 +1009,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 106.68 43.18 0)
+      (at 106.68 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1018,7 +1018,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 106.68 43.18 0)
+      (at 106.68 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1037,7 +1037,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 116.84 43.18 0)
+    (at 116.84 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1045,7 +1045,7 @@
     (dnp no)
     (uuid "0bc43788-4ced-5a18-bd00-0e59c0c5bfc5")
     (property "Reference" "H7"
-      (at 116.84 39.14 0)
+      (at 116.84 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1053,7 +1053,7 @@
       )
     )
     (property "Value" "M3 2.8\""
-      (at 116.84 47.22 0)
+      (at 116.84 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1061,7 +1061,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 116.84 43.18 0)
+      (at 116.84 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1070,7 +1070,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 116.84 43.18 0)
+      (at 116.84 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1079,7 +1079,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 116.84 43.18 0)
+      (at 116.84 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1098,7 +1098,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 124.46 43.18 0)
+    (at 124.46 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1106,7 +1106,7 @@
     (dnp no)
     (uuid "c82c2c51-e421-5769-bdce-5f8dcb00d76c")
     (property "Reference" "H8"
-      (at 124.46 39.14 0)
+      (at 124.46 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1114,7 +1114,7 @@
       )
     )
     (property "Value" "M3 3.5\""
-      (at 124.46 47.22 0)
+      (at 124.46 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1122,7 +1122,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 124.46 43.18 0)
+      (at 124.46 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1131,7 +1131,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 124.46 43.18 0)
+      (at 124.46 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1140,7 +1140,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 124.46 43.18 0)
+      (at 124.46 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1159,7 +1159,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 134.62 43.18 0)
+    (at 134.62 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1167,7 +1167,7 @@
     (dnp no)
     (uuid "aeba263b-f510-5aa7-8ce8-32b2bd9e9ec3")
     (property "Reference" "H9"
-      (at 134.62 39.14 0)
+      (at 134.62 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1175,7 +1175,7 @@
       )
     )
     (property "Value" "M3 3.5\""
-      (at 134.62 47.22 0)
+      (at 134.62 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1183,7 +1183,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 134.62 43.18 0)
+      (at 134.62 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1192,7 +1192,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 134.62 43.18 0)
+      (at 134.62 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1201,7 +1201,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 134.62 43.18 0)
+      (at 134.62 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1220,7 +1220,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 144.78 43.18 0)
+    (at 144.78 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1228,7 +1228,7 @@
     (dnp no)
     (uuid "a1a6f952-48eb-5c5f-8de4-be8eb3bff0ab")
     (property "Reference" "H10"
-      (at 144.78 39.14 0)
+      (at 144.78 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1236,7 +1236,7 @@
       )
     )
     (property "Value" "M3 3.5\""
-      (at 144.78 47.22 0)
+      (at 144.78 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1244,7 +1244,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 144.78 43.18 0)
+      (at 144.78 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1253,7 +1253,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 144.78 43.18 0)
+      (at 144.78 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1262,7 +1262,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 144.78 43.18 0)
+      (at 144.78 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1281,7 +1281,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 152.4 43.18 0)
+    (at 152.4 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1289,7 +1289,7 @@
     (dnp no)
     (uuid "965b8e4f-3ec0-5219-9176-83f06f7542b3")
     (property "Reference" "H11"
-      (at 152.4 39.14 0)
+      (at 152.4 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1297,7 +1297,7 @@
       )
     )
     (property "Value" "M3 4\""
-      (at 152.4 47.22 0)
+      (at 152.4 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1305,7 +1305,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 152.4 43.18 0)
+      (at 152.4 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1314,7 +1314,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 152.4 43.18 0)
+      (at 152.4 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1323,7 +1323,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 152.4 43.18 0)
+      (at 152.4 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1342,7 +1342,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 162.56 43.18 0)
+    (at 162.56 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1350,7 +1350,7 @@
     (dnp no)
     (uuid "3d9699c2-e8be-5f51-b562-c46d1f838afb")
     (property "Reference" "H12"
-      (at 162.56 39.14 0)
+      (at 162.56 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1358,7 +1358,7 @@
       )
     )
     (property "Value" "M3 4\""
-      (at 162.56 47.22 0)
+      (at 162.56 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1366,7 +1366,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 162.56 43.18 0)
+      (at 162.56 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1375,7 +1375,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 162.56 43.18 0)
+      (at 162.56 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1384,7 +1384,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 162.56 43.18 0)
+      (at 162.56 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1403,7 +1403,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 170.18 43.18 0)
+    (at 170.18 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1411,7 +1411,7 @@
     (dnp no)
     (uuid "9ae25248-e260-539b-a3c8-da83079a6a31")
     (property "Reference" "H13"
-      (at 170.18 39.14 0)
+      (at 170.18 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1419,7 +1419,7 @@
       )
     )
     (property "Value" "M3 4\""
-      (at 170.18 47.22 0)
+      (at 170.18 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1427,7 +1427,7 @@
       )
     )
     (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
-      (at 170.18 43.18 0)
+      (at 170.18 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1436,7 +1436,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 170.18 43.18 0)
+      (at 170.18 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1445,7 +1445,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 170.18 43.18 0)
+      (at 170.18 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1464,7 +1464,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 180.34 43.18 0)
+    (at 180.34 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1472,7 +1472,7 @@
     (dnp no)
     (uuid "b9edc46d-5029-5bce-b11e-f3285a467142")
     (property "Reference" "H1"
-      (at 180.34 39.14 0)
+      (at 180.34 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1480,7 +1480,7 @@
       )
     )
     (property "Value" "M3"
-      (at 180.34 47.22 0)
+      (at 180.34 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1488,7 +1488,7 @@
       )
     )
     (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 180.34 43.18 0)
+      (at 180.34 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1497,7 +1497,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 180.34 43.18 0)
+      (at 180.34 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1506,7 +1506,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 180.34 43.18 0)
+      (at 180.34 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1525,7 +1525,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 187.96 43.18 0)
+    (at 187.96 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1533,7 +1533,7 @@
     (dnp no)
     (uuid "e2635113-90c9-52f7-b5b9-e141a1caa273")
     (property "Reference" "H2"
-      (at 187.96 39.14 0)
+      (at 187.96 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1541,7 +1541,7 @@
       )
     )
     (property "Value" "M3"
-      (at 187.96 47.22 0)
+      (at 187.96 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1549,7 +1549,7 @@
       )
     )
     (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 187.96 43.18 0)
+      (at 187.96 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1558,7 +1558,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 187.96 43.18 0)
+      (at 187.96 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1567,7 +1567,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 187.96 43.18 0)
+      (at 187.96 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1586,7 +1586,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 198.12 43.18 0)
+    (at 198.12 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1594,7 +1594,7 @@
     (dnp no)
     (uuid "70eeb538-93c3-54b3-8af1-b72c90fc4a39")
     (property "Reference" "H3"
-      (at 198.12 39.14 0)
+      (at 198.12 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1602,7 +1602,7 @@
       )
     )
     (property "Value" "M3"
-      (at 198.12 47.22 0)
+      (at 198.12 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1610,7 +1610,7 @@
       )
     )
     (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 198.12 43.18 0)
+      (at 198.12 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1619,7 +1619,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 198.12 43.18 0)
+      (at 198.12 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1628,7 +1628,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 198.12 43.18 0)
+      (at 198.12 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1647,7 +1647,7 @@
   )
   (symbol
     (lib_id "Mechanical:MountingHole")
-    (at 208.28 43.18 0)
+    (at 208.28 45.72 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -1655,7 +1655,7 @@
     (dnp no)
     (uuid "d6d19502-98e5-5ce1-91d5-e8092df8d057")
     (property "Reference" "H4"
-      (at 208.28 39.14 0)
+      (at 208.28 41.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1663,7 +1663,7 @@
       )
     )
     (property "Value" "M3"
-      (at 208.28 47.22 0)
+      (at 208.28 49.76 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1671,7 +1671,7 @@
       )
     )
     (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 208.28 43.18 0)
+      (at 208.28 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1680,7 +1680,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 208.28 43.18 0)
+      (at 208.28 45.72 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -1689,7 +1689,7 @@
       )
     )
     (property "Description" "Mounting Hole without connection"
-      (at 208.28 43.18 0)
+      (at 208.28 45.72 0)
       (effects
         (font
           (size 1.27 1.27)

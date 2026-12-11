@@ -1,8 +1,8 @@
 # esp32s3synth
 
 A cheap, standard base board for FM-1 style synth firmwares: a [Freenove ESP32-S3 display board](https://store.freenove.com/products/fnk0104?variant=45040270213318) (2.8", 3.5" or 4") sits
-in the middle of a host PCB with 8 encoders, 14 buttons, a 27-key keyboard, stereo headphone/line out, stereo line in
-and TRS MIDI in/out.
+in the top-left corner of a host PCB (its USB-C and SD card at the edges) with 8 encoders, 14 buttons, a 27-key
+keyboard, stereo headphone/line out, stereo line in and TRS MIDI in/out.
 
 ![the host board, with a 4" screen board on it](hw/render.png)
 

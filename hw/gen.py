@@ -432,7 +432,7 @@ for i, (x, y) in enumerate([TL, (W - 4.5, 4.5), (4.5, H - 4.5), (W - 4.5, H - 4.
 # ------------------------------------------------------------------------------------------------- power ---
 SHEET[0] = 'Power'
 # 3.3V from the screen board (its I2C port, J1: the board's own regulator, so it's there on battery too). This board
-# takes about 40-50mA. A bulk capacitor where it comes in.
+# takes about 30mA, up to 80mA driving headphones loud. A bulk capacitor where it comes in.
 cap('10uF', 53, 31, '+3V3', big=True)
 
 # --------------------------------------------------------------------------------------------- the codec ---

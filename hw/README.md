@@ -6,7 +6,8 @@ silkscreen), and connects by three 4-pin JST PH 2.0 cables.
 
 ![the host board, with a 4" screen board on it (KiCad's render, from build.sh)](render.png)
 
-- the screen board in the top-left corner: its USB-C at the left edge, its SD card at the top (2.8" and 4")
+- the screen board in the top-left corner: its USB-C at the left edge, its SD card at the top (on the 3.5" it's at the
+  board's bottom edge instead, facing the keys: the case needs an opening there)
 - 8 encoders with push (EC11, KNOB1-8), 14 buttons (A-N), and a 27-key keyboard (16 white, 11 black). Plain names, so
   a firmware can lay them out as an FM-1 (MASTER, SELECT, PRESETS, ALGORITHM, KNOB1-4; the 12 function buttons and
   OCT-/OCT+) or as anything else

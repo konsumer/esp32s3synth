@@ -21,7 +21,8 @@ PAPERS = [('A4', 297, 210), ('A3', 420, 297), ('A2', 594, 420), ('A1', 841, 594)
 # what each sheet says about itself
 NOTES = {
   'Power': '3.3V comes from the screen board (its I2C port, J1), from its own regulator: there on battery too.\n'
-           'This board takes about 40-50mA. The DAC\'s analog side gets it through a ferrite bead (+3V3A).',
+           'This board takes about 30mA, up to 80mA driving headphones loud. The codec\'s analog side gets it\n'
+           'through a ferrite bead (+3V3A).',
   'MCU': 'CH32V203: reads the key matrix (rows PA0-PA7 with pull-ups, columns driven low one at a time) and answers\n'
          'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed. MIDI in and out on its USART1\n'
          '(PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
@@ -41,7 +42,8 @@ NOTES = {
                   '  J1 I2C: 3.3V (powers this board), GND, IO15 SCL, IO16 SDA\n'
                   '  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MCLK, INT)\n'
                   '  J3 UART: RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used)\n'
-                  'H1-H4: this board\'s holes. H5-H16: standoffs for the 2.8", 3.5" and 4" boards.',
+                  'H1-H4: this board\'s holes (H1, top left: the screen boards\' too). H5-H13: the other standoffs\n'
+                  'for the 2.8", 3.5" and 4" boards.',
 }
 
 
