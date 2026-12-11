@@ -327,7 +327,7 @@
       (embedded_fonts no)
     )
   )
-  (text "Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n  J2 I/O: 2.8\"/4\": IO2 (-), IO3 (INT), IO14 (BCK), IO21 (LRCK);\n          3.5\": 3.3V (-), GND, IO46 (BCK), IO45 (LRCK)\n  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\nH1-H4: this board's holes (H1, top left: the screen boards' too). H5-H13: the other standoffs\nfor the 2.8\", 3.5\" and 4\" boards."
+  (text "Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n  J2 I/O: IO2 (not used), IO3 (INT), IO14 (BCK), IO21 (LRCK)\n  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\nH1-H4: this board's holes (H1, top left: the screen boards' too). H5-H10: the other standoffs\nfor the 2.8\" and 4\" boards."
     (exclude_from_sim no)
     (at 20 15 0)
     (effects
@@ -1085,7 +1085,7 @@
         )
       )
     )
-    (property "Value" "M3 3.5\""
+    (property "Value" "M3 4\""
       (at 124.46 49.76 0)
       (effects
         (font
@@ -1146,7 +1146,7 @@
         )
       )
     )
-    (property "Value" "M3 3.5\""
+    (property "Value" "M3 4\""
       (at 134.62 49.76 0)
       (effects
         (font
@@ -1207,7 +1207,7 @@
         )
       )
     )
-    (property "Value" "M3 3.5\""
+    (property "Value" "M3 4\""
       (at 144.78 49.76 0)
       (effects
         (font
@@ -1259,8 +1259,8 @@
     (in_bom no)
     (on_board yes)
     (dnp no)
-    (uuid "965b8e4f-3ec0-5219-9176-83f06f7542b3")
-    (property "Reference" "H11"
+    (uuid "b9edc46d-5029-5bce-b11e-f3285a467142")
+    (property "Reference" "H1"
       (at 152.4 41.68 0)
       (effects
         (font
@@ -1268,7 +1268,7 @@
         )
       )
     )
-    (property "Value" "M3 4\""
+    (property "Value" "M3"
       (at 152.4 49.76 0)
       (effects
         (font
@@ -1276,7 +1276,7 @@
         )
       )
     )
-    (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
       (at 152.4 45.72 0)
       (effects
         (font
@@ -1306,7 +1306,7 @@
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H11")
+          (reference "H1")
           (unit 1)
         )
       )
@@ -1320,8 +1320,8 @@
     (in_bom no)
     (on_board yes)
     (dnp no)
-    (uuid "3d9699c2-e8be-5f51-b562-c46d1f838afb")
-    (property "Reference" "H12"
+    (uuid "e2635113-90c9-52f7-b5b9-e141a1caa273")
+    (property "Reference" "H2"
       (at 162.56 41.68 0)
       (effects
         (font
@@ -1329,7 +1329,7 @@
         )
       )
     )
-    (property "Value" "M3 4\""
+    (property "Value" "M3"
       (at 162.56 49.76 0)
       (effects
         (font
@@ -1337,7 +1337,7 @@
         )
       )
     )
-    (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
       (at 162.56 45.72 0)
       (effects
         (font
@@ -1367,7 +1367,7 @@
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H12")
+          (reference "H2")
           (unit 1)
         )
       )
@@ -1381,8 +1381,8 @@
     (in_bom no)
     (on_board yes)
     (dnp no)
-    (uuid "9ae25248-e260-539b-a3c8-da83079a6a31")
-    (property "Reference" "H13"
+    (uuid "70eeb538-93c3-54b3-8af1-b72c90fc4a39")
+    (property "Reference" "H3"
       (at 170.18 41.68 0)
       (effects
         (font
@@ -1390,7 +1390,7 @@
         )
       )
     )
-    (property "Value" "M3 4\""
+    (property "Value" "M3"
       (at 170.18 49.76 0)
       (effects
         (font
@@ -1398,7 +1398,7 @@
         )
       )
     )
-    (property "Footprint" "synth:MountingHole_3.2mm_M3_NoCourtyard"
+    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
       (at 170.18 45.72 0)
       (effects
         (font
@@ -1428,7 +1428,7 @@
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H13")
+          (reference "H3")
           (unit 1)
         )
       )
@@ -1442,8 +1442,8 @@
     (in_bom no)
     (on_board yes)
     (dnp no)
-    (uuid "b9edc46d-5029-5bce-b11e-f3285a467142")
-    (property "Reference" "H1"
+    (uuid "d6d19502-98e5-5ce1-91d5-e8092df8d057")
+    (property "Reference" "H4"
       (at 180.34 41.68 0)
       (effects
         (font
@@ -1479,189 +1479,6 @@
     )
     (property "Description" "Mounting Hole without connection"
       (at 180.34 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (instances
-      (project "host"
-        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H1")
-          (unit 1)
-        )
-      )
-    )
-  )
-  (symbol
-    (lib_id "Mechanical:MountingHole")
-    (at 187.96 45.72 0)
-    (unit 1)
-    (exclude_from_sim no)
-    (in_bom no)
-    (on_board yes)
-    (dnp no)
-    (uuid "e2635113-90c9-52f7-b5b9-e141a1caa273")
-    (property "Reference" "H2"
-      (at 187.96 41.68 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Value" "M3"
-      (at 187.96 49.76 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 187.96 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Datasheet" ""
-      (at 187.96 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Description" "Mounting Hole without connection"
-      (at 187.96 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (instances
-      (project "host"
-        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H2")
-          (unit 1)
-        )
-      )
-    )
-  )
-  (symbol
-    (lib_id "Mechanical:MountingHole")
-    (at 198.12 45.72 0)
-    (unit 1)
-    (exclude_from_sim no)
-    (in_bom no)
-    (on_board yes)
-    (dnp no)
-    (uuid "70eeb538-93c3-54b3-8af1-b72c90fc4a39")
-    (property "Reference" "H3"
-      (at 198.12 41.68 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Value" "M3"
-      (at 198.12 49.76 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 198.12 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Datasheet" ""
-      (at 198.12 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Description" "Mounting Hole without connection"
-      (at 198.12 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (instances
-      (project "host"
-        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/243d0f3d-d4b2-5a9e-8cd2-8b4d5a8cfd41"
-          (reference "H3")
-          (unit 1)
-        )
-      )
-    )
-  )
-  (symbol
-    (lib_id "Mechanical:MountingHole")
-    (at 208.28 45.72 0)
-    (unit 1)
-    (exclude_from_sim no)
-    (in_bom no)
-    (on_board yes)
-    (dnp no)
-    (uuid "d6d19502-98e5-5ce1-91d5-e8092df8d057")
-    (property "Reference" "H4"
-      (at 208.28 41.68 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Value" "M3"
-      (at 208.28 49.76 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-      )
-    )
-    (property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-      (at 208.28 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Datasheet" ""
-      (at 208.28 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)
-        )
-        (hide yes)
-      )
-    )
-    (property "Description" "Mounting Hole without connection"
-      (at 208.28 45.72 0)
       (effects
         (font
           (size 1.27 1.27)

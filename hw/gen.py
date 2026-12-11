@@ -1,7 +1,7 @@
 # Generate the host board (hw/host/host.kicad_pcb): parts placed and connected by net, not yet routed (route.py).
 # Run with KiCad's own Python: hw/build.sh
 #
-# The host board carries a Freenove ESP32-S3 display board (2.8" FNK0104B, 3.5" FNK0104N or 4" FNK0104S) on standoffs,
+# The host board carries a Freenove ESP32-S3 display board (2.8" FNK0104B or 4" FNK0104S: the touch ones) on standoffs,
 # and everything a FM-1 style synth needs around it:
 #
 #   8 encoders (with push) and 41 keys/buttons, read by a CH32V203 as an 8x9 diode matrix, on I2C (screen's I2C port)
@@ -28,14 +28,12 @@ LIB = os.path.join(HERE, 'lib', 'synth.pretty')
 W, H = 244, 118  # the board
 MODELS = '${KIPRJMOD}/../lib/synth.3dshapes/'  # models.py's
 # The screen board sits in the top-left corner, face up, its USB-C end on the left: its USB-C at the board's left
-# edge, its SD card at the top (the 2.8" and the 4"; the 3.5"'s is at its other edge). All three share the corner
-# (SCREEN_AT) and its top-left hole. Each: its size, its holes (3.2mm, from its corner) and how far it's moved from
-# SCREEN_AT (the 3.5"'s holes are 0.5 and 0.7 in from the others': moved so its top-left one is theirs). From
-# fm1buddy's case (LCDwiki's drawings).
+# edge, its SD card at the top. Both sizes share the corner (SCREEN_AT) and its top-left hole. Each: its size, its
+# holes (3.2mm, from its corner) and how far it's moved from SCREEN_AT. From fm1buddy's case (LCDwiki's drawings).
+# (Not the 3.5" FNK0104N: a different board, with only two GPIOs on its I/O port, both strapping pins.)
 SCREEN_AT = (1, 1)
 SCREENS = {
   '2.8': ((86, 50), [(4, 4), (82, 4), (4, 46), (82, 46)], (0, 0)),
-  '3.5': ((101.5, 54.5), [(3.5, 3.3), (98, 3.3), (3.5, 51.2), (98, 51.2)], (0.5, 0.7)),
   '4': ((112.21, 61.04), [(4, 4), (108.21, 4), (4, 57.04), (108.21, 57.04)], (0, 0)),
 }
 SCREEN_HOLES = [(SCREEN_AT[0] + m[0] + hx, SCREEN_AT[1] + m[1] + hy) for _, hs, m in SCREENS.values() for hx, hy in hs]
@@ -395,17 +393,14 @@ text('SWD: 3V3 DIO CLK GND', 34, 39.5, 0.8)
 # --------------------------------------------------------------------------------------- the screen board ---
 SHEET[0] = 'Screen board'
 # Cables (1.25mm, 4 pins, straight: pin 1 to pin 1) to the screen board's ports, which are 1.25mm sockets. Their
-# pins, from the boards' schematics (LCDwiki's ES3C28P, ES3C35P and ES3C40P: Freenove's FNK0104B, N and S):
+# pins, from the boards' schematics (LCDwiki's ES3C28P and ES3C40P: Freenove's FNK0104B and S), the same on both:
 #   port  pin 1  2    3          4
-#   I2C   3.3V   GND  SCL        SDA          all three (the touch panel's bus, and its ES8311's); its 3.3V powers us
-#   UART  5V     GND  TXD0       RXD0         all three: TXD is I2S data to the DAC (its boot messages reach only the
-#                                             codec, not yet set up then), RXD is I2S data from the ADC; 5V not used
-#   I/O   IO2    IO3  IO14       IO21         the 2.8" and the 4"
-#         3.3V   GND  IO46       IO45         the 3.5"
-# Pins 3 and 4 of the I/O port are GPIOs on all three: BCK and LRCK (the codec is the I2S master, on its own clock, so
-# the ESP32 needs no more pins than these four). Pin 2: INT (an open drain, the ESP32's pull-up) where it's IO3; on
-# the 3.5" it's GND, so INT stays low there, harmlessly, and firmware polls instead. Pin 1: not connected (3.3V on the
-# 3.5"). MIDI goes through the MCU (its USART1), to the ESP32 over I2C.
+#   I2C   3.3V   GND  IO15 SCL   IO16 SDA     the touch panel's bus, and its ES8311's; its 3.3V powers us
+#   UART  5V     GND  TXD0 IO43  RXD0 IO44    TXD is I2S data to the DAC (its boot messages reach only the codec, not
+#                                             yet set up then), RXD is I2S data from the ADC; 5V not used
+#   I/O   IO2    IO3  IO14       IO21         IO3 INT (open drain, the ESP32's pull-up), IO14 BCK, IO21 LRCK; IO2 free
+# The codec is the I2S master, on its own clock: its power-on default, and none of these are strapping pins, so it
+# can't upset the ESP32's boot. MIDI goes through the MCU (its USART1), to the ESP32 over I2C.
 PH = 'Connector_Molex:Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal'
 place(PH, 'J1', 'I2C', 50, 26, pads={'1': '+3V3', '2': 'GND', '3': 'SCL', '4': 'SDA'})
 place(PH, 'J2', 'IO', 62, 26, pads={'2': 'INT', '3': 'I2S_BCK', '4': 'I2S_LRCK'})
@@ -414,7 +409,7 @@ text('I2C', 53, 35, 0.8)
 text('IO', 65, 35, 0.8)
 text('UART', 49, 67, 0.8)
 
-# screen standoffs: the top-left one shared by all three sizes (and the host's own, in that corner), the rest for each
+# screen standoffs: the top-left one shared by both sizes (and the host's own, in that corner), the rest for each
 nh = 4
 for size, ((bw, bh), holes, (mx, my)) in SCREENS.items():
   x0, y0 = SCREEN_AT[0] + mx, SCREEN_AT[1] + my

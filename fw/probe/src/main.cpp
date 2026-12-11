@@ -1,4 +1,4 @@
-// The screen board's I2C bus, both pin pairs: each address that answers, and what it likely is.
+// The screen board's I2C bus (2.8" or 4"): each address that answers, and what it likely is.
 #include <Arduino.h>
 #include <Wire.h>
 
@@ -9,9 +9,7 @@ static const char* name(uint8_t a) {
     case 0x18:
       return "ES8311 (the screen board's codec)";
     case 0x38:
-      return "FT6336 (touch, 2.8\" and 4\")";
-    case 0x55:
-      return "ST77922 touch (3.5\")";
+      return "FT6336 (the screen board's touch panel)";
     default:
       return "?";
   }
@@ -38,8 +36,7 @@ void setup() {
 }
 
 void loop() {
-  scan("2.8\"/4\" bus", 16, 15);
-  scan("3.5\" bus", 38, 39);
+  scan("I2C bus", 16, 15);
   Serial.println();
   delay(3000);
 }

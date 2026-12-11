@@ -1,13 +1,15 @@
 # esp32s3synth host board
 
-A cheap host PCB for a Freenove ESP32-S3 display board (2.8" FNK0104B, 3.5" FNK0104N or 4" FNK0104S), for FM-1 style
-synth firmware. The screen board sits on standoffs in the top-left corner (holes for all three sizes, marked on the
-silkscreen), and connects by three 1.25mm 4-pin cables.
+A cheap host PCB for a Freenove ESP32-S3 display board, the 2.8" FNK0104B or the 4" FNK0104S (the touch ones), for
+FM-1 style synth firmware. The screen board sits on standoffs in the top-left corner (holes for both sizes, marked on
+the silkscreen), and connects by three 1.25mm 4-pin cables.
+
+Not the 3.5" FNK0104N: it's a different board inside (a QSPI panel, other pins), and its I/O port has only two GPIOs,
+both strapping pins, which the codec's clocks would hold at reset.
 
 ![the host board, with a 4" screen board on it (KiCad's render, from build.sh)](render.png)
 
-- the screen board in the top-left corner: its USB-C at the left edge, its SD card at the top (on the 3.5" it's at the
-  board's bottom edge instead, facing the keys: the case needs an opening there)
+- the screen board in the top-left corner: its USB-C at the left edge, its SD card at the top
 - 8 encoders with push (EC11, KNOB1-8), 14 buttons (A-N), and a 27-key keyboard (16 white, 11 black). Plain names, so
   a firmware can lay them out as an FM-1 (MASTER, SELECT, PRESETS, ALGORITHM, KNOB1-4; the 12 function buttons and
   OCT-/OCT+) or as anything else
@@ -33,15 +35,14 @@ hw/build.sh         # and route, check, gerbers and pick-and-place (needs Freero
 ## Cables to the screen board
 
 The screen board's ports are 1.25mm 4-pin sockets, and so are J1-J3 (Molex PicoBlade, "MX1.25"): three straight
-1.25mm 4-pin cables, pin 1 to pin 1. The ports' pins are from the boards' schematics (LCDwiki's ES3C28P, ES3C35P and
-ES3C40P: Freenove's FNK0104B, N and S):
+1.25mm 4-pin cables, pin 1 to pin 1. The ports' pins are from the boards' schematics (LCDwiki's ES3C28P and ES3C40P:
+Freenove's FNK0104B and FNK0104S), the same on both:
 
 | host | screen board port | pin 1 | pin 2 | pin 3 | pin 4 |
 |---|---|---|---|---|---|
-| J1 | I2C (all three) | 3.3V: powers this board | GND | SCL | SDA |
-| J2 | I/O, 2.8" and 4" | IO2: not used | IO3: INT | IO14: I2S BCK | IO21: I2S LRCK |
-| J2 | I/O, 3.5" | 3.3V: not used | GND (INT: not on this one) | IO46: I2S BCK | IO45: I2S LRCK |
-| J3 | UART (all three) | 5V: not used | GND | TXD0: I2S data to the DAC | RXD0: I2S data from the ADC |
+| J1 | I2C | 3.3V: powers this board | GND | IO15: SCL | IO16: SDA |
+| J2 | I/O | IO2: not used | IO3: INT | IO14: I2S BCK | IO21: I2S LRCK |
+| J3 | UART | 5V: not used | GND | TXD0 (IO43): I2S data to the DAC | RXD0 (IO44): I2S data from the ADC |
 
 TXD carries the ESP32's boot messages, so it's the codec's data in (not set up yet then, so silent).
 
@@ -86,8 +87,8 @@ Not on the board, to buy: 6mm metal snap domes (41) or a keypad, three 1.25mm 4-
 
 Everything needed to write firmware for this board: the ESP32-S3 side (on the screen board) and the CH32V203 side (on
 this board). Sources: this board's generator (`gen.py`, the schematic in `host/out/host-schematic.pdf`), the screen
-boards' schematics (LCDwiki's ES3C28P, ES3C35P and ES3C40P pages: the same boards as Freenove's FNK0104B, FNK0104N and
-FNK0104S), and the ES8388 datasheet (Everest, rev 5.0). Facts checked on hardware are marked (checked).
+boards' schematics (LCDwiki's ES3C28P and ES3C40P pages: the same boards as Freenove's FNK0104B and FNK0104S), and the
+ES8388 datasheet (Everest, rev 5.0). Facts checked on hardware are marked (checked).
 
 ### The parts
 
@@ -107,35 +108,37 @@ The ESP32 runs the synth. It talks to two things on this board, both on the scre
 (keys, encoders, MIDI) and the ES8388 (set up once, then audio over I2S). The host board is powered by the screen
 board's 3.3V (I2C port pin 1): it's on whenever the ESP32 is, on USB or battery.
 
-### ESP32-S3 pins, by screen board
+### ESP32-S3 pins
+
+The 2.8" (FNK0104B) and the 4" (FNK0104S) are the same board apart from the display: the same pins for everything.
 
 The host board's signals:
 
-| signal | 2.8" (FNK0104B) and 4" (FNK0104S) | 3.5" (FNK0104N) | direction (ESP32) |
-|---|---|---|---|
-| I2C SDA | IO16 | IO38 | open drain (the screen board has the pull-ups) |
-| I2C SCL | IO15 | IO39 | open drain |
-| INT from the CH32V203 (low: something to read) | IO3 (enable its pull-up) | none: poll | input |
-| I2S BCK (from the codec) | IO14 | IO46 | input |
-| I2S LRCK / WS (from the codec) | IO21 | IO45 | input |
-| I2S data out (to the codec's DAC) | IO43 (TXD0) | IO43 (TXD0) | output |
-| I2S data in (from the codec's ADC) | IO44 (RXD0) | IO44 (RXD0) | input |
+| signal | ESP32-S3 | direction (ESP32) |
+|---|---|---|
+| I2C SDA | IO16 | open drain (the screen board has the pull-ups) |
+| I2C SCL | IO15 | open drain |
+| INT from the CH32V203 (low: something to read) | IO3 (enable its internal pull-up) | input |
+| I2S BCK (from the codec) | IO14 | input |
+| I2S LRCK / WS (from the codec) | IO21 | input |
+| I2S data out (to the codec's DAC) | IO43 (TXD0) | output |
+| I2S data in (from the codec's ADC) | IO44 (RXD0) | input |
+
+IO2 is on the I/O port too, but not connected on this board: it's free.
 
 The screen board's own (don't reuse them for anything else):
 
-| what | 2.8" and 4" | 3.5" |
-|---|---|---|
-| display | SPI: CS IO10, DC IO46, SCK IO12, MOSI IO11, MISO IO13, backlight IO45 (high: on). 2.8": ILI9341 320x240; 4": ST7796 480x320 | QSPI ST77922 480x320: CS IO10, SCK IO12, D0 IO11, D1 IO13, D2 IO14, D3 IO9, backlight IO41 (high: on) |
-| touch | FT6336, I2C 0x38 (the shared bus), reset IO18, interrupt IO17 | in the panel, I2C 0x55 (16-bit registers), reset IO48, interrupt IO47 |
-| SD card (4-bit SD_MMC) | CLK IO38, CMD IO40, D0 IO39, D1 IO41, D2 IO48, D3 IO47 | CLK IO5, CMD IO4, D0 IO6, D1 IO7, D2 IO2, D3 IO3 |
-| ES8311 codec (mono: speaker and mic), I2C 0x18 | MCLK IO4, BCK IO5, LRCK IO7, data to its DAC IO8, data from its ADC (mic) IO6 | MCLK IO17, BCK IO18, LRCK IO21, data to its DAC IO15, data from its ADC IO16 |
-| speaker amp enable | IO1 (low: on; pulled up: off by default) | IO1 (the same) |
-| RGB LED (WS2812) | IO42 | IO40 |
-| battery voltage | IO9 (ADC, a 1:2 divider) | IO8 (ADC, a 1:2 divider) |
-| BOOT button | IO0 | IO0 |
-| USB-C | native USB (IO19, IO20): flashing, USB serial, USB MIDI/host | the same |
-
-On the 2.8" and 4", IO2 is on the I/O port but not connected on this board: it's free for anything else.
+| what | pins |
+|---|---|
+| display | SPI: CS IO10, DC IO46, SCK IO12, MOSI IO11, MISO IO13, backlight IO45 (high: on). 2.8": ILI9341, 320x240; 4": ST7796, 480x320 |
+| touch | FT6336, I2C 0x38 (the shared bus), reset IO18, interrupt IO17 |
+| SD card (4-bit SD_MMC) | CLK IO38, CMD IO40, D0 IO39, D1 IO41, D2 IO48, D3 IO47 |
+| ES8311 codec (mono: its speaker and mic), I2C 0x18 | MCLK IO4, BCK IO5, LRCK IO7, data to its DAC IO8, data from its ADC (mic) IO6 |
+| speaker amp enable | IO1 (low: on; pulled up, so off by default) |
+| RGB LED (WS2812) | IO42 |
+| battery voltage | IO9 (ADC, through a 1:2 divider) |
+| BOOT button | IO0 |
+| USB-C | native USB (IO19, IO20): flashing, USB serial, USB MIDI device or host |
 
 I2C bus scan of a 4" board with nothing attached (checked, `fw/probe`): 0x18 (ES8311) and 0x38 (FT6336; it doesn't
 always answer when it's idle, so retry). With this board attached, add 0x10 (ES8388) and the CH32V203's address.
@@ -149,15 +152,11 @@ always answer when it's idle, so retry). With this board attached, add 0x10 (ES8
   **master**: set the ESP32's port up as an I2S **slave**, Philips I2S format, 16 or 32-bit slots, 48kHz, stereo. Its
   clock is the oscillator's, not the ESP32's: the two codecs aren't in step (don't mix one's input into the other's
   output without resampling, or use only one).
-- **3.5" only: IO45 and IO46 are strapping pins**, and the codec's clocks are on them. IO45 sets the flash voltage at
-  reset: a high there gives 1.8V, and the board doesn't boot. The ES8388 is a master from power-up (its default), so
-  it may drive these lines while the ESP32 resets (power-up, or the RESET button while the codec runs). Burn the
-  flash-voltage eFuse once on each 3.5" board, so IO45 is ignored: `espefuse.py --port PORT set_flash_voltage 3.3V`
-  (it's permanent; the board's flash is 3.3V). IO46 matters only when entering download mode with the BOOT button: if
-  that fails with the cables on, unplug the I/O cable (flashing over USB normally needs no button).
-- **INT is open drain**, active low, with no pull-up on this board: enable the ESP32's (IO3) internal pull-up. On the
-  3.5" that cable pin is GND, so INT reads low all the time: ignore it there and poll the CH32V203.
-- The ES8311 and touch panel share the I2C bus: 400kHz is fine for all of them.
+- **INT is open drain**, active low, with no pull-up on this board: enable IO3's internal pull-up.
+- The host board's signals avoid the strapping pins that matter (IO0, IO45, IO46), so it can't upset the ESP32's
+  boot, even with the codec running through a reset. INT is on IO3, a strapping pin only once the JTAG-select eFuse
+  is burned (it isn't, by default).
+- The ES8311 and the touch panel share the I2C bus: 400kHz is fine for all of them.
 
 ### ES8388 (U2)
 
@@ -193,7 +192,7 @@ run it from its internal 8MHz HSI (with the PLL). USB isn't wired.
 | 18, 19, 21, 22, 25-28 | PB0, PB1, PB10-PB15 | matrix columns C0-C7 |
 | 29 | PA8 | matrix column C8 |
 | 42, 43 | PB6, PB7 | I2C1 SCL, SDA (default mapping): a slave on the ESP32's bus. No pull-ups here (the screen board's) |
-| 45 | PB8 | INT to the ESP32: **open drain only**, low = something to read (never drive it high: on the 3.5" it's GND) |
+| 45 | PB8 | INT to the ESP32 (IO3): open drain, low = something to read |
 | 30, 31 | PA9, PA10 | USART1 TX, RX (default mapping): MIDI out, MIDI in. 31250 baud, 8N1, not inverted |
 | 34, 37 | PA13, PA14 | SWDIO, SWCLK: J7 (pads, not fitted): 1 3.3V, 2 SWDIO, 3 SWCLK, 4 GND |
 | 44 | BOOT0 | 10k to GND: boots from flash |
@@ -203,8 +202,8 @@ run it from its internal 8MHz HSI (with the PLL). USB isn't wired.
 Programming: a WCH-LinkE on J7 (2-wire SWD). Tools: MounRiver Studio, or `wlink`/`minichlink` with the RISC-V GCC;
 PlatformIO has a CH32V platform (Community-PIO-CH32V). It comes blank from assembly.
 
-**The I2C protocol between the ESP32 and the CH32V203 isn't defined yet.** Its address must avoid 0x10, 0x18, 0x38
-and 0x55 (0x42, say). What it has to carry: key and button presses and releases, encoder steps (signed counts since
+**The I2C protocol between the ESP32 and the CH32V203 isn't defined yet.** Its address must avoid 0x10, 0x18 and
+0x38 (0x42, say). What it has to carry: key and button presses and releases, encoder steps (signed counts since
 the last read) and pushes, MIDI bytes in (a FIFO), MIDI bytes out, and a version. INT goes low while there's anything
 unread.
 

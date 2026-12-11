@@ -24,9 +24,8 @@ NOTES = {
            'This board takes about 30mA, up to 80mA driving headphones loud. The codec\'s analog side gets it\n'
            'through a ferrite bead (+3V3A).',
   'MCU': 'CH32V203: reads the key matrix (rows PA0-PA7 with pull-ups, columns driven low one at a time) and answers\n'
-         'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed (open drain: not on the 3.5" board,\n'
-         'where that cable pin is GND, so the ESP32 polls there). MIDI in and out on its USART1\n'
-         '(PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
+         'the ESP32 on I2C (PB6/PB7), pulling INT (open drain) low when something changed. MIDI in and out on its\n'
+         'USART1 (PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
          'Programmed over J7 (SWD, not fitted) with a WCH-LinkE.',
   'Keys and encoders': 'Each switch: row -> diode -> switch -> column. An encoder\'s common pin is a column, A and B '
                        'go\n'
@@ -42,11 +41,10 @@ NOTES = {
           'Out: 3.3V, the MIDI spec\'s 33 and 10 ohms.',
   'Screen board': 'Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board\'s ports:\n'
                   '  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n'
-                  '  J2 I/O: 2.8"/4": IO2 (-), IO3 (INT), IO14 (BCK), IO21 (LRCK);\n'
-                  '          3.5": 3.3V (-), GND, IO46 (BCK), IO45 (LRCK)\n'
+                  '  J2 I/O: IO2 (not used), IO3 (INT), IO14 (BCK), IO21 (LRCK)\n'
                   '  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\n'
-                  'H1-H4: this board\'s holes (H1, top left: the screen boards\' too). H5-H13: the other standoffs\n'
-                  'for the 2.8", 3.5" and 4" boards.',
+                  'H1-H4: this board\'s holes (H1, top left: the screen boards\' too). H5-H10: the other standoffs\n'
+                  'for the 2.8" and 4" boards.',
 }
 
 
@@ -247,8 +245,9 @@ for page, (sheet, fname) in enumerate(design['sheets'].items()):
 # the root: a sheet symbol for each
 root = header(ROOT, 'A4', TITLE)
 root.append(['lib_symbols'])
-root.append(text('A host board for a Freenove ESP32-S3 display board (2.8" FNK0104B, 3.5" FNK0104N, 4" FNK0104S):\n'
-                 'keys and encoders (on I2C), stereo line out, MIDI in and out. Generated: see hw/README.md',
+root.append(text('A host board for a Freenove ESP32-S3 display board (2.8" FNK0104B or 4" FNK0104S):\n'
+                 'keys and encoders (on I2C), stereo line in and headphone/line out, MIDI in and out.\n'
+                 'Generated: see hw/README.md',
                  20, 20, 1.5, 'root'))
 for i, (sheet, fname) in enumerate(design['sheets'].items()):
   x, y = 20 + (i % 3) * 90, 45 + (i // 3) * 50
