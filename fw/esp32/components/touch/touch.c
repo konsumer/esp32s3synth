@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "board.h"
+#include "boardcfg.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -16,6 +17,49 @@ static i2c_master_dev_handle_t dev;
 static touch_cal_t cal;
 static bool saved;
 static int W, H;
+
+static bool flipped;
+
+// a calibration for the screen turned 180 degrees (x to W-1-x, y to H-1-y), and back
+static touch_cal_t turned(const touch_cal_t* c) {
+  return (touch_cal_t){-c->a, -c->b, W - 1 - c->c, -c->d, -c->e, H - 1 - c->f};
+}
+
+// The saved calibration: the board's (boardcfg: shared by every firmware, for the screen not turned, w x h), else
+// one this firmware kept in its own NVS before there was a shared place (moved there)
+static void load(void) {
+  touch_cal_t c;
+  size_t len = sizeof c;
+  uint16_t sw = W, sh = H;
+  nvs_handle_t n;
+  if (boardcfg_open("touch", NVS_READONLY, &n) == ESP_OK) {
+    saved = nvs_get_blob(n, "cal", &c, &len) == ESP_OK && len == sizeof c;
+    nvs_get_u16(n, "w", &sw);
+    nvs_get_u16(n, "h", &sh);
+    nvs_close(n);
+  }
+  if (!saved && nvs_open("touch", NVS_READWRITE, &n) == ESP_OK) {
+    len = sizeof c;
+    if (nvs_get_blob(n, "cal", &c, &len) == ESP_OK && len == sizeof c) {
+      cal = c;
+      touch_cal_set(&c, true);  // (moved: kept the shared way from now on)
+      nvs_erase_key(n, "cal");
+      nvs_commit(n);
+      sw = W;
+      sh = H;
+      saved = true;
+    }
+    nvs_close(n);
+  }
+  if (!saved) {
+    return;
+  }
+  if (sw != W || sh != H) {  // (saved for another size of screen: scaled)
+    float kx = (float)W / sw, ky = (float)H / sh;
+    c = (touch_cal_t){c.a * kx, c.b * kx, c.c * kx, c.d * ky, c.e * ky, c.f * ky};
+  }
+  cal = flipped ? turned(&c) : c;
+}
 
 bool touch_init(i2c_master_bus_handle_t bus, int w, int h, bool flip) {
   W = w;
@@ -33,12 +77,8 @@ bool touch_init(i2c_master_bus_handle_t bus, int w, int h, bool flip) {
   }
   // the guess: the panel is portrait (its x across the short side); the display a quarter turn from it
   cal = flip ? (touch_cal_t){0, -1, w - 1, 1, 0, 0} : (touch_cal_t){0, 1, 0, -1, 0, h - 1};
-  nvs_handle_t n;
-  size_t len = sizeof cal;
-  if (nvs_open("touch", NVS_READONLY, &n) == ESP_OK) {
-    saved = nvs_get_blob(n, "cal", &cal, &len) == ESP_OK && len == sizeof cal;
-    nvs_close(n);
-  }
+  flipped = flip;
+  load();
   uint8_t r = 0x02, st;
   for (int i = 0; i < 5; i++) {  // (it doesn't always answer: a few tries)
     if (i2c_master_transmit_receive(dev, &r, 1, &st, 1, 50) == ESP_OK) {
@@ -193,12 +233,14 @@ void touch_cal_get(touch_cal_t* c) {
 void touch_cal_set(const touch_cal_t* c, bool save) {
   cal = *c;
   if (save) {
+    touch_cal_t s = flipped ? turned(c) : *c;  // (kept the shared way: not turned)
     nvs_handle_t n;
-    if (nvs_open("touch", NVS_READWRITE, &n) == ESP_OK) {
-      nvs_set_blob(n, "cal", &cal, sizeof cal);
-      nvs_commit(n);
+    if (boardcfg_open("touch", NVS_READWRITE, &n) == ESP_OK) {
+      nvs_set_blob(n, "cal", &s, sizeof s);
+      nvs_set_u16(n, "w", W);
+      nvs_set_u16(n, "h", H);
+      saved = nvs_commit(n) == ESP_OK;
       nvs_close(n);
-      saved = true;
     }
   }
 }

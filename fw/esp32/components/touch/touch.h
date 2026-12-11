@@ -1,6 +1,7 @@
 // The screen board's touch panel (FT6336, I2C 0x38), in screen pixels through a calibration: an affine map from the
 // panel's own coordinates (x = a*rx + b*ry + c, y = d*rx + e*ry + f), so any turn, mirror or offset is covered.
-// Saved in NVS (nvs_flash_init first). Until it's calibrated, a guess from how the display is turned.
+// Saved in the board's shared settings (boardcfg_init first: fw/BOARD-DATA.md), so every firmware has it. Until it's
+// calibrated, a guess from how the display is turned.
 #pragma once
 
 #include <stdbool.h>

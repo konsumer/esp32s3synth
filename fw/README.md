@@ -26,7 +26,8 @@ one image, with the CH32V203's firmware inside it. Then flash it to the screen b
   the file, Program
 - or: `esptool.py --chip esp32s3 write_flash 0x0 esp32s3synth-esp32s3.bin`
 
-(If it won't connect: hold BOOT while plugging it in.) On its first start it sets the host board up: it programs the
+Don't erase the whole flash first: the board's shared settings (its touch calibration, Wi-Fi, name:
+[BOARD-DATA.md](BOARD-DATA.md)) are at its end, and stay through any firmware that keeps them. (If it won't connect: hold BOOT while plugging it in.) On its first start it sets the host board up: it programs the
 CH32V203 (a progress bar, a few seconds), then shows the test screen (below). `esp32s3synth-ch32v203.bin` is the
 CH32V203's firmware alone, for a WCH-LinkE on J7 if programming over the cable ever fails.
 
@@ -69,7 +70,7 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `board` | every pin and I2C address (`board.h`) | |
 | `lcd` | the display: ILI9341 (2.8") or ST7796 (4"), found by its ID, landscape, SPI at 40MHz with DMA | board |
 | `gfx` | drawing into a surface in memory: pixels, lines, rectangles, circles, rounded boxes, sprites, a 5x7 font (any scale), printf; sends only what changed | (nothing) |
-| `touch` | the FT6336 touch panel: 2 fingers at once (each with its id while it stays down), calibrated by 5 targets (near each corner and the middle, a least-squares fit: any turn or mirror, a stray tap averaged out) kept in NVS | board |
+| `touch` | the FT6336 touch panel: 2 fingers at once (each with its id while it stays down), calibrated by 5 targets (near each corner and the middle, a least-squares fit: any turn or mirror, a stray tap averaged out), kept in the board's shared settings | board |
 | `es8311` | the screen board's codec: its speaker (and amp) and mic | board |
 | `es8388` | the host board's codec: line in and headphone/line out | board |
 | `audio` | I2S in and out of both codecs, 48kHz stereo 16-bit, in 64-frame blocks to a callback (one task each: they're on separate clocks) | board |
@@ -79,6 +80,7 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `rgb` | the screen board's RGB LED (RMT) | board |
 | `battery` | the battery's voltage and a rough charge | board |
 | `sdcard` | the SD card (4-bit), mounted as FAT at `/sd` | board |
+| `boardcfg` | the board's shared settings (touch calibration, Wi-Fi, its name), in flash every firmware can find: [BOARD-DATA.md](BOARD-DATA.md) | (nothing) |
 | `devtools` | a console on the USB-C (where the log goes): commands in, answers out; screenshots, log levels; the app adds its own | (nothing) |
 
 `gfx`, `midi` and `synth` are plain C with no ESP-IDF in them: they can be tested, or used, on a computer.
@@ -97,6 +99,7 @@ tools/devtool.py cmd press key5      # press the 6th key (k1-k8: a knob's push, 
 tools/devtool.py cmd turn 1 -5       # turn knob 1 five detents left
 tools/devtool.py cmd tap 457 9       # touch the screen there
 tools/devtool.py cmd touch2 60 290 300 290 1000  # two fingers at once, for 1s
+tools/devtool.py cmd board            # the board's shared settings (BOARD-DATA.md); wifi ssid pass, name pico to set them
 tools/devtool.py cmd touchcal run      # calibrate the touch panel again (5 targets, on screen)
 tools/devtool.py cmd fingers         # the fingers on it now (a real hand's too), and what each is on
 tools/devtool.py cmd midi 90 3c 64   # as if a note came in at MIDI IN

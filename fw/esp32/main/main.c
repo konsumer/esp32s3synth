@@ -17,6 +17,7 @@
 #include "audio.h"
 #include "battery.h"
 #include "board.h"
+#include "boardcfg.h"
 #include "devtools.h"
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -458,6 +459,58 @@ static const char* cmd_touch2(int argc, char** argv) {
   return NULL;
 }
 
+// the board's shared settings (boardcfg.h, fw/BOARD-DATA.md): every one (passwords left out)
+static const char* cmd_board(int argc, char** argv) {
+  nvs_iterator_t it = NULL;
+  esp_err_t e = nvs_entry_find(BOARDCFG_PARTITION, NULL, NVS_TYPE_ANY, &it);
+  if (e == ESP_ERR_NVS_NOT_FOUND) {
+    devtools_printf("(nothing yet)");
+    return NULL;
+  }
+  if (e != ESP_OK) {
+    return "no board partition";
+  }
+  while (e == ESP_OK) {
+    nvs_entry_info_t i;
+    nvs_entry_info(it, &i);
+    char v[72] = "";
+    if (i.type == NVS_TYPE_STR) {
+      if (!strcmp(i.key, "pass")) {
+        strcpy(v, "(set)");
+      } else {
+        boardcfg_get_str(i.namespace_name, i.key, v, sizeof v);
+      }
+    }
+    devtools_printf("%s/%s %s", i.namespace_name, i.key, v);
+    e = nvs_entry_next(&it);
+  }
+  nvs_release_iterator(it);
+  return NULL;
+}
+
+static const char* cmd_wifi(int argc, char** argv) {
+  if (argc == 3 || (argc == 2 && !strcmp(argv[1], "-"))) {
+    bool forget = argc == 2;
+    if (!boardcfg_set_str("wifi", "ssid", forget ? NULL : argv[1]) || !boardcfg_set_str("wifi", "pass", forget ? NULL : argv[2])) {
+      return forget ? NULL : "couldn't keep it";
+    }
+    return NULL;
+  }
+  char ssid[33];
+  devtools_printf("%s", boardcfg_get_str("wifi", "ssid", ssid, sizeof ssid) ? ssid : "(none)");
+  return NULL;
+}
+
+static const char* cmd_name(int argc, char** argv) {
+  if (argc > 1) {
+    bool forget = !strcmp(argv[1], "-");
+    return boardcfg_set_str("board", "name", forget ? NULL : argv[1]) || forget ? NULL : "couldn't keep it";
+  }
+  char n[33];
+  devtools_printf("%s", boardcfg_get_str("board", "name", n, sizeof n) ? n : "(none)");
+  return NULL;
+}
+
 static const char* cmd_touchcal(int argc, char** argv) {
   if (argc > 1 && !strcmp(argv[1], "run")) {
     open_cal = true;  // (on the main task: it draws)
@@ -567,6 +620,9 @@ static void devtools_init(void) {
   devtools_cmd("i2c", "<addr> <reg> [value]", "an I2C register: read, or write then read (hex)", cmd_i2c);
   devtools_cmd("tap", "x y [ms]", "touch the screen there (150ms)", cmd_tap);
   devtools_cmd("touch2", "x1 y1 x2 y2 [ms]", "two fingers at once (150ms)", cmd_touch2);
+  devtools_cmd("board", NULL, "the board's shared settings (fw/BOARD-DATA.md)", cmd_board);
+  devtools_cmd("wifi", "[ssid pass | -]", "the Wi-Fi network every firmware can use (-: forget it)", cmd_wifi);
+  devtools_cmd("name", "[name | -]", "this board's name (for Wi-Fi, Bluetooth, USB; -: none)", cmd_name);
   devtools_cmd("touchcal", "[run]", "the touch calibration in use; run: calibrate again (on screen)", cmd_touchcal);
   devtools_cmd("fingers", NULL, "the fingers on the screen now, and what each is on (ui_hit)", cmd_fingers);
   devtools_cmd("press", "<k1-k8|A-N|key0-key26|id> [ms]", "press a knob, button or key (150ms)", cmd_press);
@@ -581,10 +637,11 @@ static void devtools_init(void) {
 
 void app_main(void) {
   devtools_init();
-  if (nvs_flash_init() != ESP_OK) {
+  if (nvs_flash_init() != ESP_OK) {  // (this firmware's own settings)
     nvs_flash_erase();
     nvs_flash_init();
   }
+  boardcfg_init();  // (the board's: the touch calibration, Wi-Fi, its name; shared by every firmware)
   gpio_config_t g = {.pin_bit_mask = 1ULL << PIN_BOOT, .mode = GPIO_MODE_INPUT, .pull_up_en = 1};
   gpio_config(&g);
   gpio_config_t amp = {.pin_bit_mask = 1ULL << PIN_AMP_EN, .mode = GPIO_MODE_OUTPUT};
