@@ -26,6 +26,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lcd.h"
 #include "link.h"
@@ -49,11 +50,12 @@ static volatile int tone;                 // setup's test tones (TONE_*)
 static volatile uint32_t blocks[2];       // audio blocks each codec's task has done (devtools' audio)
 static volatile int raw_mic, raw_out[2];  // the mic's last block's peak, and each codec's output's
 static setup_env_t env;
-static i2c_master_bus_handle_t bus;         // (the touch panel, the codecs)
-static volatile bool open_setup, open_cal;  // (devtools' setup)
+static i2c_master_bus_handle_t bus;  // (the touch panel, the codecs)
+static volatile bool open_setup, open_cal;
+static volatile int frame_us, loop_us;  // the last frame's draw and send, the longest pass of the loop lately  // (devtools' setup)
 static int octave, wave = WAVE_SAW;
 static uint8_t leds[LINK_LEDS_N][3];
-static bool leds_changed = true, redraw = true;
+static bool leds_changed = true;
 static int key_note[LINK_SWITCHES];  // the note each key started (to stop the same one)
 
 // ---------------------------------------------------------------------------------------------- audio ---
@@ -131,7 +133,6 @@ static void midi_log(const char* src, const midi_msg_t* m) {
   }
   memmove(ui.midi[1], ui.midi[0], sizeof ui.midi[0] * 3);
   snprintf(ui.midi[0], sizeof ui.midi[0], "%s %02X %d %d", src, m->status, m->d1, m->d2);
-  redraw = true;
 }
 
 static void midi_send(uint8_t status, int d1, int d2) {
@@ -206,7 +207,7 @@ static void apply_knobs(void) {
     leds[LINK_SW_KNOB(i)][1] = 10;
     leds[LINK_SW_KNOB(i)][2] = (uint8_t)((1 - k[i]) * 200);
   }
-  leds_changed = redraw = true;
+  leds_changed = true;
 }
 
 static void sync_set(bool on) {
@@ -224,7 +225,6 @@ static void set_down(int id, bool d) {
   } else {
     ui.down[id / 8] &= ~(1 << (id % 8));
   }
-  redraw = true;
 }
 
 static void key(int id, bool down) {
@@ -277,7 +277,6 @@ static void control(int id, bool down) {
       synth_all_off(&synth);
       break;
   }
-  redraw = true;
 }
 
 static void turn(int k, int detents) {
@@ -306,6 +305,33 @@ static void start_board(void) {
   leds_changed = true;
 }
 
+// ----------------------------------------------------------------------------------------- drawing ---
+// The screen's drawn on a task of its own (20 frames a second), so the main loop never waits on it: a frame takes
+// 20-30ms to draw and send, and touches and the board are read every few ms meanwhile. Anything else that draws
+// (setup, calibration) takes draw_lock first.
+
+static SemaphoreHandle_t draw_lock;
+
+static void draw_task(void* arg) {
+  TickType_t last = xTaskGetTickCount();
+  for (;;) {
+    xSemaphoreTake(draw_lock, portMAX_DELAY);
+    ui.level_in[0] = peak_in[0];  // levels: shown, then let fall
+    ui.level_in[1] = peak_in[1];
+    ui.level_mic = peak_mic;
+    peak_in[0] *= 0.7f;
+    peak_in[1] *= 0.7f;
+    peak_mic *= 0.7f;
+    ui.voices = synth_active(&synth);
+    rgb_set(0, (uint8_t)(ui.voices * 6), 20);
+    int64_t t0 = esp_timer_get_time();
+    ui_draw(&ui);
+    frame_us = (int)(esp_timer_get_time() - t0);
+    xSemaphoreGive(draw_lock);
+    vTaskDelayUntil(&last, pdMS_TO_TICKS(50));
+  }
+}
+
 // ------------------------------------------------------------------------------------------ the screen ---
 
 static int touched[TOUCH_MAX], touched_id[TOUCH_MAX], n_touched;  // what each finger was on (ui_hit), and its id
@@ -332,10 +358,8 @@ static void touch_on(int hit) {
     apply_knobs();
   } else if (hit == 200) {
     monitor = ui.monitor = !ui.monitor;
-    redraw = true;
   } else if (hit == 201) {
     sync_set(!ui.sync);
-    redraw = true;
   } else if (hit == 300) {
     open_setup = false;
     for (int j = 0; j < n_touched; j++) {  // (keys up first)
@@ -344,7 +368,9 @@ static void touch_on(int hit) {
       }
     }
     n_touched = 0;
+    xSemaphoreTake(draw_lock, portMAX_DELAY);
     setup_run(&env);
+    xSemaphoreGive(draw_lock);
     start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
   }
 }
@@ -364,6 +390,8 @@ static const char* cmd_status(int argc, char** argv) {
   }
   devtools_printf("knobs %s", k);
   devtools_printf("wave %d, octave %d, voices %d, monitor %d, sync %d", wave, octave, ui.voices, monitor, ui.sync);
+  devtools_printf("frame %dms (sent in %dms), slowest loop %dms", frame_us / 1000, ui_send_us() / 1000, loop_us / 1000);
+  loop_us = 0;
   devtools_printf("levels in %.2f %.2f, mic %.2f", ui.level_in[0], ui.level_in[1], ui.level_mic);
   for (int i = 0; i < 4; i++) {
     if (ui.midi[i][0]) {
@@ -617,7 +645,9 @@ void app_main(void) {
            (unsigned long)ui.sd_mb, touch);
 
   midi_parser_t din = {0}, usb = {0};
-  int64_t next_draw = 0, next_battery = 0;
+  int64_t next_battery = 0;
+  draw_lock = xSemaphoreCreateMutex();
+  xTaskCreatePinnedToCore(draw_task, "draw", 4096, NULL, 2, NULL, 1);  // (core 1: the audio's there too, above it)
   for (;;) {
     int64_t now = esp_timer_get_time();
 
@@ -653,12 +683,10 @@ void app_main(void) {
             snprintf(ui.midi[0], sizeof ui.midi[0], "USB: %s",
                      ev[i].id == LINK_USB_MIDI ? "MIDI device" : ev[i].id ? "not MIDI"
                                                                           : "unplugged");
-            redraw = true;
             break;
           case LINK_PIN:
             memmove(ui.midi[1], ui.midi[0], sizeof ui.midi[0] * 3);
             snprintf(ui.midi[0], sizeof ui.midi[0], "LINK pin %d: %s", ev[i].id + 2, ev[i].b ? "high" : "low");
-            redraw = true;
             break;
         }
       }
@@ -696,29 +724,17 @@ void app_main(void) {
     }
     if (open_cal) {
       open_cal = false;
+      xSemaphoreTake(draw_lock, portMAX_DELAY);
       ui_calibrate();
-      redraw = true;
+      xSemaphoreGive(draw_lock);
     }
 
     if (now >= next_battery) {
       ui.battery = battery_volts();
       next_battery = now + 2000000;
-      redraw = true;
     }
-    // levels: shown, then let fall
-    if (now >= next_draw) {
-      ui.level_in[0] = peak_in[0];
-      ui.level_in[1] = peak_in[1];
-      ui.level_mic = peak_mic;
-      peak_in[0] *= 0.7f;
-      peak_in[1] *= 0.7f;
-      peak_mic *= 0.7f;
-      ui.voices = synth_active(&synth);
-      rgb_set(0, (uint8_t)(ui.voices * 6), 20);
-      ui_draw(&ui);
-      redraw = false;
-      next_draw = now + 50000;  // (20 frames a second)
-    }
-    vTaskDelay(pdMS_TO_TICKS(redraw ? 1 : 4));
+    int pass = (int)(esp_timer_get_time() - now);
+    loop_us = pass > loop_us ? pass : loop_us;
+    vTaskDelay(pdMS_TO_TICKS(3));  // (the touch panel and the board read every 3ms or so: the drawing's elsewhere)
   }
 }

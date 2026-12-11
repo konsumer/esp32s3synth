@@ -2,8 +2,11 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
+#include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gfx.h"
@@ -61,11 +64,50 @@ static bool in(int px, int py, int x, int y, int w, int h) {
   return px >= x && py >= y && px < x + w && py < y + h;
 }
 
+// What the panel shows now: each frame is compared with it, and only what changed is sent (a whole frame takes
+// about 60ms over SPI on the 4"; a key lighting up, well under 1)
+static uint16_t* shown;
+static int64_t send_us;
+#define BAND 8  // rows compared and sent together
+
 static void send(void) {
   int x, y, w, h;
-  if (gfx_dirty(&screen, &x, &y, &w, &h)) {
-    lcd_draw(x, y, w, h, screen.px + y * screen.w + x, screen.w);
+  if (!gfx_dirty(&screen, &x, &y, &w, &h)) {
+    return;
   }
+  int64_t t0 = esp_timer_get_time();
+  if (!shown) {
+    lcd_draw(x, y, w, h, screen.px + y * screen.w + x, screen.w);
+  } else {
+    for (int b = y - y % BAND; b < y + h; b += BAND) {
+      int rows = b + BAND <= H ? BAND : H - b, x0 = W, x1 = -1;
+      for (int r = b; r < b + rows; r++) {
+        const uint16_t *p = screen.px + r * W, *q = shown + r * W;
+        int i = x, j = x + w - 1;
+        while (i <= j && p[i] == q[i]) {
+          i++;
+        }
+        while (j >= i && p[j] == q[j]) {
+          j--;
+        }
+        if (i <= j) {
+          x0 = i < x0 ? i : x0;
+          x1 = j > x1 ? j : x1;
+        }
+      }
+      if (x1 >= x0) {
+        lcd_draw(x0, b, x1 - x0 + 1, rows, screen.px + b * W + x0, W);
+        for (int r = b; r < b + rows; r++) {
+          memcpy(shown + r * W + x0, screen.px + r * W + x0, (x1 - x0 + 1) * 2);
+        }
+      }
+    }
+  }
+  send_us = esp_timer_get_time() - t0;
+}
+
+int ui_send_us(void) {
+  return (int)send_us;
 }
 
 void ui_init(int w, int h) {
@@ -73,6 +115,14 @@ void ui_init(int w, int h) {
   H = h;
   gfx_surface_init(&screen, w, h);
   gfx_target(&screen);
+  shown = heap_caps_malloc(w * h * 2, MALLOC_CAP_SPIRAM);  // (none: every change sent whole, as before)
+  if (shown) {
+    gfx_clear(BLACK);
+    lcd_draw(0, 0, w, h, screen.px, w);
+    memcpy(shown, screen.px, w * h * 2);
+    int x, y, ww, hh;
+    gfx_dirty(&screen, &x, &y, &ww, &hh);
+  }
 }
 
 static bool is_down(const ui_state_t* s, int id) {
@@ -88,7 +138,7 @@ void ui_meter(int x, int y, int w, const char* label, float v) {
 }
 
 const uint16_t* ui_pixels(void) {
-  return screen.px;
+  return shown ? shown : screen.px;  // (what the panel shows: not a frame half drawn)
 }
 
 void ui_present(void) {
@@ -104,10 +154,35 @@ int ui_y(int v) {
 }
 
 static void setup_box(int* x, int* y, int* w, int* h) {
-  *x = W - X(44);
-  *y = 1;
-  *w = X(42);
-  *h = Y(13);
+  *x = W - X(50);
+  *y = 0;
+  *w = X(50);
+  *h = Y(16);
+}
+
+// how far outside a button a touch still counts (a fingertip is 50 or more pixels across; buttons are smaller)
+#define SLOP X(12)
+
+int ui_pick(int px, int py, const int (*box)[4], int n) {
+  int best = -1, best_d = SLOP * SLOP + 1;
+  for (int i = 0; i < n; i++) {
+    int x0 = box[i][0], y0 = box[i][1], x1 = x0 + box[i][2], y1 = y0 + box[i][3];
+    // a button at the screen's edge goes on to it (the panel reads a little inward there)
+    x0 = x0 <= SLOP ? 0 : x0;
+    y0 = y0 <= SLOP ? 0 : y0;
+    x1 = x1 >= W - SLOP ? W : x1;
+    y1 = y1 >= H - SLOP ? H : y1;
+    int dx = px < x0 ? x0 - px : px >= x1 ? px - x1 + 1
+                                          : 0,
+        dy = py < y0 ? y0 - py : py >= y1 ? py - y1 + 1
+                                          : 0;
+    int d = dx * dx + dy * dy;  // (0 inside it)
+    if (d < best_d) {
+      best = i;
+      best_d = d;
+    }
+  }
+  return best;
 }
 
 void ui_button(int x, int y, int w, int h, const char* label, bool on) {
@@ -185,10 +260,6 @@ void ui_draw(const ui_state_t* s) {
 
 int ui_hit(int px, int py) {
   int x, y, w, h;
-  setup_box(&x, &y, &w, &h);
-  if (in(px, py, x, y, w, h)) {
-    return 300;
-  }
   for (int pass = 1; pass >= 0; pass--) {  // (black keys first: they're on top)
     for (int n = 0; n < 27; n++) {
       key_box(n, &x, &y, &w, &h);
@@ -197,19 +268,20 @@ int ui_hit(int px, int py) {
       }
     }
   }
+  // the buttons: the nearest, within SLOP (the keys above are exact: they're big, and side by side)
+  int box[7][4], id[7], n = 0;
+  setup_box(&box[n][0], &box[n][1], &box[n][2], &box[n][3]);
+  id[n++] = 300;
   for (int i = 0; i < 4; i++) {
-    wave_box(i, &x, &y, &w, &h);
-    if (in(px, py, x, y, w, h)) {
-      return 100 + i;
-    }
+    wave_box(i, &box[n][0], &box[n][1], &box[n][2], &box[n][3]);
+    id[n++] = 100 + i;
   }
   for (int i = 0; i < 2; i++) {
-    toggle_box(i, &x, &y, &w, &h);
-    if (in(px, py, x, y, w, h)) {
-      return 200 + i;
-    }
+    toggle_box(i, &box[n][0], &box[n][1], &box[n][2], &box[n][3]);
+    id[n++] = 200 + i;
   }
-  return -1;
+  int i = ui_pick(px, py, box, n);
+  return i < 0 ? -1 : id[i];
 }
 
 // waits for a touch and its release: the raw point (the middle of what was read while it was held)

@@ -37,7 +37,12 @@ void ui_calibrate(void);
 void ui_present(void);
 // The screen as drawn (lcd_width x lcd_height RGB565): for devtools' screenshot.
 const uint16_t* ui_pixels(void);
+// How long the last frame took to send (microseconds): for devtools' status.
+int ui_send_us(void);
 int ui_x(int v);
 int ui_y(int v);
 void ui_button(int x, int y, int w, int h, const char* label, bool on);
+// Which of n buttons (x, y, w, h each) a touch at px, py is for: the one it's in, else the nearest within a margin
+// (fingers are bigger than buttons); a button at the screen's edge reaches it. -1: none.
+int ui_pick(int px, int py, const int (*box)[4], int n);
 void ui_meter(int x, int y, int w, const char* label, float v);  // a label, then a level bar (0-1), w wide in all

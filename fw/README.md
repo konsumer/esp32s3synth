@@ -138,6 +138,8 @@ out. Each one lights up on screen, and its LED on the board, while it's used:
 - the keys (on the board, on the screen, from MIDI IN or a USB-MIDI keyboard) play the synth. Its sound comes out of
   the host board's audio out, or the screen board's speaker without a host board. The board's keys go to MIDI OUT
   and the USB device too. On the screen, two fingers play two keys at once, and a finger slides from key to key
+- the screen's drawn on a task of its own, and only what changed is sent, so touches and the board are read every
+  few ms; buttons take a touch a little outside them (fingers are bigger than buttons), and to the screen's edge
 - knobs: 1 cutoff, 2 resonance, 3 attack, 4 decay, 5 sustain, 6 release, 7 volume, 8 tempo (sync out). Push one to
   reset it. Each knob's LED shows its value as a color
 - buttons: A/B octave down/up, C the next wave, D monitor the line in (to the output), E sync out on/off (2 pulses

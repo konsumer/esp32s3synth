@@ -20,10 +20,6 @@
 #define X(v) ui_x(v)
 #define Y(v) ui_y(v)
 
-static bool in(int px, int py, int x, int y, int w, int h) {
-  return px >= x && py >= y && px < x + w && py < y + h;
-}
-
 // waits for a tap on one of n boxes (x, y, w, h each): its number; or -1 if BOOT was pressed
 static int wait_tap(const int (*box)[4], int n) {
   for (;;) {
@@ -31,15 +27,12 @@ static int wait_tap(const int (*box)[4], int n) {
     if (!gpio_get_level(PIN_BOOT)) {
       return -1;
     }
-    if (touch_read(&x, &y)) {
-      for (int i = 0; i < n; i++) {
-        if (in(x, y, box[i][0], box[i][1], box[i][2], box[i][3])) {
-          while (touch_read(&x, &y)) {
-            vTaskDelay(pdMS_TO_TICKS(10));
-          }
-          return i;
-        }
+    int i;
+    if (touch_read(&x, &y) && (i = ui_pick(x, y, box, n)) >= 0) {
+      while (touch_read(&x, &y)) {
+        vTaskDelay(pdMS_TO_TICKS(10));
       }
+      return i;
     }
     vTaskDelay(pdMS_TO_TICKS(10));
   }
@@ -176,10 +169,10 @@ static int box[B_COUNT][4];
 static void layout(void) {
   int W = lcd_width();
   int b[B_COUNT][4] = {
-      {W - X(44), 1, X(42), Y(13)},    // DONE
-      {X(118), Y(27), X(38), Y(10)},   // CAL
-      {X(118), Y(47), X(38), Y(10)},   // FLASH
-      {X(118), Y(87), X(38), Y(10)},   // LOOP
+      {W - X(50), 0, X(50), Y(16)},    // DONE (where the demo's SETUP is)
+      {X(116), Y(25), X(42), Y(14)},   // CAL
+      {X(116), Y(45), X(42), Y(14)},   // FLASH
+      {X(116), Y(85), X(42), Y(14)},   // LOOP
       {X(2), Y(122), X(76), Y(16)},    // SPEAKER
       {X(81), Y(122), X(76), Y(16)},   // OUT L
       {X(160), Y(122), X(76), Y(16)},  // OUT R
@@ -384,12 +377,7 @@ void setup_run(setup_env_t* e) {
     int x, y;
     bool touched = touch_read(&x, &y);
     if (touched && !held) {
-      int hit = -1;
-      for (int i = 0; i < B_COUNT; i++) {
-        if (in(x, y, box[i][0], box[i][1], box[i][2], box[i][3])) {
-          hit = i;
-        }
-      }
+      int hit = ui_pick(x, y, box, B_COUNT);
       switch (hit) {
         case B_DONE:
           *e->tone = 0;
