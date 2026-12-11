@@ -25,6 +25,9 @@ bool touch_init(i2c_master_bus_handle_t bus, int w, int h, bool flip);
 bool touch_read_raw(int* rx, int* ry);
 // Every finger down now (up to max, TOUCH_MAX at most), in screen pixels: how many.
 int touch_fingers(touch_point_t* out, int max);
+// Waits until no finger's on it: between screens, so the touch that opened one isn't taken as a tap on the next
+// (a button where the last screen had one).
+void touch_wait_up(void);
 // The first finger, in screen pixels. False: no finger.
 bool touch_read(int* x, int* y);
 // A calibration saved before (not the guess).

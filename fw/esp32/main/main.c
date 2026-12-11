@@ -370,6 +370,7 @@ static void touch_on(int hit) {
     n_touched = 0;
     xSemaphoreTake(draw_lock, portMAX_DELAY);
     setup_run(&env);
+    touch_wait_up();  // (DONE's finger: on SETUP's spot)
     xSemaphoreGive(draw_lock);
     start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
   }
@@ -726,6 +727,7 @@ void app_main(void) {
       open_cal = false;
       xSemaphoreTake(draw_lock, portMAX_DELAY);
       ui_calibrate();
+      touch_wait_up();
       xSemaphoreGive(draw_lock);
     }
 

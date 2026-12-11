@@ -287,6 +287,7 @@ int ui_hit(int px, int py) {
 // waits for a touch and its release: the raw point (the middle of what was read while it was held)
 static void raw_tap(int* rx, int* ry) {
   int x, y, sx = 0, sy = 0, n = 0;
+  touch_wait_up();  // (the last target's finger, or the one that opened this)
   while (!touch_read_raw(&x, &y)) {
     vTaskDelay(pdMS_TO_TICKS(10));
   }

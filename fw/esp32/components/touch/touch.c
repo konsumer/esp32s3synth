@@ -114,6 +114,13 @@ int touch_fingers(touch_point_t* out, int max) {
   return got;
 }
 
+void touch_wait_up(void) {
+  touch_point_t f[TOUCH_MAX];
+  while (touch_fingers(f, TOUCH_MAX)) {
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}
+
 bool touch_read(int* x, int* y) {
   touch_point_t f;
   if (!touch_fingers(&f, 1)) {

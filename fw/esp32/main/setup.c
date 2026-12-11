@@ -22,6 +22,7 @@
 
 // waits for a tap on one of n boxes (x, y, w, h each): its number; or -1 if BOOT was pressed
 static int wait_tap(const int (*box)[4], int n) {
+  touch_wait_up();
   for (;;) {
     int x, y;
     if (!gpio_get_level(PIN_BOOT)) {
@@ -305,6 +306,7 @@ static void leds(const test_t* t, uint8_t out[LINK_LEDS_N][3]) {
 }
 
 void setup_run(setup_env_t* e) {
+  touch_wait_up();  // (the finger that opened it: on DONE's spot)
   setup_screen = "setup";
   static test_t t;
   memset(&t, 0, sizeof t);
