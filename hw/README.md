@@ -69,6 +69,12 @@ sync) is in [Firmware reference](#firmware-reference) below.
   USB power (not on battery), and share that supply with the ESP32: use a charger of 1A or more for a USB keyboard
 - the LEDs' holes: 49 small milled cut-outs (3.4 x 3.0mm), their pads 0.25mm from the edge (the footprint's)
 - standoffs: the jacks and J1-J3 are under the screen board, so they need about 14mm
+- on paper: print `host-1to1.pdf` at 100% (check: the board's 244mm wide), and lay the real parts on it: the screen
+  board on its holes, an encoder, a jack, the USB port, the 1.25mm sockets, and the domes or keypad you'll use on the
+  key pads
+- the screen board's 5V: a meter on its UART port's pin 1 (to pin 2), on USB: about 5V
+- order 2 or more assembled (PCBWay makes 5 bare boards anyway): one to experiment on, one to keep working
+- ask PCBWay for the engineering review (DFM) before paying, and answer their questions about part substitutes
 
 ## Ordering (PCBWay)
 
@@ -80,6 +86,7 @@ sync) is in [Firmware reference](#firmware-reference) below.
 | `host-bom.csv` | assembly: PCBWay's BOM columns, one line per part number |
 | `host-pos.csv` | assembly: centroid/placement, both sides (SMD on the bottom, through-hole on the top) |
 | `host-schematic.pdf` | the schematic: power, MCU, keys and encoders, audio, MIDI, the screen board's cables |
+| `host-1to1.pdf` | the top at 1:1 (A4 landscape: print at 100%, the board is 244mm wide), to try the parts on |
 | `drc.rpt` | KiCad's check (left: the jacks' noses past the edge, on purpose, and a couple of one-spoke ground pins) |
 
 PCB options (anything not listed: the default):

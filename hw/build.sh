@@ -51,6 +51,9 @@ if [ "$1" != "place" ]; then
   rm -f $OUT/host-gerbers.zip && (cd $OUT/gerbers && zip -q ../host-gerbers.zip *)
   rm -f $OUT/host-pos-back.csv
   "$CLI" pcb export pos --side both --format csv --units mm -o $OUT/host-pos.csv $PCB
+  # a 1:1 print of the top (pads, outlines, labels): to check the parts, keypad and screen board against, on paper
+  "$CLI" pcb export pdf --mode-single --black-and-white --scale 1 --layers Edge.Cuts,F.Mask,F.Silkscreen,F.Fab,F.Courtyard \
+    -o $OUT/host-1to1.pdf $PCB
 fi
 
 # the README's picture: a copy of the board with the 4" screen board on it (render.py)
