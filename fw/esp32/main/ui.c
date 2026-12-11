@@ -1,0 +1,243 @@
+#include "ui.h"
+
+#include <math.h>
+#include <stdio.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "gfx.h"
+#include "lcd.h"
+#include "touch.h"
+
+// laid out on a 320x240 grid, scaled to the screen (480x320: 1.5 across, 1.33 down)
+static int W, H;
+static gfx_surface_t screen;
+#define X(v) ((v) * W / 320)
+#define Y(v) ((v) * H / 240)
+
+static const char* WAVES[] = {"SIN", "TRI", "SAW", "SQR"};
+
+// the keys: semitones from F; black if it's F# G# A# C# D#
+static bool black(int n) {
+  int s = n % 12;
+  return s == 1 || s == 3 || s == 5 || s == 8 || s == 10;
+}
+
+// a key's box on screen (the white keys 20 wide along the bottom, the black ones over their gaps)
+static void key_box(int n, int* x, int* y, int* w, int* h) {
+  int white = 0;
+  for (int i = 0; i < n; i++) {
+    white += !black(i);
+  }
+  if (black(n)) {
+    *x = X(white * 20 - 7);
+    *y = Y(150);
+    *w = X(14);
+    *h = Y(50);
+  } else {
+    *x = X(white * 20);
+    *y = Y(150);
+    *w = X(20) - 1;
+    *h = Y(88);
+  }
+}
+
+static void wave_box(int i, int* x, int* y, int* w, int* h) {
+  *x = X(2 + i * 39);
+  *y = Y(18);
+  *w = X(36);
+  *h = Y(16);
+}
+
+static void toggle_box(int i, int* x, int* y, int* w, int* h) {
+  *x = X(2 + i * 78);
+  *y = Y(70);
+  *w = X(74);
+  *h = Y(14);
+}
+
+static bool in(int px, int py, int x, int y, int w, int h) {
+  return px >= x && py >= y && px < x + w && py < y + h;
+}
+
+static void send(void) {
+  int x, y, w, h;
+  if (gfx_dirty(&screen, &x, &y, &w, &h)) {
+    lcd_draw(x, y, w, h, screen.px + y * screen.w + x, screen.w);
+  }
+}
+
+void ui_init(int w, int h) {
+  W = w;
+  H = h;
+  gfx_surface_init(&screen, w, h);
+  gfx_target(&screen);
+}
+
+static bool is_down(const ui_state_t* s, int id) {
+  return s->down[id / 8] >> (id % 8) & 1;
+}
+
+static void meter(int x, int y, const char* label, float v) {
+  gfx_text(x, y, label, 1, GRAY);
+  int w = X(110), fill = (int)(fminf(v, 1) * w);
+  gfx_rect(X(40), y, w + 2, 7, GRAY);
+  gfx_fill_rect(X(40) + 1, y + 1, fill, 5, v > 0.9f ? RED : v > 0.5f ? YELLOW
+                                                                     : GREEN);
+}
+
+static void button(int x, int y, int w, int h, const char* label, bool on) {
+  gfx_round_rect(x, y, w, h, 3, on ? ORANGE : DARK, true);
+  gfx_text(x + (w - gfx_text_width(label, 1)) / 2, y + (h - 7) / 2, label, 1, on ? BLACK : WHITE);
+}
+
+void ui_draw(const ui_state_t* s) {
+  int x, y, w, h;
+  gfx_clear(BLACK);
+
+  // the status line
+  char st[96];
+  snprintf(st, sizeof st, "%s  %s  CH32 %s  SD %s  %.2fV%s", s->lcd, s->host ? "HOST" : "no host",
+           s->ch32 ? "ok" : "--", s->sd ? "ok" : "--", s->battery, s->touch_cal ? "" : "  (BOOT: calibrate)");
+  gfx_text(2, 3, st, 1, CYAN);
+  if (s->ch32) {
+    gfx_printf(W - X(30), 3, 1, GRAY, "v%d", s->ch32_version);
+  }
+
+  // the synth: waves, levels, toggles, MIDI
+  for (int i = 0; i < 4; i++) {
+    wave_box(i, &x, &y, &w, &h);
+    button(x, y, w, h, WAVES[i], s->wave == i);
+  }
+  meter(X(2), Y(38), "IN L", s->level_in[0]);
+  meter(X(2), Y(48), "IN R", s->level_in[1]);
+  meter(X(2), Y(58), "MIC", s->level_mic);
+  toggle_box(0, &x, &y, &w, &h);
+  button(x, y, w, h, "MONITOR IN", s->monitor);
+  toggle_box(1, &x, &y, &w, &h);
+  button(x, y, w, h, "SYNC OUT", s->sync);
+  gfx_text(X(2), Y(90), "MIDI", 1, GRAY);
+  for (int i = 0; i < 4; i++) {
+    gfx_text(X(32), Y(90 + i * 10), s->midi[i], 1, i ? GRAY : WHITE);
+  }
+  gfx_printf(X(2), Y(134), 1, GRAY, "voices %d", s->voices);
+
+  // the knobs: a dial each (lit while pushed), its setting below
+  for (int k = 0; k < LINK_KNOBS; k++) {
+    int cx = X(184 + 38 * (k % 4)), cy = Y(32 + 38 * (k / 4)), r = Y(11);
+    bool d = is_down(s, LINK_SW_KNOB(k));
+    gfx_circle(cx, cy, r, d ? ORANGE : DARK, true);
+    gfx_circle(cx, cy, r, GRAY, false);
+    float a = (s->knob[k] / 127.0f * 300 - 150) * 3.14159f / 180;
+    gfx_line(cx, cy, cx + (int)(sinf(a) * r), cy - (int)(cosf(a) * r), WHITE);
+    const char* t = s->knob_text[k][0] ? s->knob_text[k] : s->knob_name[k];
+    gfx_text(cx - gfx_text_width(t, 1) / 2, cy + r + 2, t, 1, GRAY);
+  }
+
+  // the buttons A-N, in two rows
+  for (int b = 0; b < 14; b++) {
+    char l[2] = {(char)('A' + b), 0};
+    x = X(166 + 21 * (b % 7));
+    y = Y(110 + 18 * (b / 7));
+    button(x, y, X(18), Y(14), l, is_down(s, LINK_SW_BUTTON(b)));
+  }
+
+  // the keys: white, then black over them
+  for (int pass = 0; pass < 2; pass++) {
+    for (int n = 0; n < 27; n++) {
+      if (black(n) != pass) {
+        continue;
+      }
+      key_box(n, &x, &y, &w, &h);
+      bool d = is_down(s, LINK_SW_KEY(n));
+      gfx_fill_rect(x, y, w, h, d ? ORANGE : pass ? RGB(30, 30, 30)
+                                                  : WHITE);
+      if (!pass) {
+        gfx_rect(x, y, w, h, GRAY);
+      }
+    }
+  }
+  send();
+}
+
+int ui_hit(int px, int py) {
+  int x, y, w, h;
+  for (int pass = 1; pass >= 0; pass--) {  // (black keys first: they're on top)
+    for (int n = 0; n < 27; n++) {
+      key_box(n, &x, &y, &w, &h);
+      if (black(n) == pass && in(px, py, x, y, w, h)) {
+        return LINK_SW_KEY(n);
+      }
+    }
+  }
+  for (int i = 0; i < 4; i++) {
+    wave_box(i, &x, &y, &w, &h);
+    if (in(px, py, x, y, w, h)) {
+      return 100 + i;
+    }
+  }
+  for (int i = 0; i < 2; i++) {
+    toggle_box(i, &x, &y, &w, &h);
+    if (in(px, py, x, y, w, h)) {
+      return 200 + i;
+    }
+  }
+  return -1;
+}
+
+// waits for a touch and its release: the raw point (the middle of what was read while it was held)
+static void raw_tap(int* rx, int* ry) {
+  int x, y, sx = 0, sy = 0, n = 0;
+  while (!touch_read_raw(&x, &y)) {
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+  vTaskDelay(pdMS_TO_TICKS(50));  // (settled)
+  while (touch_read_raw(&x, &y)) {
+    if (n < 64) {
+      sx += x;
+      sy += y;
+      n++;
+    }
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+  *rx = n ? sx / n : x;
+  *ry = n ? sy / n : y;
+}
+
+static void cross(int x, int y, color_t c) {
+  gfx_hline(x - 10, y, 21, c);
+  gfx_vline(x, y - 10, 21, c);
+  gfx_circle(x, y, 4, c, false);
+}
+
+void ui_calibrate(void) {
+  int sx[3] = {W / 10, W * 9 / 10, W / 2}, sy[3] = {H / 10, H / 2, H * 9 / 10}, rx[3], ry[3];
+  for (;;) {
+    for (int i = 0; i < 3; i++) {
+      gfx_clear(BLACK);
+      const char* t = "Touch the cross (a stylus is best)";
+      gfx_text((W - gfx_text_width(t, 1)) / 2, H / 2 - 20, t, 1, WHITE);
+      cross(sx[i], sy[i], YELLOW);
+      send();
+      raw_tap(&rx[i], &ry[i]);
+    }
+    touch_cal_t c;
+    if (touch_cal_solve(sx, sy, rx, ry, &c)) {
+      touch_cal_set(&c, true);
+      break;
+    }
+  }
+  // a check: draw where it's touched for a moment
+  gfx_clear(BLACK);
+  gfx_text(4, 4, "Saved. Draw on it to check", 1, GREEN);
+  send();
+  TickType_t end = xTaskGetTickCount() + pdMS_TO_TICKS(8000);
+  while (xTaskGetTickCount() < end) {
+    int x, y;
+    if (touch_read(&x, &y)) {
+      gfx_circle(x, y, 2, CYAN, true);
+      send();
+    }
+    vTaskDelay(pdMS_TO_TICKS(10));
+  }
+}

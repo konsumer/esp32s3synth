@@ -11,3 +11,6 @@ hw/host/render.kicad_pro
 hw/host/render.kicad_prl
 hw/host/.history/
 .pio/
+fw/esp32/sdkconfig
+fw/esp32/sdkconfig.synth
+fw/esp32/dependencies.lock

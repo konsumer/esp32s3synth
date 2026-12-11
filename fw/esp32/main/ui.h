@@ -1,0 +1,33 @@
+// The demo's screen: the host board's controls as they're laid out (lit while pressed), the synth's settings, the
+// audio levels, MIDI, and the status line. Touch: play the keys on screen, pick a wave.
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "hostproto.h"
+
+typedef struct {
+  bool host, ch32, sd, touch_cal;
+  int ch32_version;
+  float battery;
+  uint32_t sd_mb;
+  const char* lcd;
+  uint8_t down[(LINK_SWITCHES + 7) / 8];  // switches down (from the board or the screen)
+  uint8_t knob[LINK_KNOBS];               // 0-127
+  const char* knob_name[LINK_KNOBS];
+  char knob_text[LINK_KNOBS][8];
+  int wave;
+  float level_in[2], level_mic;  // 0-1
+  char midi[4][24];              // the last MIDI messages, newest first
+  int voices;
+  bool monitor, sync;
+} ui_state_t;
+
+void ui_init(int w, int h);
+void ui_draw(const ui_state_t* s);
+// What a touch at x, y hits: a key (its switch id), a wave (100 + wave), the monitor (200) or sync (201) toggle,
+// or -1.
+int ui_hit(int x, int y);
+// The 3-point touch calibration, full screen (blocks until it's done).
+void ui_calibrate(void);

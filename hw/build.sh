@@ -38,7 +38,7 @@ if [ "$1" != "place" ]; then
     fi
   fi
   "$PY" route.py export $PCB $OUT/host.dsn
-  $FREEROUTING -de $OUT/host.dsn -do $OUT/host.ses -mp 30 --gui.enabled=false
+  $FREEROUTING -de $OUT/host.dsn -do $OUT/host.ses -mp 100 --gui.enabled=false
   "$PY" route.py import $PCB $OUT/host.ses
   # with the board checked against the schematic
   "$CLI" pcb drc --schematic-parity --exit-code-violations -o $OUT/drc.rpt $PCB || echo "DRC: see $OUT/drc.rpt"

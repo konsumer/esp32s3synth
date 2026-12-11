@@ -289,7 +289,7 @@
       (embedded_fonts no)
     )
   )
-  (text "3.3V comes from the screen board (its I2C port, J1), from its own regulator: there on battery too.\nThis board takes about 30mA, up to 80mA driving headphones loud. The codec's analog side gets it\nthrough a ferrite bead (+3V3A)."
+  (text "3.3V comes from the screen board (its I2C port, J1), from its own regulator: there on battery too.\nAbout 40mA, up to 90mA driving headphones loud. The codec's analog side gets it through a ferrite bead\n(+3V3A). 5V comes from the screen board's UART port (J3), from its USB-C only (not on battery): for the\nUSB host port and the LEDs."
     (exclude_from_sim no)
     (at 20 15 0)
     (effects
@@ -302,15 +302,15 @@
   )
   (symbol
     (lib_id "Device:C")
-    (at 25.4 50.8 0)
+    (at 25.4 53.34 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "e3f0d9d9-ad2e-56e9-923c-22ece1b29442")
-    (property "Reference" "C7"
-      (at 25.4 45.49 0)
+    (uuid "fa10e2d9-6ed2-5262-b177-5b7d7d754014")
+    (property "Reference" "C9"
+      (at 25.4 48.03 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -318,7 +318,7 @@
       )
     )
     (property "Value" "10uF"
-      (at 25.4 56.11 0)
+      (at 25.4 58.65 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -326,7 +326,7 @@
       )
     )
     (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
-      (at 25.4 50.8 0)
+      (at 25.4 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -335,7 +335,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 25.4 50.8 0)
+      (at 25.4 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -344,7 +344,7 @@
       )
     )
     (property "Description" "Unpolarized capacitor"
-      (at 25.4 50.8 0)
+      (at 25.4 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -353,15 +353,15 @@
       )
     )
     (pin "1"
-      (uuid "c41c6840-866d-53d5-9f21-00e48b17158a")
+      (uuid "0554c160-d879-5af5-91a1-cd3dbf292a11")
     )
     (pin "2"
-      (uuid "f329ce98-f2b8-5466-a207-a9bf6de717bd")
+      (uuid "932a31bb-3542-5dda-8669-d5bc63f4aaa1")
     )
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/dfaef176-e85d-5a22-8da1-99ab0f7ed319"
-          (reference "C7")
+          (reference "C9")
           (unit 1)
         )
       )
@@ -369,18 +369,18 @@
   )
   (wire
     (pts
+      (xy 25.4 49.53)
       (xy 25.4 46.99)
-      (xy 25.4 44.45)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "40496edc-15c7-5398-91eb-de912f5618bd")
+    (uuid "c2508565-589c-54af-89e7-f15c7318b493")
   )
   (global_label "+3V3"
     (shape passive)
-    (at 25.4 44.45 90)
+    (at 25.4 46.99 90)
     (fields_autoplaced yes)
     (effects
       (font
@@ -388,9 +388,9 @@
       )
       (justify left)
     )
-    (uuid "5ea76259-cea0-521f-81d2-bc855b1046b7")
+    (uuid "d4f8dc22-ddb8-5ee7-98ea-881ffc280800")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 25.4 44.45 0)
+      (at 25.4 46.99 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -401,18 +401,18 @@
   )
   (wire
     (pts
-      (xy 25.4 54.61)
       (xy 25.4 57.15)
+      (xy 25.4 59.69)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "e9e865c9-fcec-50f5-9054-bb60aa142600")
+    (uuid "7a496e98-4282-5380-b4fa-8dedd128ba3a")
   )
   (global_label "GND"
     (shape passive)
-    (at 25.4 57.15 270)
+    (at 25.4 59.69 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -420,9 +420,140 @@
       )
       (justify right)
     )
-    (uuid "1ae77362-3bf0-5ec5-807f-7b3668e7c142")
+    (uuid "e21542a5-f825-5c00-a8e0-f2305d6fa658")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 25.4 57.15 0)
+      (at 25.4 59.69 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (symbol
+    (lib_id "Device:C")
+    (at 33.02 50.8 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "0d8d6166-20c4-551d-8314-7bcb10c6eb39")
+    (property "Reference" "C10"
+      (at 33.02 45.49 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Value" "10uF"
+      (at 33.02 56.11 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+      (at 33.02 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" ""
+      (at 33.02 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "Unpolarized capacitor"
+      (at 33.02 50.8 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (pin "1"
+      (uuid "0ea84c6c-e4d8-5d81-bec8-409c7b6fd6ce")
+    )
+    (pin "2"
+      (uuid "88471b67-3a9e-55a5-8b47-7521072407f4")
+    )
+    (instances
+      (project "host"
+        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/dfaef176-e85d-5a22-8da1-99ab0f7ed319"
+          (reference "C10")
+          (unit 1)
+        )
+      )
+    )
+  )
+  (wire
+    (pts
+      (xy 33.02 46.99)
+      (xy 33.02 44.45)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "d1a618ba-f693-5892-a2a2-3ef490b19e6b")
+  )
+  (global_label "+5V"
+    (shape passive)
+    (at 33.02 44.45 90)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify left)
+    )
+    (uuid "5a80318a-46cf-5ac5-92f5-427247c060f5")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 33.02 44.45 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (wire
+    (pts
+      (xy 33.02 54.61)
+      (xy 33.02 57.15)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "8bdb1c3f-af8a-5d63-b2fe-81cb84a3f6a4")
+  )
+  (global_label "GND"
+    (shape passive)
+    (at 33.02 57.15 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "f9390b92-6bc6-5b88-a2d6-40b7cdc9452f")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 33.02 57.15 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -433,7 +564,7 @@
   )
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 33.02 38.1 0)
+    (at 43.18 40.64 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -441,7 +572,7 @@
     (dnp no)
     (uuid "df64df1c-af45-5faf-be39-8f900914459a")
     (property "Reference" "#FLG01"
-      (at 33.02 34.06 0)
+      (at 43.18 36.6 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -449,7 +580,7 @@
       )
     )
     (property "Value" "PWR_FLAG"
-      (at 33.02 42.14 0)
+      (at 43.18 44.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -457,7 +588,7 @@
       )
     )
     (property "Footprint" ""
-      (at 33.02 38.1 0)
+      (at 43.18 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -466,7 +597,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 33.02 38.1 0)
+      (at 43.18 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -475,7 +606,7 @@
       )
     )
     (property "Description" "Special symbol for telling ERC where power comes from"
-      (at 33.02 38.1 0)
+      (at 43.18 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -497,18 +628,18 @@
   )
   (wire
     (pts
-      (xy 33.02 38.1)
-      (xy 33.02 40.64)
+      (xy 43.18 40.64)
+      (xy 43.18 43.18)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "b62d88aa-ceac-5e0d-8dcd-94b9f3be84db")
+    (uuid "b00d6ca6-a4b5-52e8-b85c-1ee5295d0ffb")
   )
   (global_label "+3V3"
     (shape passive)
-    (at 33.02 40.64 270)
+    (at 43.18 43.18 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -518,7 +649,7 @@
     )
     (uuid "16e9e8f8-934a-5a89-86a5-cc9bf764e6e5")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 33.02 40.64 0)
+      (at 43.18 43.18 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -529,7 +660,7 @@
   )
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 43.18 38.1 0)
+    (at 53.34 40.64 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -537,7 +668,7 @@
     (dnp no)
     (uuid "d9fb97d9-f276-5b83-a6ee-85700bd3fbb2")
     (property "Reference" "#FLG02"
-      (at 43.18 34.06 0)
+      (at 53.34 36.6 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -545,7 +676,7 @@
       )
     )
     (property "Value" "PWR_FLAG"
-      (at 43.18 42.14 0)
+      (at 53.34 44.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -553,7 +684,7 @@
       )
     )
     (property "Footprint" ""
-      (at 43.18 38.1 0)
+      (at 53.34 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -562,7 +693,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 43.18 38.1 0)
+      (at 53.34 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -571,7 +702,7 @@
       )
     )
     (property "Description" "Special symbol for telling ERC where power comes from"
-      (at 43.18 38.1 0)
+      (at 53.34 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -593,18 +724,18 @@
   )
   (wire
     (pts
-      (xy 43.18 38.1)
-      (xy 43.18 40.64)
+      (xy 53.34 40.64)
+      (xy 53.34 43.18)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "744d4512-a53a-5778-a9af-0dd78dea391c")
+    (uuid "62d562b3-0fa6-5db5-b9ed-a264b04ee07b")
   )
   (global_label "GND"
     (shape passive)
-    (at 43.18 40.64 270)
+    (at 53.34 43.18 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -614,7 +745,7 @@
     )
     (uuid "1717a48c-cb92-54d5-b8cf-4b1bedff42a7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 43.18 40.64 0)
+      (at 53.34 43.18 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -625,7 +756,7 @@
   )
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 53.34 38.1 0)
+    (at 60.96 40.64 0)
     (unit 1)
     (exclude_from_sim no)
     (in_bom no)
@@ -633,7 +764,7 @@
     (dnp no)
     (uuid "dc7c4a2b-341e-5e5f-9ff5-491fa8ebe6d5")
     (property "Reference" "#FLG03"
-      (at 53.34 34.06 0)
+      (at 60.96 36.6 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -641,7 +772,7 @@
       )
     )
     (property "Value" "PWR_FLAG"
-      (at 53.34 42.14 0)
+      (at 60.96 44.68 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -649,7 +780,7 @@
       )
     )
     (property "Footprint" ""
-      (at 53.34 38.1 0)
+      (at 60.96 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -658,7 +789,7 @@
       )
     )
     (property "Datasheet" ""
-      (at 53.34 38.1 0)
+      (at 60.96 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -667,7 +798,7 @@
       )
     )
     (property "Description" "Special symbol for telling ERC where power comes from"
-      (at 53.34 38.1 0)
+      (at 60.96 40.64 0)
       (effects
         (font
           (size 1.27 1.27)
@@ -689,18 +820,18 @@
   )
   (wire
     (pts
-      (xy 53.34 38.1)
-      (xy 53.34 40.64)
+      (xy 60.96 40.64)
+      (xy 60.96 43.18)
     )
     (stroke
       (width 0)
       (type default)
     )
-    (uuid "5de101ee-e1ab-5d78-81de-50270cc724e6")
+    (uuid "99865f3d-866a-52bb-bcd1-8b6d6ddab5b4")
   )
   (global_label "+3V3A"
     (shape passive)
-    (at 53.34 40.64 270)
+    (at 60.96 43.18 270)
     (fields_autoplaced yes)
     (effects
       (font
@@ -710,7 +841,199 @@
     )
     (uuid "d1b7263b-5456-55dd-9fc0-9524bf3a1e4c")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 53.34 40.64 0)
+      (at 60.96 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (symbol
+    (lib_id "power:PWR_FLAG")
+    (at 71.12 40.64 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board no)
+    (dnp no)
+    (uuid "34d36123-c2a5-56c7-a7c8-bb604b5c681c")
+    (property "Reference" "#FLG04"
+      (at 71.12 36.6 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Value" "PWR_FLAG"
+      (at 71.12 44.68 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Footprint" ""
+      (at 71.12 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" ""
+      (at 71.12 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "Special symbol for telling ERC where power comes from"
+      (at 71.12 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (pin "1"
+      (uuid "8ffb8f4b-3fee-5fe1-937d-0573cb579ee3")
+    )
+    (instances
+      (project "host"
+        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/dfaef176-e85d-5a22-8da1-99ab0f7ed319"
+          (reference "#FLG04")
+          (unit 1)
+        )
+      )
+    )
+  )
+  (wire
+    (pts
+      (xy 71.12 40.64)
+      (xy 71.12 43.18)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "a2f867e9-d9bc-5092-b42d-c2d73789a3ed")
+  )
+  (global_label "+5V"
+    (shape passive)
+    (at 71.12 43.18 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "93a50a18-a967-55af-a36d-12dae9de2a0e")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 71.12 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+  )
+  (symbol
+    (lib_id "power:PWR_FLAG")
+    (at 78.74 40.64 0)
+    (unit 1)
+    (exclude_from_sim no)
+    (in_bom no)
+    (on_board no)
+    (dnp no)
+    (uuid "c87015a8-9186-522c-a772-03be3c7e38eb")
+    (property "Reference" "#FLG05"
+      (at 78.74 36.6 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Value" "PWR_FLAG"
+      (at 78.74 44.68 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+      )
+    )
+    (property "Footprint" ""
+      (at 78.74 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Datasheet" ""
+      (at 78.74 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (property "Description" "Special symbol for telling ERC where power comes from"
+      (at 78.74 40.64 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
+    (pin "1"
+      (uuid "78052656-4916-51a6-b69f-4e2d277d6e64")
+    )
+    (instances
+      (project "host"
+        (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/dfaef176-e85d-5a22-8da1-99ab0f7ed319"
+          (reference "#FLG05")
+          (unit 1)
+        )
+      )
+    )
+  )
+  (wire
+    (pts
+      (xy 78.74 40.64)
+      (xy 78.74 43.18)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "929866f7-cd59-50d0-b85d-145ba1419f4a")
+  )
+  (global_label "VBUS"
+    (shape passive)
+    (at 78.74 43.18 270)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "d1e54003-a4c1-55a3-a1ed-5cb0d6b85e3c")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 78.74 43.18 0)
       (effects
         (font
           (size 1.27 1.27)

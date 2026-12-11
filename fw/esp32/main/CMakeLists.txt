@@ -1,0 +1,4 @@
+# The demo: drop a component here (and the lines that use it in main.c) to leave it out.
+idf_component_register(SRCS "main.c" "ui.c"
+                       REQUIRES board lcd gfx touch es8311 es8388 audio link midi synth rgb battery sdcard nvs_flash
+                                esp_driver_i2c esp_driver_gpio)

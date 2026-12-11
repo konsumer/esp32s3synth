@@ -21,12 +21,14 @@ PAPERS = [('A4', 297, 210), ('A3', 420, 297), ('A2', 594, 420), ('A1', 841, 594)
 # what each sheet says about itself
 NOTES = {
   'Power': '3.3V comes from the screen board (its I2C port, J1), from its own regulator: there on battery too.\n'
-           'This board takes about 30mA, up to 80mA driving headphones loud. The codec\'s analog side gets it\n'
-           'through a ferrite bead (+3V3A).',
-  'MCU': 'CH32V203: reads the key matrix (rows PA0-PA7 with pull-ups, columns driven low one at a time) and answers\n'
-         'the ESP32 on I2C (PB6/PB7), pulling INT (open drain) low when something changed. MIDI in and out on its\n'
-         'USART1 (PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
-         'Programmed over J7 (SWD, not fitted) with a WCH-LinkE.',
+           'About 40mA, up to 90mA driving headphones loud. The codec\'s analog side gets it through a ferrite bead\n'
+           '(+3V3A). 5V comes from the screen board\'s UART port (J3), from its USB-C only (not on battery): for the\n'
+           'USB host port and the LEDs.',
+  'MCU': 'CH32V203: reads the key matrix (rows PB12-15 PB0 PB1 PB3 PB4 with pull-ups, columns PA0 PA1 PA8 PA11 PA12 PA15 PC13-15 driven low), MIDI\n'
+         '(USART3: PB10 TX, PB11 RX), USB host (PB6/PB7), the LEDs (PB5) and sync out (PB2, BOOT1 too), and talks to the ESP32\n'
+         'over LINK: one wire, half duplex (USART1: PA10 RX, PA9 TX through 1k). LINK is BOOT0 too: the ESP32\n'
+         'drives NRST (its IO3) and holds LINK low to start the app, or leaves it high (10k) for the ROM bootloader,\n'
+         'which it programs it through. 8MHz crystal (Y1) for USB. J7: SWD pads (not fitted), a fallback. J11, the LINK header: its spare pins on 2.54mm holes: I2C (PB8/PB9), UART (PA2/PA3), SPI (PA4-PA7), ADC (PA2-PA7).',
   'Keys and encoders': 'Each switch: row -> diode -> switch -> column. An encoder\'s common pin is a column, A and B '
                        'go\n'
                        'through diodes to two rows. The keys are bare contact pads (domes or a carbon-pill keypad).\n'
@@ -41,10 +43,14 @@ NOTES = {
           'Out: 3.3V, the MIDI spec\'s 33 and 10 ohms.',
   'Screen board': 'Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board\'s ports:\n'
                   '  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n'
-                  '  J2 I/O: IO2 (not used), IO3 (INT), IO14 (BCK), IO21 (LRCK)\n'
-                  '  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\n'
+                  '  J2 I/O: IO2 (LINK), IO3 (the MCU\'s NRST), IO14 (BCK), IO21 (LRCK)\n'
+                  '  J3 UART: 5V (USB host, LEDs), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\n'
                   'H1-H4: this board\'s holes (H1, top left: the screen boards\' too). H5-H10: the other standoffs\n'
                   'for the 2.8" and 4" boards.',
+  'USB and sync': 'USB host (J9, type A): the MCU\'s USBFS (PB6 DM, PB7 DP), 5V through a 0.5A PTC.\n'
+                  'Sync out (J10, 3.5mm): a 3.3V pulse on the tip, from PB2 through 1k.',
+  'LEDs': 'SK6812MINI-Es (WS2812-style, reverse mount: on the back, through a hole) in one chain on 5V: KNOB1-8, buttons A-N, then the keys low to high (49). The data from\n'
+          'PB5 through a 74AHCT1G125 (3.3V to 5V levels) and 33R. Each LED has a 100nF; firmware keeps them dim.',
 }
 
 
@@ -228,7 +234,7 @@ def draw_sheet(sheet, parts, page, extra=()):
 def power_flags():
   """PWR_FLAGs for the nets nothing drives: 3.3V and GND (from a connector), the DAC's 3.3V (through the bead)."""
   out = []
-  for i, net in enumerate(['+3V3', 'GND', '+3V3A']):
+  for i, net in enumerate(['+3V3', 'GND', '+3V3A', '+5V', 'VBUS']):
     out.append({'ref': '#FLG0%d' % (i + 1), 'value': 'PWR_FLAG', 'symbol': 'power:PWR_FLAG', 'footprint': '',
                 'pins': {'1': net}})
   return out
@@ -246,7 +252,8 @@ for page, (sheet, fname) in enumerate(design['sheets'].items()):
 root = header(ROOT, 'A4', TITLE)
 root.append(['lib_symbols'])
 root.append(text('A host board for a Freenove ESP32-S3 display board (2.8" FNK0104B or 4" FNK0104S):\n'
-                 'keys and encoders (on I2C), stereo line in and headphone/line out, MIDI in and out.\n'
+                 'keys, encoders and LEDs, MIDI in and out, USB host and sync out (through a CH32V203), stereo\n'
+                 'line in and headphone/line out (ES8388).\n'
                  'Generated: see hw/README.md',
                  20, 20, 1.5, 'root'))
 for i, (sheet, fname) in enumerate(design['sheets'].items()):

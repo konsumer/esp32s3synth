@@ -1,0 +1,433 @@
+// The reference firmware's demo: every part of the board in use, and a check of it all. It flashes the host board's
+// CH32V203 if it needs to, then shows every knob, button and key (lit while used, its LED too), plays a small synth
+// from the keys, the screen and MIDI (out of the host board's jack, or the speaker without one), shows the inputs'
+// levels, and sends the keys out as MIDI and clock pulses out of sync.
+//
+// Knobs: 1 cutoff, 2 resonance, 3 attack, 4 decay, 5 sustain, 6 release, 7 volume, 8 tempo (sync out); push one to
+// reset it. Buttons: A/B octave down/up, C the next wave, D monitor the line in, E sync out on/off, F all notes off.
+// The LINK header (the CH32V203's spare pins): PB8 is a CV out (PWM) following the cutoff; the others are inputs,
+// their changes shown with the MIDI messages. (They can be I2C, SPI, a UART and ADC inputs too: see link.h.)
+// Hold BOOT while it starts to calibrate the touch panel again.
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "audio.h"
+#include "battery.h"
+#include "board.h"
+#include "driver/gpio.h"
+#include "driver/i2c_master.h"
+#include "es8311.h"
+#include "es8388.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "lcd.h"
+#include "link.h"
+#include "midi.h"
+#include "nvs_flash.h"
+#include "rgb.h"
+#include "sdcard.h"
+#include "synth.h"
+#include "touch.h"
+#include "ui.h"
+
+static const char* TAG = "demo";
+
+static synth_t synth;
+static QueueHandle_t notes;  // note events for the audio task: (note | on << 7)
+static ui_state_t ui;
+static volatile bool host, monitor;
+static volatile float peak_in[2], peak_mic;
+static int octave, wave = WAVE_SAW;
+static uint8_t leds[LINK_LEDS_N][3];
+static bool leds_changed = true, redraw = true;
+static int key_note[LINK_SWITCHES];  // the note each key started (to stop the same one)
+
+// ---------------------------------------------------------------------------------------------- audio ---
+
+static float peak(const int16_t* in, int ch, int frames) {
+  int p = 0;
+  for (int i = 0; i < frames; i++) {
+    int v = abs(in[2 * i + ch]);
+    p = v > p ? v : p;
+  }
+  return p / 32768.0f;
+}
+
+// both codecs call this, each from its own task: the synth plays on the host board's codec if there is one (else
+// the speaker); the other one's input is only measured
+static void audio_cb(audio_dev_t dev, const int16_t* in, int16_t* out, int frames, void* user) {
+  bool main_out = host ? dev == AUDIO_HOST : dev == AUDIO_ONBOARD;
+  memset(out, 0, frames * 4);
+  if (dev == AUDIO_HOST) {
+    for (int c = 0; c < 2; c++) {
+      float p = peak(in, c, frames);
+      peak_in[c] = p > peak_in[c] ? p : peak_in[c];
+    }
+    if (monitor) {
+      memcpy(out, in, frames * 4);
+    }
+  } else {
+    float p = peak(in, 0, frames);
+    peak_mic = p > peak_mic ? p : peak_mic;
+  }
+  if (main_out) {
+    uint8_t e;
+    while (xQueueReceive(notes, &e, 0)) {
+      if (e & 0x80) {
+        synth_note_on(&synth, e & 0x7F, 100);
+      } else {
+        synth_note_off(&synth, e & 0x7F);
+      }
+    }
+    synth_render(&synth, out, frames);
+  }
+}
+
+static void note(int n, bool on) {
+  if (n < 0 || n > 127) {
+    return;
+  }
+  uint8_t e = (uint8_t)(n | on << 7);
+  xQueueSend(notes, &e, 0);
+}
+
+// ----------------------------------------------------------------------------------------------- MIDI ---
+
+static void midi_log(const char* src, const midi_msg_t* m) {
+  if (m->status == MIDI_CLOCK || m->status == 0xFE) {
+    return;  // (clock and active sensing: too many to show)
+  }
+  memmove(ui.midi[1], ui.midi[0], sizeof ui.midi[0] * 3);
+  snprintf(ui.midi[0], sizeof ui.midi[0], "%s %02X %d %d", src, m->status, m->d1, m->d2);
+  redraw = true;
+}
+
+static void midi_send(uint8_t status, int d1, int d2) {
+  midi_msg_t m = {status, (uint8_t)d1, (uint8_t)d2};
+  uint8_t b[3];
+  int n = midi_encode(&m, b);
+  link_midi_out(b, n);
+  link_usb_midi_out(b, n);
+}
+
+// the key LED for a note, if one's on the board (with this octave)
+static int note_key(int n) {
+  int k = n - 53 - octave * 12;
+  return k >= 0 && k < 27 ? LINK_SW_KEY(k) : -1;
+}
+
+static void midi_in(const midi_msg_t* m) {
+  int type = m->status & 0xF0;
+  if (type == MIDI_NOTE_ON || type == MIDI_NOTE_OFF) {
+    note(m->d1, type == MIDI_NOTE_ON);
+    int k = note_key(m->d1);
+    if (k >= 0) {
+      memcpy(leds[k], type == MIDI_NOTE_ON ? (uint8_t[]){0, 80, 255} : (uint8_t[]){0, 0, 12}, 3);
+      leds_changed = true;
+    }
+  }
+}
+
+// ----------------------------------------------------------------------------------------- the controls ---
+
+static const char* KNOB_NAMES[LINK_KNOBS] = {"CUT", "RES", "ATK", "DEC", "SUS", "REL", "VOL", "BPM"};
+static const uint8_t KNOB_DEFAULT[LINK_KNOBS] = {90, 40, 10, 50, 76, 50, 90, 50};
+
+static float bpm(void) {
+  return 60 + ui.knob[7] * 120 / 127.0f;
+}
+
+// the synth's patch from the knobs, and their text
+static void apply_knobs(void) {
+  synth_patch_t* p = &synth.patch;
+  float k[LINK_KNOBS];
+  for (int i = 0; i < LINK_KNOBS; i++) {
+    k[i] = ui.knob[i] / 127.0f;
+  }
+  p->wave = wave;
+  p->cutoff = 50 * powf(300, k[0]);  // 50Hz-15kHz
+  p->resonance = k[1] * 0.95f;
+  p->attack = 0.002f + k[2] * k[2] * 3;
+  p->decay = 0.01f + k[3] * k[3] * 3;
+  p->sustain = k[4];
+  p->release = 0.01f + k[5] * k[5] * 4;
+  p->volume = 1;
+  int vol = ui.knob[6] * 33 / 127;
+  if (host) {
+    es8388_volume(vol);
+  }
+  es8311_volume(ui.knob[6] * 100 / 127);
+  snprintf(ui.knob_text[0], 8, "%dHz", (int)p->cutoff);
+  if (ui.ch32) {
+    link_pin_write(LINK_PIN_PB8, ui.knob[0] * 255 / 127);  // (the CV out on the LINK header)
+  }
+  snprintf(ui.knob_text[1], 8, "R%d", ui.knob[1] * 100 / 127);
+  snprintf(ui.knob_text[2], 8, "A%.2f", p->attack);
+  snprintf(ui.knob_text[3], 8, "D%.2f", p->decay);
+  snprintf(ui.knob_text[4], 8, "S%d%%", (int)(p->sustain * 100));
+  snprintf(ui.knob_text[5], 8, "R%.2f", p->release);
+  snprintf(ui.knob_text[6], 8, "V%d", vol);
+  snprintf(ui.knob_text[7], 8, "%d", (int)bpm());
+  // a knob's LED: its value as a color, blue to red
+  for (int i = 0; i < LINK_KNOBS; i++) {
+    leds[LINK_SW_KNOB(i)][0] = (uint8_t)(k[i] * 200);
+    leds[LINK_SW_KNOB(i)][1] = 10;
+    leds[LINK_SW_KNOB(i)][2] = (uint8_t)((1 - k[i]) * 200);
+  }
+  leds_changed = redraw = true;
+}
+
+static void sync_set(bool on) {
+  ui.sync = on;
+  if (on) {
+    link_sync_clock(bpm(), 2, 15);  // (volcas and Pocket Operators: 2 pulses a quarter note)
+  } else {
+    link_sync_stop();
+  }
+}
+
+static void set_down(int id, bool d) {
+  if (d) {
+    ui.down[id / 8] |= 1 << (id % 8);
+  } else {
+    ui.down[id / 8] &= ~(1 << (id % 8));
+  }
+  redraw = true;
+}
+
+static void key(int id, bool down) {
+  int n = id - LINK_SW_FIRST_KEY;
+  if (down) {
+    key_note[id] = 53 + octave * 12 + n;  // (the lowest key is F3)
+  }
+  note(key_note[id], down);
+  midi_send(down ? MIDI_NOTE_ON : MIDI_NOTE_OFF, key_note[id], down ? 100 : 0);
+  memcpy(leds[id], down ? (uint8_t[]){255, 120, 0} : (uint8_t[]){0, 0, 12}, 3);
+  leds_changed = true;
+}
+
+static void control(int id, bool down) {
+  set_down(id, down);
+  if (id >= LINK_SW_FIRST_KEY) {
+    key(id, down);
+    return;
+  }
+  if (id >= LINK_SW_BUTTON(0)) {
+    memcpy(leds[id], down ? (uint8_t[]){255, 255, 255} : (uint8_t[]){8, 8, 8}, 3);
+    leds_changed = true;
+  }
+  if (!down) {
+    return;
+  }
+  if (id < LINK_KNOBS) {  // a knob's push: back to its default
+    ui.knob[id] = KNOB_DEFAULT[id];
+    apply_knobs();
+    return;
+  }
+  switch (id - LINK_SW_BUTTON(0)) {
+    case 0:
+      octave = octave > -3 ? octave - 1 : octave;
+      break;
+    case 1:
+      octave = octave < 3 ? octave + 1 : octave;
+      break;
+    case 2:
+      wave = ui.wave = (wave + 1) % WAVE_COUNT;
+      apply_knobs();
+      break;
+    case 3:
+      monitor = ui.monitor = !ui.monitor;
+      break;
+    case 4:
+      sync_set(!ui.sync);
+      break;
+    case 5:
+      synth_all_off(&synth);
+      break;
+  }
+  redraw = true;
+}
+
+static void turn(int k, int detents) {
+  int v = ui.knob[k] + detents * 2;
+  ui.knob[k] = v < 0 ? 0 : v > 127 ? 127
+                                   : v;
+  apply_knobs();
+  if (k == 7 && ui.sync) {
+    sync_set(true);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ start ---
+
+void app_main(void) {
+  if (nvs_flash_init() != ESP_OK) {
+    nvs_flash_erase();
+    nvs_flash_init();
+  }
+  gpio_config_t g = {.pin_bit_mask = 1ULL << PIN_BOOT, .mode = GPIO_MODE_INPUT, .pull_up_en = 1};
+  gpio_config(&g);
+  gpio_config_t amp = {.pin_bit_mask = 1ULL << PIN_AMP_EN, .mode = GPIO_MODE_OUTPUT};
+  gpio_config(&amp);
+  gpio_set_level(PIN_AMP_EN, 1);  // (off until the codec's set up: no pop)
+
+  i2c_master_bus_config_t bc = {
+      .i2c_port = I2C_NUM_0, .sda_io_num = PIN_I2C_SDA, .scl_io_num = PIN_I2C_SCL, .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7};
+  i2c_master_bus_handle_t bus;
+  ESP_ERROR_CHECK(i2c_new_master_bus(&bc, &bus));
+
+  // the screen and touch
+  lcd_type_t lt = lcd_init(false);
+  ui.lcd = lt == LCD_ST7796 ? "4in" : "2.8in";
+  ui_init(lcd_width(), lcd_height());
+  lcd_backlight(true);
+  bool touch = touch_init(bus, lcd_width(), lcd_height(), false);
+  if (touch && (!touch_calibrated() || !gpio_get_level(PIN_BOOT))) {
+    ui_calibrate();
+  }
+  ui.touch_cal = touch_calibrated();
+
+  rgb_init();
+  rgb_set(0, 0, 20);
+  battery_init();
+  ui.sd = sdcard_mount();
+  ui.sd_mb = sdcard_mb();
+
+  // audio: the host board's codec (if it's there), and the screen board's
+  synth_init(&synth, AUDIO_RATE);
+  notes = xQueueCreate(64, 1);
+  host = ui.host = es8388_init(bus);
+  if (host) {
+    audio_start(AUDIO_HOST, audio_cb, NULL);
+  }
+  audio_start(AUDIO_ONBOARD, audio_cb, NULL);
+  if (es8311_init(bus) && !host) {
+    gpio_set_level(PIN_AMP_EN, 0);  // the speaker on (with the host board, its jack is the output)
+  }
+
+  // the CH32V203: flashed if it's blank or an older firmware
+  if (host) {
+    ui.ch32 = link_start(true);
+    ui.ch32_version = link_version();
+  }
+  for (int i = 0; i < LINK_LEDS_N; i++) {
+    memcpy(leds[i], i < LINK_KNOBS ? (uint8_t[]){0, 0, 0} : i < LINK_SW_FIRST_KEY ? (uint8_t[]){8, 8, 8}
+                                                                                  : (uint8_t[]){0, 0, 12},
+           3);
+  }
+  // the LINK header's spare pins: PB8 a CV out (PWM: through an RC filter) following the cutoff, the rest inputs pulled up
+  if (ui.ch32) {
+    for (int p = 0; p < LINK_SPARE_PINS; p++) {
+      link_pin_mode(p, p == LINK_PIN_PB8 ? LINK_MODE_PWM : LINK_MODE_INPUT_PULLUP);
+    }
+  }
+  memcpy(ui.knob, KNOB_DEFAULT, sizeof ui.knob);
+  memcpy(ui.knob_name, KNOB_NAMES, sizeof ui.knob_name);
+  ui.wave = wave;
+  apply_knobs();
+  ESP_LOGI(TAG, "host %d, CH32 %d (v%d), SD %d (%luMB), touch %d", host, ui.ch32, ui.ch32_version, ui.sd,
+           (unsigned long)ui.sd_mb, touch);
+
+  midi_parser_t din = {0}, usb = {0};
+  int touched = -1;
+  int64_t next_draw = 0, next_battery = 0;
+  for (;;) {
+    int64_t now = esp_timer_get_time();
+
+    // the board: turns, presses, MIDI
+    if (ui.ch32) {
+      link_event_t ev[48];
+      int n = link_poll(ev, 48);
+      for (int i = 0; i < n; i++) {
+        midi_msg_t m;
+        switch (ev[i].kind) {
+          case LINK_DOWN:
+            control(ev[i].id, true);
+            break;
+          case LINK_UP:
+            control(ev[i].id, false);
+            break;
+          case LINK_TURN:
+            turn(ev[i].id, ev[i].turn);
+            break;
+          case LINK_MIDI_IN:
+            if (midi_parse(&din, ev[i].b, &m)) {
+              midi_in(&m);
+              midi_log("DIN", &m);
+            }
+            break;
+          case LINK_USB_MIDI_IN:
+            if (midi_parse(&usb, ev[i].b, &m)) {
+              midi_in(&m);
+              midi_log("USB", &m);
+            }
+            break;
+          case LINK_USB:
+            snprintf(ui.midi[0], sizeof ui.midi[0], "USB: %s",
+                     ev[i].id == LINK_USB_MIDI ? "MIDI device" : ev[i].id ? "not MIDI"
+                                                                          : "unplugged");
+            redraw = true;
+            break;
+          case LINK_PIN:
+            memmove(ui.midi[1], ui.midi[0], sizeof ui.midi[0] * 3);
+            snprintf(ui.midi[0], sizeof ui.midi[0], "LINK pin %d: %s", ev[i].id + 2, ev[i].b ? "high" : "low");
+            redraw = true;
+            break;
+        }
+      }
+      if (leds_changed) {
+        leds_changed = !link_leds(0, leds[0], LINK_LEDS_N);
+      }
+    }
+
+    // the screen: a key held, or a button tapped
+    int x, y, hit = -1;
+    if (touch && touch_read(&x, &y)) {
+      hit = ui_hit(x, y);
+    }
+    if (hit != touched) {
+      if (touched >= LINK_SW_FIRST_KEY && touched < LINK_SWITCHES) {
+        control(touched, false);
+      }
+      if (hit >= LINK_SW_FIRST_KEY && hit < LINK_SWITCHES) {
+        control(hit, true);
+      } else if (hit >= 100 && hit < 100 + WAVE_COUNT) {
+        wave = ui.wave = hit - 100;
+        apply_knobs();
+      } else if (hit == 200) {
+        monitor = ui.monitor = !ui.monitor;
+        redraw = true;
+      } else if (hit == 201) {
+        sync_set(!ui.sync);
+        redraw = true;
+      }
+      touched = hit;
+    }
+
+    if (now >= next_battery) {
+      ui.battery = battery_volts();
+      next_battery = now + 2000000;
+      redraw = true;
+    }
+    // levels: shown, then let fall
+    if (now >= next_draw) {
+      ui.level_in[0] = peak_in[0];
+      ui.level_in[1] = peak_in[1];
+      ui.level_mic = peak_mic;
+      peak_in[0] *= 0.7f;
+      peak_in[1] *= 0.7f;
+      peak_mic *= 0.7f;
+      ui.voices = synth_active(&synth);
+      rgb_set(0, (uint8_t)(ui.voices * 6), 20);
+      ui_draw(&ui);
+      redraw = false;
+      next_draw = now + 50000;  // (20 frames a second)
+    }
+    vTaskDelay(pdMS_TO_TICKS(redraw ? 1 : 4));
+  }
+}

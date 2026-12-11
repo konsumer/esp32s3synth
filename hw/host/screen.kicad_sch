@@ -327,7 +327,7 @@
       (embedded_fonts no)
     )
   )
-  (text "Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n  J2 I/O: IO2 (not used), IO3 (INT), IO14 (BCK), IO21 (LRCK)\n  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\nH1-H4: this board's holes (H1, top left: the screen boards' too). H5-H10: the other standoffs\nfor the 2.8\" and 4\" boards."
+  (text "Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board's ports:\n  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n  J2 I/O: IO2 (LINK), IO3 (the MCU's NRST), IO14 (BCK), IO21 (LRCK)\n  J3 UART: 5V (USB host, LEDs), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\nH1-H4: this board's holes (H1, top left: the screen boards' too). H5-H10: the other standoffs\nfor the 2.8\" and 4\" boards."
     (exclude_from_sim no)
     (at 20 15 0)
     (effects
@@ -612,9 +612,37 @@
       )
     )
   )
-  (no_connect
-    (at 58.42 43.18)
-    (uuid "a43b2ed7-8c9a-53d8-9bb3-40c32e353f2e")
+  (wire
+    (pts
+      (xy 58.42 43.18)
+      (xy 55.88 43.18)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "40f9415e-0f60-5513-8a36-1981139e834f")
+  )
+  (global_label "LINK"
+    (shape passive)
+    (at 55.88 43.18 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "c5b7d2a6-e781-5170-a014-c3588f2b77a3")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 55.88 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
   )
   (wire
     (pts
@@ -627,7 +655,7 @@
     )
     (uuid "ae946994-94b1-58c8-998a-a26705b9ba2d")
   )
-  (global_label "INT"
+  (global_label "NRST"
     (shape passive)
     (at 55.88 45.72 180)
     (fields_autoplaced yes)
@@ -785,9 +813,37 @@
       )
     )
   )
-  (no_connect
-    (at 83.82 43.18)
-    (uuid "d9ec4d78-f5a1-5324-9f5d-aa41c4550c20")
+  (wire
+    (pts
+      (xy 83.82 43.18)
+      (xy 81.28 43.18)
+    )
+    (stroke
+      (width 0)
+      (type default)
+    )
+    (uuid "f91f4814-7760-5028-9e98-2fbf7a638c97")
+  )
+  (global_label "+5V"
+    (shape passive)
+    (at 81.28 43.18 180)
+    (fields_autoplaced yes)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right)
+    )
+    (uuid "92c052f8-74d4-54b7-ad93-3dfde0232e54")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 81.28 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27)
+        )
+        (hide yes)
+      )
+    )
   )
   (wire
     (pts

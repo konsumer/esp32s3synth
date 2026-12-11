@@ -1,6 +1,6 @@
 # Key matrix
 
-Rows R0-R7 = PA0-PA7 (inputs, pull-up). Columns C0-C8 = PB0 PB1 PB10 PB11 PB12 PB13 PB14 PB15 PA8 (one driven low at a time).
+Rows R0-R7 = PB12 PB13 PB14 PB15 PB0 PB1 PB3 PB4 (inputs, pull-up). Columns C0-C8 = PA0 PA1 PA8 PA11 PA12 PA15 PC13 PC14 PC15 (one driven low at a time).
 
 | | C0 | C1 | C2 | C3 | C4 | C5 | C6 | C7 | C8 |
 |---|---|---|---|---|---|---|---|---|---|
