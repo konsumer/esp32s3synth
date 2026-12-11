@@ -49,45 +49,77 @@ bool touch_init(i2c_master_bus_handle_t bus, int w, int h, bool flip) {
   return false;
 }
 
+// TD_STATUS (how many fingers), then each finger's 6: XH (its event in the top 2 bits), XL, YH (its id in the top 4),
+// YL, WEIGHT, MISC. In the panel's coordinates; lifted fingers left out.
+static int read_raw(touch_point_t* out) {
+  uint8_t r = 0x02, p[13];
+  if (!dev || i2c_master_transmit_receive(dev, &r, 1, p, sizeof p, 20) != ESP_OK) {
+    return 0;
+  }
+  int n = p[0] & 0x0F, got = 0;
+  for (int i = 0; i < n && i < TOUCH_MAX; i++) {
+    const uint8_t* f = p + 1 + 6 * i;
+    if (f[0] >> 6 == 1) {
+      continue;  // (event 1: lifted)
+    }
+    out[got++] = (touch_point_t){.x = (f[0] & 0x0F) << 8 | f[1], .y = (f[2] & 0x0F) << 8 | f[3], .id = f[2] >> 4};
+  }
+  return got;
+}
+
 bool touch_read_raw(int* rx, int* ry) {
-  // TD_STATUS (fingers), then the first finger: XH (its event in the top 2 bits), XL, YH, YL
-  uint8_t r = 0x02, p[5];
-  if (!dev || i2c_master_transmit_receive(dev, &r, 1, p, 5, 20) != ESP_OK) {
+  touch_point_t f[TOUCH_MAX];
+  if (!read_raw(f)) {
     return false;
   }
-  int n = p[0] & 0x0F;
-  if (n < 1 || n > 2 || p[1] >> 6 == 1) {  // (event 1: lifted)
-    return false;
-  }
-  *rx = (p[1] & 0x0F) << 8 | p[2];
-  *ry = (p[3] & 0x0F) << 8 | p[4];
+  *rx = f[0].x;
+  *ry = f[0].y;
   return true;
 }
 
-static int inj_x, inj_y;
-static int64_t inj_until;
+static touch_point_t injected[TOUCH_MAX];
+static int64_t inj_until[TOUCH_MAX];
 
-void touch_inject(int x, int y, int ms) {
-  inj_x = x;
-  inj_y = y;
-  inj_until = esp_timer_get_time() + ms * 1000LL;
+void touch_inject(int finger, int x, int y, int ms) {
+  if (finger >= 0 && finger < TOUCH_MAX) {
+    injected[finger] = (touch_point_t){.x = x, .y = y, .id = 8 + finger};
+    inj_until[finger] = esp_timer_get_time() + ms * 1000LL;
+  }
+}
+
+static int clamp(int v, int hi) {
+  return v < 0 ? 0 : v >= hi ? hi - 1
+                             : v;
+}
+
+int touch_fingers(touch_point_t* out, int max) {
+  int got = 0;
+  int64_t now = esp_timer_get_time();
+  for (int i = 0; i < TOUCH_MAX && got < max; i++) {
+    if (now < inj_until[i]) {
+      out[got++] = injected[i];
+    }
+  }
+  if (got) {
+    return got;  // (injected: the panel's left out meanwhile)
+  }
+  touch_point_t f[TOUCH_MAX];
+  int n = read_raw(f);
+  for (int i = 0; i < n && got < max; i++) {
+    out[got++] = (touch_point_t){.x = clamp((int)lroundf(cal.a * f[i].x + cal.b * f[i].y + cal.c), W),
+                                 .y = clamp((int)lroundf(cal.d * f[i].x + cal.e * f[i].y + cal.f), H),
+                                 .id = f[i].id};
+  }
+  return got;
 }
 
 bool touch_read(int* x, int* y) {
-  if (esp_timer_get_time() < inj_until) {
-    *x = inj_x;
-    *y = inj_y;
-    return true;
-  }
-  int rx, ry;
-  if (!touch_read_raw(&rx, &ry)) {
+  touch_point_t f;
+  if (!touch_fingers(&f, 1)) {
     return false;
   }
-  int sx = (int)lroundf(cal.a * rx + cal.b * ry + cal.c), sy = (int)lroundf(cal.d * rx + cal.e * ry + cal.f);
-  *x = sx < 0 ? 0 : sx >= W ? W - 1
-                            : sx;
-  *y = sy < 0 ? 0 : sy >= H ? H - 1
-                            : sy;
+  *x = f.x;
+  *y = f.y;
   return true;
 }
 

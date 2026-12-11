@@ -306,6 +306,49 @@ static void start_board(void) {
   leds_changed = true;
 }
 
+// ------------------------------------------------------------------------------------------ the screen ---
+
+static int touched[TOUCH_MAX], touched_id[TOUCH_MAX], n_touched;  // what each finger was on (ui_hit), and its id
+
+static bool is_key(int hit) {
+  return hit >= LINK_SW_FIRST_KEY && hit < LINK_SWITCHES;
+}
+
+static bool has(const int* a, int n, int v) {
+  for (int i = 0; i < n; i++) {
+    if (a[i] == v) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// a finger's come onto something (ui_hit)
+static void touch_on(int hit) {
+  if (is_key(hit)) {
+    control(hit, true);
+  } else if (hit >= 100 && hit < 100 + WAVE_COUNT) {
+    wave = ui.wave = hit - 100;
+    apply_knobs();
+  } else if (hit == 200) {
+    monitor = ui.monitor = !ui.monitor;
+    redraw = true;
+  } else if (hit == 201) {
+    sync_set(!ui.sync);
+    redraw = true;
+  } else if (hit == 300) {
+    open_setup = false;
+    for (int j = 0; j < n_touched; j++) {  // (keys up first)
+      if (is_key(touched[j])) {
+        control(touched[j], false);
+      }
+    }
+    n_touched = 0;
+    setup_run(&env);
+    start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
+  }
+}
+
 // ---------------------------------------------------------------------------------------- devtools ---
 // Commands on the USB-C console (devtools.h, fw/tools/devtool.py): to look at it all, and to work it without hands.
 
@@ -372,7 +415,27 @@ static const char* cmd_tap(int argc, char** argv) {
   if (argc < 3) {
     return "tap x y [ms]";
   }
-  touch_inject(atoi(argv[1]), atoi(argv[2]), argc > 3 ? atoi(argv[3]) : 150);
+  touch_inject(0, atoi(argv[1]), atoi(argv[2]), argc > 3 ? atoi(argv[3]) : 150);
+  return NULL;
+}
+
+static const char* cmd_touch2(int argc, char** argv) {
+  if (argc < 5) {
+    return "touch2 x1 y1 x2 y2 [ms]";
+  }
+  int ms = argc > 5 ? atoi(argv[5]) : 150;
+  touch_inject(0, atoi(argv[1]), atoi(argv[2]), ms);
+  touch_inject(1, atoi(argv[3]), atoi(argv[4]), ms);
+  return NULL;
+}
+
+static const char* cmd_fingers(int argc, char** argv) {
+  touch_point_t f[TOUCH_MAX];
+  int n = touch_fingers(f, TOUCH_MAX);
+  devtools_printf("%d", n);
+  for (int i = 0; i < n; i++) {
+    devtools_printf("id %d at %d %d: %d", f[i].id, f[i].x, f[i].y, ui_hit(f[i].x, f[i].y));
+  }
   return NULL;
 }
 
@@ -462,6 +525,8 @@ static void devtools_init(void) {
   devtools_cmd("audio", NULL, "the codecs: blocks done, the mic, the ES8311's registers", cmd_audio);
   devtools_cmd("i2c", "<addr> <reg> [value]", "an I2C register: read, or write then read (hex)", cmd_i2c);
   devtools_cmd("tap", "x y [ms]", "touch the screen there (150ms)", cmd_tap);
+  devtools_cmd("touch2", "x1 y1 x2 y2 [ms]", "two fingers at once (150ms)", cmd_touch2);
+  devtools_cmd("fingers", NULL, "the fingers on the screen now, and what each is on (ui_hit)", cmd_fingers);
   devtools_cmd("press", "<k1-k8|A-N|key0-key26|id> [ms]", "press a knob, button or key (150ms)", cmd_press);
   devtools_cmd("turn", "<knob 1-8> <detents>", "turn a knob (- to the left)", cmd_turn);
   devtools_cmd("midi", "<hex...>", "MIDI in, as if at the MIDI IN jack", cmd_midi);
@@ -539,7 +604,6 @@ void app_main(void) {
            (unsigned long)ui.sd_mb, touch);
 
   midi_parser_t din = {0}, usb = {0};
-  int touched = -1;
   int64_t next_draw = 0, next_battery = 0;
   for (;;) {
     int64_t now = esp_timer_get_time();
@@ -590,32 +654,32 @@ void app_main(void) {
       }
     }
 
-    // the screen: a key held, or a button tapped
-    int x, y, hit = -1;
-    if (touch_read(&x, &y)) {  // (the panel's, or devtools')
-      hit = ui_hit(x, y);
+    // the screen: each finger (up to 2) holds a key, or taps a button, as it lands on it (sliding: key to key)
+    touch_point_t f[TOUCH_MAX];
+    int n = touch_fingers(f, TOUCH_MAX), hits[TOUCH_MAX], ids[TOUCH_MAX];
+    for (int i = 0; i < n; i++) {
+      ids[i] = f[i].id;
+      hits[i] = ui_hit(f[i].x, f[i].y);
     }
-    if (hit != touched) {
-      if (touched >= LINK_SW_FIRST_KEY && touched < LINK_SWITCHES) {
-        control(touched, false);
+    for (int j = 0; j < n_touched; j++) {  // keys no finger holds now
+      if (is_key(touched[j]) && !has(hits, n, touched[j])) {
+        control(touched[j], false);
       }
-      if (hit >= LINK_SW_FIRST_KEY && hit < LINK_SWITCHES) {
-        control(hit, true);
-      } else if (hit >= 100 && hit < 100 + WAVE_COUNT) {
-        wave = ui.wave = hit - 100;
-        apply_knobs();
-      } else if (hit == 200) {
-        monitor = ui.monitor = !ui.monitor;
-        redraw = true;
-      } else if (hit == 201) {
-        sync_set(!ui.sync);
-        redraw = true;
-      } else if (hit == 300 || open_setup) {
-        open_setup = false;
-        setup_run(&env);
-        start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
+    }
+    for (int i = 0; i < n; i++) {  // what each finger's come onto
+      bool was = false;
+      for (int j = 0; j < n_touched; j++) {
+        was |= touched_id[j] == ids[i] && touched[j] == hits[i];
       }
-      touched = hit;
+      if (!was && !(is_key(hits[i]) && has(touched, n_touched, hits[i]))) {
+        touch_on(hits[i]);
+      }
+    }
+    memcpy(touched, hits, sizeof hits);
+    memcpy(touched_id, ids, sizeof ids);
+    n_touched = n;
+    if (open_setup) {
+      touch_on(300);
     }
 
     if (now >= next_battery) {
