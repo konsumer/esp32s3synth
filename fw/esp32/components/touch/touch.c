@@ -1,6 +1,7 @@
 #include "touch.h"
 
 #include <math.h>
+#include <string.h>
 
 #include "board.h"
 #include "driver/gpio.h"
@@ -127,22 +128,59 @@ bool touch_calibrated(void) {
   return saved;
 }
 
-// solves [rx ry 1] . (p, q, r) = s for the three points (Cramer's rule)
-static bool solve(const int rx[3], const int ry[3], const int s[3], float* p, float* q, float* r) {
-  float det = (float)rx[0] * (ry[1] - ry[2]) - (float)ry[0] * (rx[1] - rx[2]) + ((float)rx[1] * ry[2] - (float)rx[2] * ry[1]);
-  if (fabsf(det) < 1) {
-    return false;
+// the least-squares fit of [rx ry 1] . (p, q, r) = s over n points: the normal equations (3x3), by Cramer's rule
+static bool fit(const int* rx, const int* ry, const int* s, int n, float* p, float* q, float* r) {
+  double xx = 0, xy = 0, x1 = 0, yy = 0, y1 = 0, xs = 0, ys = 0, s1 = 0;
+  for (int i = 0; i < n; i++) {
+    xx += (double)rx[i] * rx[i];
+    xy += (double)rx[i] * ry[i];
+    x1 += rx[i];
+    yy += (double)ry[i] * ry[i];
+    y1 += ry[i];
+    xs += (double)rx[i] * s[i];
+    ys += (double)ry[i] * s[i];
+    s1 += s[i];
   }
-  *p = ((float)s[0] * (ry[1] - ry[2]) - (float)ry[0] * (s[1] - s[2]) + ((float)s[1] * ry[2] - (float)s[2] * ry[1])) / det;
-  *q = ((float)rx[0] * (s[1] - s[2]) - (float)s[0] * (rx[1] - rx[2]) + ((float)rx[1] * s[2] - (float)rx[2] * s[1])) / det;
-  *r = ((float)rx[0] * ((float)ry[1] * s[2] - (float)ry[2] * s[1]) - (float)ry[0] * ((float)rx[1] * s[2] - (float)rx[2] * s[1]) +
-        (float)s[0] * ((float)rx[1] * ry[2] - (float)rx[2] * ry[1])) /
-       det;
+  double m[3][3] = {{xx, xy, x1}, {xy, yy, y1}, {x1, y1, n}}, v[3] = {xs, ys, s1}, out[3];
+#define DET(a) (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + \
+                a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+  double det = DET(m);
+  if (fabs(det) < 1e-6) {
+    return false;  // (the points in a line)
+  }
+  for (int k = 0; k < 3; k++) {
+    double t[3][3];
+    memcpy(t, m, sizeof t);
+    for (int i = 0; i < 3; i++) {
+      t[i][k] = v[i];
+    }
+    out[k] = DET(t) / det;
+  }
+#undef DET
+  *p = (float)out[0];
+  *q = (float)out[1];
+  *r = (float)out[2];
   return true;
 }
 
-bool touch_cal_solve(const int sx[3], const int sy[3], const int rx[3], const int ry[3], touch_cal_t* c) {
-  return solve(rx, ry, sx, &c->a, &c->b, &c->c) && solve(rx, ry, sy, &c->d, &c->e, &c->f);
+bool touch_cal_fit(const int* sx, const int* sy, const int* rx, const int* ry, int n, touch_cal_t* c, float* worst) {
+  if (n < 3 || !fit(rx, ry, sx, n, &c->a, &c->b, &c->c) || !fit(rx, ry, sy, n, &c->d, &c->e, &c->f)) {
+    return false;
+  }
+  float w = 0;
+  for (int i = 0; i < n; i++) {
+    float dx = c->a * rx[i] + c->b * ry[i] + c->c - sx[i], dy = c->d * rx[i] + c->e * ry[i] + c->f - sy[i];
+    float d = sqrtf(dx * dx + dy * dy);
+    w = d > w ? d : w;
+  }
+  if (worst) {
+    *worst = w;
+  }
+  return true;
+}
+
+void touch_cal_get(touch_cal_t* c) {
+  *c = cal;
 }
 
 void touch_cal_set(const touch_cal_t* c, bool save) {

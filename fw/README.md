@@ -69,7 +69,7 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `board` | every pin and I2C address (`board.h`) | |
 | `lcd` | the display: ILI9341 (2.8") or ST7796 (4"), found by its ID, landscape, SPI at 40MHz with DMA | board |
 | `gfx` | drawing into a surface in memory: pixels, lines, rectangles, circles, rounded boxes, sprites, a 5x7 font (any scale), printf; sends only what changed | (nothing) |
-| `touch` | the FT6336 touch panel: 2 fingers at once (each with its id while it stays down), with a 3-point calibration (any turn or mirror) kept in NVS | board |
+| `touch` | the FT6336 touch panel: 2 fingers at once (each with its id while it stays down), calibrated by 5 targets (near each corner and the middle, a least-squares fit: any turn or mirror, a stray tap averaged out) kept in NVS | board |
 | `es8311` | the screen board's codec: its speaker (and amp) and mic | board |
 | `es8388` | the host board's codec: line in and headphone/line out | board |
 | `audio` | I2S in and out of both codecs, 48kHz stereo 16-bit, in 64-frame blocks to a callback (one task each: they're on separate clocks) | board |
@@ -97,6 +97,7 @@ tools/devtool.py cmd press key5      # press the 6th key (k1-k8: a knob's push, 
 tools/devtool.py cmd turn 1 -5       # turn knob 1 five detents left
 tools/devtool.py cmd tap 457 9       # touch the screen there
 tools/devtool.py cmd touch2 60 290 300 290 1000  # two fingers at once, for 1s
+tools/devtool.py cmd touchcal run      # calibrate the touch panel again (5 targets, on screen)
 tools/devtool.py cmd fingers         # the fingers on it now (a real hand's too), and what each is on
 tools/devtool.py cmd midi 90 3c 64   # as if a note came in at MIDI IN
 tools/devtool.py cmd link 01         # any LINK command to the CH32V203 (hex): its answer

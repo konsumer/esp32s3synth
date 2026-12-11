@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gfx.h"
@@ -236,22 +237,36 @@ static void cross(int x, int y, color_t c) {
   gfx_circle(x, y, 4, c, false);
 }
 
+// 5 targets: near each corner (so the edges are between targets, not past them) and the middle; fitted together
+#define CAL_IN 20  // the corners' targets, this far in from the edges
+#define CAL_N 5
+#define CAL_WORST 8  // a tap further than this off the fit (pixels): do them again
+
 void ui_calibrate(void) {
-  int sx[3] = {W / 10, W * 9 / 10, W / 2}, sy[3] = {H / 10, H / 2, H * 9 / 10}, rx[3], ry[3];
+  int sx[CAL_N] = {CAL_IN, W - 1 - CAL_IN, W - 1 - CAL_IN, CAL_IN, W / 2},
+      sy[CAL_N] = {CAL_IN, CAL_IN, H - 1 - CAL_IN, H - 1 - CAL_IN, H / 2}, rx[CAL_N], ry[CAL_N];
+  const char* note = NULL;
   for (;;) {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < CAL_N; i++) {
       gfx_clear(BLACK);
-      const char* t = "Touch the cross (a stylus is best)";
-      gfx_text((W - gfx_text_width(t, 1)) / 2, H / 2 - 20, t, 1, WHITE);
+      const char* t = "Touch the center of the cross (a stylus is best)";
+      gfx_text((W - gfx_text_width(t, 1)) / 2, H / 2 - 30, t, 1, WHITE);
+      gfx_printf((W - 6 * 3) / 2, H / 2 - 16, 1, GRAY, "%d/%d", i + 1, CAL_N);
+      if (note) {
+        gfx_text((W - gfx_text_width(note, 1)) / 2, H / 2 + 24, note, 1, ORANGE);
+      }
       cross(sx[i], sy[i], YELLOW);
       send();
       raw_tap(&rx[i], &ry[i]);
     }
     touch_cal_t c;
-    if (touch_cal_solve(sx, sy, rx, ry, &c)) {
+    float worst;
+    if (touch_cal_fit(sx, sy, rx, ry, CAL_N, &c, &worst) && worst <= CAL_WORST) {
+      ESP_LOGI("ui", "touch calibrated: worst tap %.1f px off", worst);
       touch_cal_set(&c, true);
       break;
     }
+    note = "One tap was off: again, please";
   }
   // a check: draw where it's touched for a moment
   gfx_clear(BLACK);

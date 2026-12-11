@@ -49,8 +49,8 @@ static volatile int tone;                 // setup's test tones (TONE_*)
 static volatile uint32_t blocks[2];       // audio blocks each codec's task has done (devtools' audio)
 static volatile int raw_mic, raw_out[2];  // the mic's last block's peak, and each codec's output's
 static setup_env_t env;
-static i2c_master_bus_handle_t bus;  // (the touch panel, the codecs)
-static volatile bool open_setup;     // (devtools' setup)
+static i2c_master_bus_handle_t bus;         // (the touch panel, the codecs)
+static volatile bool open_setup, open_cal;  // (devtools' setup)
 static int octave, wave = WAVE_SAW;
 static uint8_t leds[LINK_LEDS_N][3];
 static bool leds_changed = true, redraw = true;
@@ -429,6 +429,18 @@ static const char* cmd_touch2(int argc, char** argv) {
   return NULL;
 }
 
+static const char* cmd_touchcal(int argc, char** argv) {
+  if (argc > 1 && !strcmp(argv[1], "run")) {
+    open_cal = true;  // (on the main task: it draws)
+    return NULL;
+  }
+  touch_cal_t c;
+  touch_cal_get(&c);
+  devtools_printf("%s: x = %.4f rx + %.4f ry + %.1f, y = %.4f rx + %.4f ry + %.1f", touch_calibrated() ? "saved" : "the guess",
+                  c.a, c.b, c.c, c.d, c.e, c.f);
+  return NULL;
+}
+
 static const char* cmd_fingers(int argc, char** argv) {
   touch_point_t f[TOUCH_MAX];
   int n = touch_fingers(f, TOUCH_MAX);
@@ -526,6 +538,7 @@ static void devtools_init(void) {
   devtools_cmd("i2c", "<addr> <reg> [value]", "an I2C register: read, or write then read (hex)", cmd_i2c);
   devtools_cmd("tap", "x y [ms]", "touch the screen there (150ms)", cmd_tap);
   devtools_cmd("touch2", "x1 y1 x2 y2 [ms]", "two fingers at once (150ms)", cmd_touch2);
+  devtools_cmd("touchcal", "[run]", "the touch calibration in use; run: calibrate again (on screen)", cmd_touchcal);
   devtools_cmd("fingers", NULL, "the fingers on the screen now, and what each is on (ui_hit)", cmd_fingers);
   devtools_cmd("press", "<k1-k8|A-N|key0-key26|id> [ms]", "press a knob, button or key (150ms)", cmd_press);
   devtools_cmd("turn", "<knob 1-8> <detents>", "turn a knob (- to the left)", cmd_turn);
@@ -680,6 +693,11 @@ void app_main(void) {
     n_touched = n;
     if (open_setup) {
       touch_on(300);
+    }
+    if (open_cal) {
+      open_cal = false;
+      ui_calibrate();
+      redraw = true;
     }
 
     if (now >= next_battery) {

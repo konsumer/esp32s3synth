@@ -32,7 +32,11 @@ bool touch_calibrated(void);
 // A finger that isn't there (for tests: devtools' tap): finger 0 or 1 at x, y (screen) for the next ms. While one is,
 // the panel's fingers are left out.
 void touch_inject(int finger, int x, int y, int ms);
-// The calibration that takes 3 raw points to 3 screen points (not in a line). False: they were in a line.
-bool touch_cal_solve(const int sx[3], const int sy[3], const int rx[3], const int ry[3], touch_cal_t* c);
+// The calibration that best takes n raw points (rx, ry) to their screen points (sx, sy): a least-squares fit, so a
+// tap a little off is averaged out. n 3 or more, not all in a line (false). worst: how far off (pixels) the worst
+// point lands through it (a bad tap: large).
+bool touch_cal_fit(const int* sx, const int* sy, const int* rx, const int* ry, int n, touch_cal_t* c, float* worst);
+// The calibration in use (saved, or the guess).
+void touch_cal_get(touch_cal_t* c);
 // Uses c from now on; save: and keeps it in NVS.
 void touch_cal_set(const touch_cal_t* c, bool save);
