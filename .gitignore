@@ -10,3 +10,4 @@ hw/host/render.kicad_pcb
 hw/host/render.kicad_pro
 hw/host/render.kicad_prl
 hw/host/.history/
+.pio/

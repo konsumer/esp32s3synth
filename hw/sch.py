@@ -24,7 +24,8 @@ NOTES = {
            'This board takes about 30mA, up to 80mA driving headphones loud. The codec\'s analog side gets it\n'
            'through a ferrite bead (+3V3A).',
   'MCU': 'CH32V203: reads the key matrix (rows PA0-PA7 with pull-ups, columns driven low one at a time) and answers\n'
-         'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed. MIDI in and out on its USART1\n'
+         'the ESP32 on I2C (PB6/PB7), pulling INT low when something changed (open drain: not on the 3.5" board,\n'
+         'where that cable pin is GND, so the ESP32 polls there). MIDI in and out on its USART1\n'
          '(PA9 TX, PA10 RX), passed to and from the ESP32 over I2C.\n'
          'Programmed over J7 (SWD, not fitted) with a WCH-LinkE.',
   'Keys and encoders': 'Each switch: row -> diode -> switch -> column. An encoder\'s common pin is a column, A and B '
@@ -32,16 +33,18 @@ NOTES = {
                        'through diodes to two rows. The keys are bare contact pads (domes or a carbon-pill keypad).\n'
                        'The map of rows and columns: hw/host/matrix.md',
   'Audio': 'ES8388 codec, as its datasheet\'s typical circuit: DAC to the headphone/line out (47uF, 10R), ADC from '
-           'the\nline in (6dB pad, 1uF). The ESP32 sets it up over I2C (address 0x10) and clocks it (MCLK 256fs, BCK, '
-           'LRCK).\n'
+           'the\nline in (6dB pad, 1uF). The ESP32 sets it up over I2C (address 0x10). The codec is the I2S master, '
+           'on its own\n12.288MHz oscillator (X1: 48kHz), so the ESP32 needs only BCK, LRCK and the two data '
+           'lines.\n'
            'Analog and headphone supply (+3V3A) through a ferrite bead.',
   'MIDI': '3.5mm TRS, type A (tip = sink / pin 5, ring = source / pin 4).\n'
           'In: through the HCPL-060L (3.3V, 6N137 in SO-8; the symbol is the HCPL-0601\'s, the same pins) to the MCU.\n'
           'Out: 3.3V, the MIDI spec\'s 33 and 10 ohms.',
-  'Screen board': 'Cables (JST PH 2.0, 4 pins) to the Freenove ESP32-S3 display board\'s ports:\n'
-                  '  J1 I2C: 3.3V (powers this board), GND, IO15 SCL, IO16 SDA\n'
-                  '  J2 I/O: IO2, IO3, IO14, IO21 (firmware picks: I2S BCK, LRCK, MCLK, INT)\n'
-                  '  J3 UART: RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used)\n'
+  'Screen board': 'Cables (1.25mm, 4 pins, pin 1 to pin 1) to the Freenove ESP32-S3 display board\'s ports:\n'
+                  '  J1 I2C: 3.3V (powers this board), GND, SCL, SDA\n'
+                  '  J2 I/O: 2.8"/4": IO2 (-), IO3 (INT), IO14 (BCK), IO21 (LRCK);\n'
+                  '          3.5": 3.3V (-), GND, IO46 (BCK), IO45 (LRCK)\n'
+                  '  J3 UART: 5V (not used), GND, TXD (I2S data to the DAC), RXD (I2S data from the ADC)\n'
                   'H1-H4: this board\'s holes (H1, top left: the screen boards\' too). H5-H13: the other standoffs\n'
                   'for the 2.8", 3.5" and 4" boards.',
 }

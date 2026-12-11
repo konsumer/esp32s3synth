@@ -2,7 +2,7 @@
 
 A cheap host PCB for a Freenove ESP32-S3 display board (2.8" FNK0104B, 3.5" FNK0104N or 4" FNK0104S), for FM-1 style
 synth firmware. The screen board sits on standoffs in the top-left corner (holes for all three sizes, marked on the
-silkscreen), and connects by three 4-pin JST PH 2.0 cables.
+silkscreen), and connects by three 1.25mm 4-pin cables.
 
 ![the host board, with a 4" screen board on it (KiCad's render, from build.sh)](render.png)
 
@@ -32,23 +32,35 @@ hw/build.sh         # and route, check, gerbers and pick-and-place (needs Freero
 
 ## Cables to the screen board
 
-| host | screen board port | pins (host's 1-4) |
-|---|---|---|
-| J1 | I2C | 3.3V (powers this board), GND, SCL (IO15), SDA (IO16): the touch panel's bus too |
-| J2 | I/O | IO2, IO3, IO14, IO21: I2S BCK, I2S LRCK, I2S MCLK, INT (firmware can put any of them on any pin) |
-| J3 | UART | RXD (I2S data in, from the ADC), TXD (I2S data out), GND, 5V (not used) |
+The screen board's ports are 1.25mm 4-pin sockets, and so are J1-J3 (Molex PicoBlade, "MX1.25"): three straight
+1.25mm 4-pin cables, pin 1 to pin 1. The ports' pins are from the boards' schematics (LCDwiki's ES3C28P, ES3C35P and
+ES3C40P: Freenove's FNK0104B, N and S):
+
+| host | screen board port | pin 1 | pin 2 | pin 3 | pin 4 |
+|---|---|---|---|---|---|
+| J1 | I2C (all three) | 3.3V: powers this board | GND | SCL | SDA |
+| J2 | I/O, 2.8" and 4" | IO2: not used | IO3: INT | IO14: I2S BCK | IO21: I2S LRCK |
+| J2 | I/O, 3.5" | 3.3V: not used | GND (INT: not on this one) | IO46: I2S BCK | IO45: I2S LRCK |
+| J3 | UART (all three) | 5V: not used | GND | TXD0: I2S data to the DAC | RXD0: I2S data from the ADC |
 
 TXD carries the ESP32's boot messages, so it's the codec's data in (not set up yet then, so silent).
 
-The firmware's side: I2S at 256fs MCLK with the codec as slave, the ES8388 at I2C address 0x10 (on the touch panel's
-bus), and the CH32V203 on the same bus for keys, encoders and MIDI (INT low when it has something).
+The firmware's side:
+
+- the codec is the I2S master, on its own 12.288MHz oscillator: the ESP32 is an I2S slave at 48kHz (BCK and LRCK in,
+  data out on TXD0, data in on RXD0), on its second I2S port (the first is the screen board's own ES8311)
+- the I2C bus is the screen board's: its touch panel (0x38 on the 2.8" and 4", 0x55 on the 3.5"), its ES8311 (0x18),
+  this board's ES8388 (0x10) and the CH32V203 (keys, encoders, MIDI: give it an address clear of those). Its pins:
+  IO15/IO16 on the 2.8" and 4", IO39/IO38 on the 3.5"
+- INT (low when the CH32V203 has something) is IO3 with its pull-up on the 2.8" and 4"; on the 3.5", poll it
 
 ## Check before ordering
 
-- the screen board's connector pitch (PH 2.0?) and pin order, and that the cables aren't crossed (3.3V and GND)
+- your boards' ports and cables against the table above: the cables straight (pin 1 to pin 1), not crossed
 - the CH32V203C8T6's pinout: checked against LCSC's pin table (the STM32F103C8's layout); WCH's own datasheet is the
   last word
-- that the screen board's 3.3V regulator has room for this board: about 30mA, up to 80mA driving headphones loud
+- that the screen board's 3.3V regulator (an ME6217C33, shared with the ESP32) has room for this board: about 30mA, up
+  to 80mA driving headphones loud
 - standoffs: the jacks and J1-J3 are under the screen board, so they need about 14mm
 
 ## Ordering (PCBWay)
@@ -70,8 +82,8 @@ PCB options (anything not listed: the default):
 - min track/spacing 5/5 mil (0.127 mm: a few tracks between the MCU's pins), min hole 0.3 mm
 - any solder mask color
 
-Assembly: turnkey, SMD on the **bottom** side only, plus 15 through-hole parts on the top (8 encoders, 4 jacks, 3 PH
+Assembly: turnkey, SMD on the **bottom** side only, plus 15 through-hole parts on the top (8 encoders, 4 jacks, 3 cable
 connectors). To save money, leave the through-hole parts off the order and solder them yourself (they're big and easy).
 The CH32V203 comes blank: program it over the SWD pads (J7, not fitted) with a WCH-LinkE.
 
-Not on the board, to buy: 6mm metal snap domes (41) or a keypad, three JST PH 2.0 4-pin cables, M3 standoffs.
+Not on the board, to buy: 6mm metal snap domes (41) or a keypad, three 1.25mm 4-pin cables (straight), M3 standoffs.

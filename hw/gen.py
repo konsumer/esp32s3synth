@@ -80,8 +80,9 @@ BY_FP = {
     'Any EC11-compatible encoder with push switch (Alps EC11E series or a clone): please quote the cheapest'),
   'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge': ('3.5mm stereo jack, through-hole', 'CUI Devices',
                                                           'SJ1-3523N', ''),
-  'Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal': ('JST PH 4-pin side entry, through-hole', 'JST',
-                                                            'S4B-PH-K-S(LF)(SN)', ''),
+  'Connector_Molex:Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal': (
+    'Wire-to-board header 1.25mm 4-pin, right angle, through-hole (PicoBlade)', 'Molex', '530480410',
+    'Or a 1.25mm "MX1.25" equivalent: it takes the same cables as the screen board\'s ports'),
 }
 BY_VALUE = {
   '1N4148W': ('Switching diode 100V 150mA SOD-123', 'Diodes Inc', '1N4148W-7-F', ''),
@@ -91,6 +92,8 @@ BY_VALUE = {
   'HCPL-060L': ('Optocoupler 10MBd logic output, 3.3V, SOIC-8', 'Broadcom', 'HCPL-060L-500E', ''),
   'BLM18PG221SN1D': ('Ferrite bead 220R at 100MHz, 1.4A, 0603', 'Murata', 'BLM18PG221SN1D',
                      'Any 0603 bead of about 220R at 100MHz'),
+  '12.288MHz': ('Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm', 'Abracon', 'ASE-12.288MHZ-LC-T',
+                'Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD)'),
 }
 parts = []  # (ref, value, footprint, side, tht, (description, manufacturer, mpn, notes))
 
@@ -127,7 +130,7 @@ SYM_BY_FP = {
   'synth:MountingHole_3.2mm_M3_NoCourtyard': 'Mechanical:MountingHole',
   'Rotary_Encoder': 'Device:RotaryEncoder_Switch',
   'Connector_Audio': 'Connector_Audio:AudioJack3',
-  'Connector_JST': 'Connector_Generic:Conn_01x04',
+  'Connector_Molex': 'Connector_Generic:Conn_01x04',
   'Connector_PinHeader_2.54mm': 'Connector_Generic:Conn_01x04',
   'MountingHole': 'Mechanical:MountingHole',
 }
@@ -136,6 +139,7 @@ SYM_BY_VALUE = {
   'ES8388': 'Audio:ES8388',
   'HCPL-060L': 'Isolator:HCPL-0601',  # (KiCad has no HCPL-060L: the 3.3V one, the same pins)
   'BLM18PG221SN1D': 'Device:FerriteBead',
+  '12.288MHz': 'Oscillator:ASE-xxxMHz',
 }
 SHEET = ['Keys and encoders']  # where place() puts what it places, set by each section below
 design = []
@@ -390,18 +394,22 @@ text('SWD: 3V3 DIO CLK GND', 34, 39.5, 0.8)
 
 # --------------------------------------------------------------------------------------- the screen board ---
 SHEET[0] = 'Screen board'
-# Cables (JST PH 2.0, 4 pins) to the screen board's ports. Its pins, from its silkscreen (check the order on yours,
-# and that the cable isn't crossed, before powering up):
-#   I2C   3.3V GND IO15(SCL) IO16(SDA)   the touch panel's bus too; its 3.3V powers this board (on battery too)
-#   I/O   IO2 IO3 IO14 IO21              all four are the ESP32's, so firmware picks what each does: here I2S BCK,
-#                                        LRCK and MCLK, and the MCU's INT
-#   UART  RXD TXD GND 5V                 RXD is I2S data in (from the ADC); TXD is I2S data out (its boot messages
-#                                        reach only the codec, not yet set up then); 5V not used
-# MIDI goes through the MCU (its USART1), to the ESP32 over I2C.
-PH = 'Connector_JST:JST_PH_S4B-PH-K_1x04_P2.00mm_Horizontal'
+# Cables (1.25mm, 4 pins, straight: pin 1 to pin 1) to the screen board's ports, which are 1.25mm sockets. Their
+# pins, from the boards' schematics (LCDwiki's ES3C28P, ES3C35P and ES3C40P: Freenove's FNK0104B, N and S):
+#   port  pin 1  2    3          4
+#   I2C   3.3V   GND  SCL        SDA          all three (the touch panel's bus, and its ES8311's); its 3.3V powers us
+#   UART  5V     GND  TXD0       RXD0         all three: TXD is I2S data to the DAC (its boot messages reach only the
+#                                             codec, not yet set up then), RXD is I2S data from the ADC; 5V not used
+#   I/O   IO2    IO3  IO14       IO21         the 2.8" and the 4"
+#         3.3V   GND  IO46       IO45         the 3.5"
+# Pins 3 and 4 of the I/O port are GPIOs on all three: BCK and LRCK (the codec is the I2S master, on its own clock, so
+# the ESP32 needs no more pins than these four). Pin 2: INT (an open drain, the ESP32's pull-up) where it's IO3; on
+# the 3.5" it's GND, so INT stays low there, harmlessly, and firmware polls instead. Pin 1: not connected (3.3V on the
+# 3.5"). MIDI goes through the MCU (its USART1), to the ESP32 over I2C.
+PH = 'Connector_Molex:Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal'
 place(PH, 'J1', 'I2C', 50, 26, pads={'1': '+3V3', '2': 'GND', '3': 'SCL', '4': 'SDA'})
-place(PH, 'J2', 'IO', 62, 26, pads={'1': 'I2S_BCK', '2': 'I2S_LRCK', '3': 'I2S_MCLK', '4': 'INT'})
-place(PH, 'J3', 'UART', 46, 58, pads={'1': 'I2S_ADC', '2': 'I2S_DIN', '3': 'GND'})
+place(PH, 'J2', 'IO', 62, 26, pads={'2': 'INT', '3': 'I2S_BCK', '4': 'I2S_LRCK'})
+place(PH, 'J3', 'UART', 46, 58, pads={'2': 'GND', '3': 'I2S_DIN', '4': 'I2S_ADC'})
 text('I2C', 53, 35, 0.8)
 text('IO', 65, 35, 0.8)
 text('UART', 49, 67, 0.8)
@@ -439,7 +447,7 @@ cap('10uF', 53, 31, '+3V3', big=True)
 SHEET[0] = 'Audio'
 # ES8388, as its datasheet's typical circuit (rev 5.0): the DAC to the headphone/line out (LOUT1/ROUT1, 47uF and 10R
 # for headphones), the ADC from the line in (LIN1/RIN1, 1uF), 33R on the I2S lines. The ESP32 sets it up over I2C (CE
-# low: address 0x10) and clocks it (MCLK at 256fs; BCK and LRCK, the codec a slave). Digital side on +3V3, the analog
+# low: address 0x10); the codec is the I2S master, on its own 12.288MHz (48kHz). Digital side on +3V3, the analog
 # and headphone side on +3V3A, through a ferrite bead (the ESP32's Wi-Fi bursts kept out of it).
 CX, CY = 84, 34
 place('Package_DFN_QFN:QFN-28-1EP_4x4mm_P0.45mm_EP2.6x2.6mm', 'U2', 'ES8388', CX, CY, back=True, pads={
@@ -508,9 +516,13 @@ near('cap', '10uF', 'VREF')
 near('cap', '100nF', 'VREF')
 # the I2S resistors in a column beside its I2S pins (1, 5-8: its right edge, on the back), pad 2 (the left one, there)
 # to the codec
-for i, (s, c) in enumerate([('I2S_MCLK', 'MCLK_C'), ('I2S_BCK', 'BCK_C'), ('I2S_DIN', 'DIN_C'), ('I2S_LRCK', 'LRCK_C'),
+for i, (s, c) in enumerate([('OSC_OUT', 'MCLK_C'), ('I2S_BCK', 'BCK_C'), ('I2S_DIN', 'DIN_C'), ('I2S_LRCK', 'LRCK_C'),
                             ('I2S_ADC', 'ADC_C')]):
   res('33', CX + 5, CY - 3.4 + 1.7 * i, s, c)
+# its clock: 12.288MHz (256 x 48kHz), its own, so it's the I2S master (BCK and LRCK out to the ESP32)
+place('Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm', 'X1', '12.288MHz', CX + 10, CY - 3, 90, back=True,
+      pads={'1': '+3V3', '2': 'GND', '3': 'OSC_OUT', '4': '+3V3'}, hide_ref=True)
+cap('100nF', CX + 13.5, CY - 3, '+3V3', rot=90)
 for side in 'LR':  # out: 47uF and 10R (headphones; line inputs are fine with it too)
   near('cap', '47uF', 'HP_' + side, 'HPC_' + side)
   near('res', '10', 'HPC_' + side, 'OUT_' + side)

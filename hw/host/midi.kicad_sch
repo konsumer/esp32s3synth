@@ -2306,8 +2306,8 @@
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "38cd5dff-8b29-56a4-ac1d-18bf84eba4d1")
-    (property "Reference" "C24"
+    (uuid "5af063e8-6011-5506-8a70-7ccea92f1f59")
+    (property "Reference" "C25"
       (at 185.42 45.49 0)
       (effects
         (font
@@ -2351,15 +2351,15 @@
       )
     )
     (pin "1"
-      (uuid "e6ef0a04-724f-591f-b0d7-29eb37601750")
+      (uuid "7570747d-8cf8-5619-8f38-0e94e43e55da")
     )
     (pin "2"
-      (uuid "7fe2f232-6553-5888-ad27-3ab754fa0536")
+      (uuid "b004755c-4770-5749-b5da-af54ee87de94")
     )
     (instances
       (project "host"
         (path "/8af520ce-0d5d-54c8-84dd-da165f2c43dc/9b53688f-e461-5bce-abf1-b6c28e4c48f4"
-          (reference "C24")
+          (reference "C25")
           (unit 1)
         )
       )
@@ -2386,7 +2386,7 @@
       )
       (justify left)
     )
-    (uuid "2182de76-9d65-54a1-8417-8a1cb6321a3b")
+    (uuid "286cf2af-83e2-59cc-b210-012daca8707a")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 185.42 44.45 0)
       (effects
@@ -2418,7 +2418,7 @@
       )
       (justify right)
     )
-    (uuid "c9d1723d-49e3-591d-a29b-faec864e0ca5")
+    (uuid "62b0d981-02af-5904-adce-4aeb1b6343e4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
       (at 185.42 57.15 0)
       (effects
