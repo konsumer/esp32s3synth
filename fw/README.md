@@ -2,8 +2,9 @@
 
 A reference firmware for the board: small, plain C, no libraries beyond ESP-IDF and WCH's SDK. Each feature is a
 component of its own. A synth firmware can take the ones it needs and drop the rest. Most of the room is left for
-the instrument itself: the demo takes about 475KB of the ESP32-S3's 16MB flash and 20KB of its static RAM, and
-the CH32V203's firmware 14KB of its 64KB.
+the instrument itself: the demo takes about 735KB of the ESP32-S3's 16MB flash and 28KB of its static RAM (about
+250KB and 8KB of those, and 70KB more of internal RAM once it's running, are Bluetooth's), and the CH32V203's
+firmware 14KB of its 64KB.
 
 | folder | what |
 |---|---|
@@ -50,6 +51,9 @@ If the ESP32 was built before the CH32V203's firmware existed, it warns ("no ...
 CH32V203: build `fw/ch32`, then `pio run -t clean` and build `fw/esp32` again. Change `LINK_FW_VERSION` in
 `common/hostproto.h` when the CH32V203's firmware changes, so boards that have the old one get the new one.
 
+`esp32/sdkconfig.synth` is made from `sdkconfig.defaults` the first time it's built, and then kept: delete it after
+`sdkconfig.defaults` changes (a pull that adds Bluetooth, say), or the build goes on with the old settings.
+
 On macOS, if the CH32V's compiler stops with "internal compiler error: Abort trap: 6" and a `libzstd.1.dylib` "not
 valid for use in process" message, macOS is refusing its toolchain's own library. Re-sign the toolchain locally
 (ad hoc), once:
@@ -76,6 +80,7 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `audio` | I2S in and out of both codecs, 48kHz stereo 16-bit, in 64-frame blocks to a callback (one task each: they're on separate clocks) | board |
 | `link` | the CH32V203 over LINK: switches, knobs, MIDI IN/OUT, USB-MIDI, LEDs, sync, settings, the spare pins (Firmata-style); and flashing it (`ch32_flash`, its ROM bootloader) | board, common |
 | `midi` | MIDI bytes to messages (running status, real time, SysEx skipped) and back: no transport | (nothing) |
+| `blemidi` | MIDI over Bluetooth LE, in and out: the board's a BLE-MIDI device (NimBLE, on core 0). Without the Bluetooth lines in `sdkconfig.defaults` it does nothing, and takes no room | (nothing) |
 | `synth` | an 8-voice synth: sine/triangle/saw/square (band-limited), ADSR, a resonant low-pass | (nothing) |
 | `rgb` | the screen board's RGB LED (RMT) | board |
 | `battery` | the battery's voltage and a rough charge | board |
@@ -138,9 +143,13 @@ What a new board needs once, and a check of every part of it:
 It uses every part of the board. The screen shows the board's 8 knobs, 14 buttons and 27 keys as they're laid
 out. Each one lights up on screen, and its LED on the board, while it's used:
 
-- the keys (on the board, on the screen, from MIDI IN or a USB-MIDI keyboard) play the synth. Its sound comes out of
+- the keys (on the board, on the screen, from MIDI IN, a USB-MIDI keyboard or Bluetooth) play the synth. Its sound comes out of
   the host board's audio out, or the screen board's speaker without a host board. The board's keys go to MIDI OUT
-  and the USB device too. On the screen, two fingers play two keys at once, and a finger slides from key to key
+  and the USB device too, and over Bluetooth. On the screen, two fingers play two keys at once, and a finger slides from key to key
+- Bluetooth LE MIDI: once the demo's up, the board is `esp32s3synth` (or its name: `devtool.py cmd name`) to phones,
+  tablets and computers, one at a time, with no pairing: anyone in range can connect. On a Mac: Audio MIDI Setup, the
+  MIDI Studio, Bluetooth; on an iPhone or iPad, a music app's Bluetooth MIDI page. The board doesn't connect to
+  Bluetooth keyboards itself (they're devices too). Notes it holds stop if the connection's lost
 - the screen's drawn on a task of its own, and only what changed is sent, so touches and the board are read every
   few ms; buttons take a touch a little outside them (fingers are bigger than buttons), and to the screen's edge
 - knobs: 1 cutoff, 2 resonance, 3 attack, 4 decay, 5 sustain, 6 release, 7 volume, 8 tempo (sync out). Push one to

@@ -16,6 +16,7 @@
 
 #include "audio.h"
 #include "battery.h"
+#include "blemidi.h"
 #include "board.h"
 #include "boardcfg.h"
 #include "devtools.h"
@@ -142,6 +143,7 @@ static void midi_send(uint8_t status, int d1, int d2) {
   int n = midi_encode(&m, b);
   link_midi_out(b, n);
   link_usb_midi_out(b, n);
+  blemidi_send(b, n);
 }
 
 // the key LED for a note, if one's on the board (with this octave)
@@ -159,6 +161,54 @@ static void midi_in(const midi_msg_t* m) {
       memcpy(leds[k], type == MIDI_NOTE_ON ? (uint8_t[]){0, 80, 255} : (uint8_t[]){0, 0, 12}, 3);
       leds_changed = true;
     }
+  }
+}
+
+// Bluetooth's MIDI. The notes it holds are let go if it goes away (out of range, say) before their note offs
+static midi_parser_t ble;
+static bool ble_was, ble_held[128];
+
+static void ble_release(void) {
+  for (int i = 0; i < 128; i++) {
+    if (ble_held[i]) {
+      midi_in(&(midi_msg_t){MIDI_NOTE_OFF, (uint8_t)i, 0});
+      ble_held[i] = false;
+    }
+  }
+  ble = (midi_parser_t){0};
+}
+
+// what came in while setup was up: dropped (some of it may have been already, its buffer full)
+static void ble_flush(void) {
+  uint8_t b[64];
+  while (blemidi_read(b, sizeof b) > 0) {
+  }
+  ble_release();
+}
+
+static void ble_poll(void) {
+  bool up = blemidi_connected();  // (before reading: all it sent is in by the time it's gone)
+  uint8_t b[64];
+  for (int n; (n = blemidi_read(b, sizeof b)) > 0;) {
+    for (int i = 0; i < n; i++) {
+      midi_msg_t m;
+      if (midi_parse(&ble, b[i], &m)) {
+        int type = m.status & 0xF0;
+        if (type == MIDI_NOTE_ON || type == MIDI_NOTE_OFF) {
+          ble_held[m.d1] = type == MIDI_NOTE_ON;
+        }
+        midi_in(&m);
+        midi_log("BLE", &m);
+      }
+    }
+  }
+  if (up != ble_was) {
+    ble_was = up;
+    if (!up) {
+      ble_release();
+    }
+    memmove(ui.midi[1], ui.midi[0], sizeof ui.midi[0] * 3);
+    snprintf(ui.midi[0], sizeof ui.midi[0], "BLE: %s", up ? "connected" : "gone");
   }
 }
 
@@ -373,6 +423,7 @@ static void touch_on(int hit) {
     setup_run(&env);
     touch_wait_up();  // (DONE's finger: on SETUP's spot)
     xSemaphoreGive(draw_lock);
+    ble_flush();
     start_board();  // (setup changed the LEDs and the LINK header: back as the demo has them)
   }
 }
@@ -391,6 +442,7 @@ static const char* cmd_status(int argc, char** argv) {
     n += snprintf(k + n, sizeof k - n, "%s%s %d", i ? ", " : "", KNOB_NAMES[i], ui.knob[i]);
   }
   devtools_printf("knobs %s", k);
+  devtools_printf("ble %s", blemidi_connected() ? "connected" : "no");
   devtools_printf("wave %d, octave %d, voices %d, monitor %d, sync %d", wave, octave, ui.voices, monitor, ui.sync);
   devtools_printf("frame %dms (sent in %dms), slowest loop %dms", frame_us / 1000, ui_send_us() / 1000, loop_us / 1000);
   loop_us = 0;
@@ -702,6 +754,9 @@ void app_main(void) {
   ESP_LOGI(TAG, "host %d, CH32 %d (v%d), SD %d (%luMB), touch %d", host, ui.ch32, ui.ch32_version, ui.sd,
            (unsigned long)ui.sd_mb, touch);
 
+  char name[33];
+  blemidi_start(boardcfg_get_str("board", "name", name, sizeof name) ? name : "esp32s3synth");
+
   midi_parser_t din = {0}, usb = {0};
   int64_t next_battery = 0;
   draw_lock = xSemaphoreCreateMutex();
@@ -748,6 +803,7 @@ void app_main(void) {
             break;
         }
       }
+      ble_poll();
       if (leds_changed && ui.ch32) {
         leds_changed = !link_leds(0, leds[0], LINK_LEDS_N);
       }
