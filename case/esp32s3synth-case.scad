@@ -264,7 +264,8 @@ module stand_ins() {
   }
   for (h = S3_HOLES) color("#bbb") translate(S(h)) translate([0, 0, top]) cylinder(d = 5, h = standoff, $fn = 6);
   for (k = KNOBS) translate(K(k)) {
-    color("#444") translate([0, 0, top]) cube([12, 12, 13], center = false);
+    color("#444") translate([-6, -6, top]) cube([12, 12, 7]);  // an EC11's body (under the plate)
+    color("#999") translate([0, 0, top]) cylinder(d = 7, h = plate_z1 - top);  // its bushing (through it)
     color("#333") translate([0, 0, plate_z1 + 1]) cylinder(d = 14, h = 14);
   }
   for (j = JACKS) color("#666") translate([j[0] - 3, BOARD.y - 12, top]) cube([6, 14, 5]);
@@ -274,7 +275,7 @@ module preview(lift) {
   color(BASE_COLOR) base();
   stand_ins();
   translate([0, 0, lift]) {
-    color(COLOR) plate()
+    color(COLOR) plate();
     color("#f4f4f4") for (c = caps()) translate(c[0]) cap(c[1], c[2]);
   }
   translate([0, 0, lift * 1.6]) color(COLOR) bezel();
