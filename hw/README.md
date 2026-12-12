@@ -104,7 +104,7 @@ The LINK header (J11: 2.54mm holes, not fitted, below the screen board) has the 
 header or wires: 1 3.3V, 2 PB8 (SCL), 3 PB9 (SDA), 4 PA2 (TX), 5 PA3 (RX), 6 PA4 (NSS), 7 PA5 (SCK), 8 PA6 (MISO), 9
 PA7 (MOSI), 10 GND. The ESP32 sets them up and uses them over LINK (see [The LINK header](#the-link-header-j11)).
 
-Not on the board, to buy: 6mm metal snap domes (41) or a keypad, three 1.25mm 4-pin cables (straight), M3 standoffs.
+Not on the board, to buy: 6mm metal snap domes (41) or a keypad, three 1.25mm 4-pin cables (straight), M3 standoffs. A case to print, and its caps for the domes: [case/](../case/README.md).
 
 ## Firmware reference
 

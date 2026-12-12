@@ -14,3 +14,4 @@ hw/host/.history/
 fw/esp32/sdkconfig
 fw/esp32/sdkconfig.synth
 fw/esp32/dependencies.lock
+case/out/
