@@ -15,7 +15,7 @@ mkdir -p $OUT
 if [ -x "$PY" ]; then $PY export.py 2>&1 | grep -v wxApp || true; else echo "no KiCad: board.scad as it is"; fi
 
 for s in ${1:-2.8 4}; do
-  for p in base plate bezel caps; do
+  for p in base top caps knobs; do
     echo "$s\" $p"
     $SCAD --backend=manifold -D "screen=\"$s\"" -D "part=\"$p\"" -o $OUT/$p-$s.stl esp32s3synth-case.scad 2>&1 | grep -iE "warning|error" || true
   done
