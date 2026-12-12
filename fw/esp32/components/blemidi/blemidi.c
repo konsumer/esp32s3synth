@@ -1,9 +1,5 @@
 #include "blemidi.h"
 
-#include "sdkconfig.h"
-
-#if CONFIG_BT_NIMBLE_ENABLED
-
 #include <string.h>
 
 #include "esp_log.h"
@@ -202,22 +198,3 @@ void blemidi_send(const uint8_t* msg, int n) {
     ble_gatts_notify_custom(c, io_handle, m);  // (it frees m, sent or not)
   }
 }
-
-#else
-
-bool blemidi_start(const char* name) {
-  return false;
-}
-
-bool blemidi_connected(void) {
-  return false;
-}
-
-int blemidi_read(uint8_t* out, int n) {
-  return 0;
-}
-
-void blemidi_send(const uint8_t* msg, int n) {
-}
-
-#endif

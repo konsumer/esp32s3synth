@@ -1,8 +1,8 @@
 // MIDI over Bluetooth LE, both ways: the board's a BLE-MIDI device that a phone, tablet or computer connects to (one at
 // a time), no pairing needed. Bytes in and out, as link's MIDI: use midi.h to make messages of them.
 //
-// It needs NimBLE in sdkconfig.defaults (the CONFIG_BT_ lines); without it this all does nothing. Its tasks, and the
-// radio's, are on core 0, away from the audio.
+// It needs NimBLE in sdkconfig.defaults (the CONFIG_BT_ lines). Its tasks, and the radio's, are on core 0, away from
+// the audio.
 #pragma once
 
 #include <stdbool.h>

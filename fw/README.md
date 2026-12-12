@@ -80,7 +80,7 @@ from `main/CMakeLists.txt`'s `REQUIRES` (and the code that uses it).
 | `audio` | I2S in and out of both codecs, 48kHz stereo 16-bit, in 64-frame blocks to a callback (one task each: they're on separate clocks) | board |
 | `link` | the CH32V203 over LINK: switches, knobs, MIDI IN/OUT, USB-MIDI, LEDs, sync, settings, the spare pins (Firmata-style); and flashing it (`ch32_flash`, its ROM bootloader) | board, common |
 | `midi` | MIDI bytes to messages (running status, real time, SysEx skipped) and back: no transport | (nothing) |
-| `blemidi` | MIDI over Bluetooth LE, in and out: the board's a BLE-MIDI device (NimBLE, on core 0). Without the Bluetooth lines in `sdkconfig.defaults` it does nothing, and takes no room | (nothing) |
+| `blemidi` | MIDI over Bluetooth LE, in and out: the board's a BLE-MIDI device (NimBLE, on core 0: the `CONFIG_BT_` lines in `sdkconfig.defaults`). Not used, it and NimBLE aren't linked in; delete its folder too if you take those lines out | (nothing) |
 | `synth` | an 8-voice synth: sine/triangle/saw/square (band-limited), ADSR, a resonant low-pass | (nothing) |
 | `rgb` | the screen board's RGB LED (RMT) | board |
 | `battery` | the battery's voltage and a rough charge | board |
