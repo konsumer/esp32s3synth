@@ -56,3 +56,8 @@ anyone can buy, with a lot more room.
   part is on one side for cheap assembly, and the keys take metal domes or a silicone keypad
 - **A standard to write for**: every firmware gets the same keys, encoders, MIDI and audio, and can be written with
   Arduino, ESP-IDF or PlatformIO, flashed over USB
+
+## License
+
+The hardware (`hw/`, `case/`) is [CERN-OHL-S-2.0](hw/LICENSE), and the firmware and web page are [GPL-3.0](LICENSE). Build it, change it,
+sell it: share your changes under the same license. The details, and other people's work in it: [LICENSING.md](LICENSING.md)
