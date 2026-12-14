@@ -16,6 +16,14 @@ MIDI keyboards, sync out, and the spare pins of its I/O chip on 2.54mm holes for
   host board's I/O chip's firmware. Built by CI: flash one file from a browser, and it sets up and tests the board. The board's own settings (touch calibration, Wi-Fi, name) are in one known place in flash, for every firmware to share ([fw/BOARD-DATA.md](fw/BOARD-DATA.md))
 - [case/](case/README.md): a 3D printed case (OpenSCAD), made from the board's own file, for either screen size: a flat top flush with the screen, and room under it for a LiPo
 
+## Made with PCBWay
+
+[PCBWay](https://www.pcbway.com/) offered to support this project, and we're grateful: a board like this is a big step for
+an open project. The host board is designed around what they do: they make the PCB, source its parts and solder them, all in one
+order, so you can get a ready-made board, connect it to the screen board with three cables, and play. Their settings and the
+files to upload are in [hw/README.md](hw/README.md#ordering-pcbway). Photos, and how the boards turned out, will be here once
+the first ones arrive.
+
 ## Compared to the M-VAVE FM-1
 
 The FM-1 is a great little synth, and its open firmware is what this is for: the same kind of instrument, on parts
