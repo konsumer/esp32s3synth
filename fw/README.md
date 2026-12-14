@@ -23,7 +23,9 @@ No tools needed: CI builds both firmwares on every change (GitHub Actions, `.git
 `esp32s3synth-esp32s3.bin` from a [release](https://github.com/konsumer/esp32s3synth/releases) (or a run's `firmware` artifact, in the Actions tab):
 one image, with the CH32V203's firmware inside it. Then flash it to the screen board over its USB-C, at 0x0:
 
-- in a browser (Chrome or Edge): [esptool-js](https://espressif.github.io/esptool-js/), Connect, flash address 0x0,
+- the easy way, in Chrome or Edge: the [web page](https://konsumer.js.org/esp32s3synth/#flash)'s Install button (the latest release,
+  or `main`'s newest build until there is one)
+- another file, in a browser: [esptool-js](https://espressif.github.io/esptool-js/), Connect, flash address 0x0,
   the file, Program
 - or: `esptool.py --chip esp32s3 write_flash 0x0 esp32s3synth-esp32s3.bin`
 
@@ -160,7 +162,7 @@ out. Each one lights up on screen, and its LED on the board, while it's used:
   status line (screen, host board, the CH32V203's firmware, SD card, battery)
 - the LINK header: PB8 is a CV out (PWM) following the cutoff knob; the other spare pins are inputs (pulled up), their
   changes shown with the MIDI messages
-- the touch panel is calibrated the first time (3 crosses), or when BOOT is held at start
+- the touch panel is calibrated the first time (5 crosses), or when BOOT is held at start
 
 ## The CH32V203 side (`ch32/src`)
 

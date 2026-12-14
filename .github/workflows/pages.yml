@@ -1,0 +1,61 @@
+# The web page (site/) on GitHub Pages, with the firmware its installer flashes next to it (site/fw/): the latest
+# release's, or main's newest build until there is one. It runs when site/ changes, after every firmware build, and
+# by hand.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'fw/tools/webflash.sh', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: [firmware]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: The firmware
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          BIN=esp32s3synth-esp32s3.bin
+          REPO_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases -L 1 --json tagName -q '.[].tagName')
+          if [ -n "$tag" ] && gh release download "$tag" -p "$BIN" -D dist; then
+            fw/tools/webflash.sh "dist/$BIN" "$tag" site/fw "$REPO_URL/releases/tag/$tag"
+          else
+            run=$(gh run list -w firmware.yml -b main -e push -s success -L 1 --json databaseId,headSha -q '.[] | "\(.databaseId) \(.headSha)"')
+            gh run download "${run% *}" -n firmware -D dist
+            sha=${run#* }
+            fw/tools/webflash.sh "dist/$BIN" "$(echo "$sha" | cut -c1-7)" site/fw "$REPO_URL/commit/$sha"
+          fi
+          cat site/fw/version.json site/fw/manifest.json
+          ls -l site/fw
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

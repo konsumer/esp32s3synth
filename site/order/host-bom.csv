@@ -1,0 +1,25 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,"C1,C2,C3,C4,C6,C12,C13,C16,C17,C20,C22,C23,C28,C30",14,Samsung,CL10B104KB8NNNC,Capacitor 100nF 50V X7R 0603,C_0603_1608Metric,SMD,Any equivalent
+2,"C5,C9,C10,C11,C14,C15,C18,C19,C21,C31,C32,C33,C34,C35,C36",15,Samsung,CL21A106KAYNNNE,Capacitor 10uF 25V X5R 0805,C_0805_2012Metric,SMD,Any equivalent
+3,"C7,C8",2,Samsung,CL10C220JB8NNNC,Capacitor 22pF 50V C0G 0603,C_0603_1608Metric,SMD,Any equivalent
+4,"C24,C25,C29",3,Murata,GRM31CR61A476ME15L,Capacitor 47uF 10V X5R 1206,C_1206_3216Metric,SMD,Any equivalent
+5,"C26,C27",2,Samsung,CL10A105KA8NNNC,Capacitor 1uF 25V X5R 0603,C_0603_1608Metric,SMD,Any equivalent
+6,"D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15,D16,D17,D18,D19,D20,D21,D22,D23,D24,D25,D26,D27,D28,D29,D30,D31,D32,D33,D34,D35,D36,D37,D38,D39,D40,D41,D42,D43,D44,D45,D46,D47,D48,D49,D50,D51,D52,D53,D54,D55,D56,D57,D58,D59,D60,D61,D62,D63,D64,D65,D66",66,Diodes Inc,1N4148W-7-F,Switching diode 100V 150mA SOD-123,D_SOD-123,SMD,
+7,F1,1,Littelfuse,1206L050YR,"PTC resettable fuse, 0.5A hold, 1206",Fuse_1206_3216Metric,SMD,"Any 1206 PTC of 0.5A hold, 6V+"
+8,FB1,1,Murata,BLM18PG221SN1D,"Ferrite bead 220R at 100MHz, 1.4A, 0603",L_0603_1608Metric,SMD,Any 0603 bead of about 220R at 100MHz
+9,"LED1,LED2,LED3,LED4,LED5,LED6,LED7,LED8,LED9,LED10,LED11,LED12,LED13,LED14,LED15,LED16,LED17,LED18,LED19,LED20,LED21,LED22,LED23,LED24,LED25,LED26,LED27,LED28,LED29,LED30,LED31,LED32,LED33,LED34,LED35,LED36,LED37,LED38,LED39,LED40,LED41,LED42,LED43,LED44,LED45,LED46,LED47,LED48,LED49",49,OPSCO,SK6812MINI-E,"RGB LED with WS2812-style driver, reverse mount, 3.2x2.8mm",LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount,SMD,"On the back, shining through its hole in the board (LCSC C5149201)"
+10,"R1,R3,R11,R12,R13,R14",6,Yageo,RC0603FR-0710KL,Resistor 10k 1% 0603,R_0603_1608Metric,SMD,Any 0603 1% equivalent
+11,"R2,R16,R19",3,Yageo,RC0603FR-071KL,Resistor 1k 1% 0603,R_0603_1608Metric,SMD,Any 0603 1% equivalent
+12,"R4,R5,R6,R7,R8,R17,R20",7,Yageo,RC0603FR-0733RL,Resistor 33 1% 0603,R_0603_1608Metric,SMD,Any 0603 1% equivalent
+13,"R9,R10,R18",3,Yageo,RC0603FR-0710RL,Resistor 10 1% 0603,R_0603_1608Metric,SMD,Any 0603 1% equivalent
+14,R15,1,Yageo,RC0603FR-07220RL,Resistor 220 1% 0603,R_0603_1608Metric,SMD,Any 0603 1% equivalent
+15,U1,1,WCH,CH32V203C8T6,"RISC-V MCU 64K flash, LQFP-48",LQFP-48_7x7mm_P0.5mm,SMD,Blank: the ESP32 programs it over the cable (hw/README.md)
+16,U2,1,Everest Semiconductor,ES8388,"Stereo audio codec: ADC, DAC, headphone amp; I2S, I2C; QFN-28 4x4",QFN-28-1EP_4x4mm_P0.45mm_EP2.6x2.6mm,SMD,
+17,U4,1,Broadcom,HCPL-060L-500E,"Optocoupler 10MBd logic output, 3.3V, SOIC-8",SOIC-8_3.9x4.9mm_P1.27mm,SMD,
+18,U5,1,Texas Instruments,SN74AHCT1G125DBVR,"Single buffer, 3-state, TTL inputs (3.3V to 5V), SOT-23-5",SOT-23-5,SMD,Any 74AHCT1G125 in SOT-23-5
+19,X1,1,Abracon,ASE-12.288MHZ-LC-T,"Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm",Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,SMD,"Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD)"
+20,Y1,1,YXC,X322508MSB4SI,"Crystal 8MHz, 20pF load, 3.2x2.5mm 4-pin",Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,Any 3225 8MHz crystal of about 20pF load
+21,"E1,E2,E3,E4,E5,E6,E7,E8",8,Any (EC11 compatible),EC11 with switch,"Rotary encoder with push switch, vertical, 20mm D shaft, 20 detents",RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,THT,Any EC11-compatible encoder with push switch (Alps EC11E series or a clone): please quote the cheapest
+22,"J1,J2,J3",3,Molex,530480410,"Wire-to-board header 1.25mm 4-pin, right angle, through-hole (PicoBlade)",Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal,THT,"Or a 1.25mm ""MX1.25"" equivalent: it takes the same cables as the screen board's ports"
+23,"J4,J5,J6,J8,J10",5,CUI Devices,SJ1-3523N,"3.5mm stereo jack, through-hole",Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge,THT,
+24,J9,1,Molex,0676433910,"USB 2.0 type A receptacle, right angle, through-hole",USB_A_Molex_67643_Horizontal,THT,Or an equivalent with the same footprint

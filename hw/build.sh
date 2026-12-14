@@ -54,6 +54,10 @@ if [ "$1" != "place" ]; then
   # a 1:1 print of the top (pads, outlines, labels): to check the parts, keypad and screen board against, on paper
   "$CLI" pcb export pdf --mode-single --black-and-white --scale 1 --layers Edge.Cuts,F.Mask,F.Silkscreen,F.Fab,F.Courtyard \
     -o $OUT/host-1to1.pdf $PCB
+
+  # the web page's copies, to order from (site/)
+  mkdir -p ../site/order
+  cp $OUT/host-gerbers.zip $OUT/host-bom.csv $OUT/host-pos.csv $OUT/host-1to1.pdf ../site/order/
 fi
 
 # the README's picture: a copy of the board with the 4" screen board on it (render.py)

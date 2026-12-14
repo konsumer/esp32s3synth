@@ -78,7 +78,8 @@ sync) is in [Firmware reference](#firmware-reference) below.
 
 ## Ordering (PCBWay)
 
-`hw/build.sh` writes everything to `hw/host/out/`:
+`hw/build.sh` writes everything to `hw/host/out/`, and copies what's needed to order to [site/order/](../site/order) (no need
+to build it: they're there, and on the [web page](https://konsumer.js.org/esp32s3synth/#buy)):
 
 | file | for |
 |---|---|

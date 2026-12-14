@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>esp32s3synth</title>
+    <meta name="description" content="An FM-1 style synth you can build and reprogram: a touch screen board, a host PCB with keys and knobs, three cables. Flash it from the browser." />
+    <meta property="og:title" content="esp32s3synth" />
+    <meta property="og:description" content="An FM-1 style synth you can build and reprogram. Two boards, three cables, flashed from the browser." />
+    <meta property="og:image" content="https://konsumer.js.org/esp32s3synth/img/board.webp" />
+    <script>
+      // the browser only lets a page use USB over https
+      if (location.protocol === 'http:' && location.hostname.endsWith('.js.org')) location.protocol = 'https:'
+    </script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ff8c3a'/%3E%3Cpath d='M3 3h2.5v10H3zM6.75 3h2.5v10h-2.5zM10.5 3H13v10h-2.5z' fill='%23fff'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <nav aria-label="On this page">
+        <strong>esp32s3synth</strong>
+        <a href="#why">Why</a>
+        <a href="#buy">Buy</a>
+        <a href="#wire">Wire</a>
+        <a href="#flash">Flash</a>
+        <a href="#play">Play</a>
+        <a href="https://github.com/konsumer/esp32s3synth">GitHub</a>
+      </nav>
+      <div class="hero">
+        <div>
+          <h1>A synth you build from two boards and reprogram forever</h1>
+          <p class="lede">A touch screen board sits on a host board with 27 keys, 14 buttons and 8 knobs. Connect three cables, flash it from this page, and play.</p>
+          <p class="actions">
+            <a class="button" href="#buy">Build one</a>
+            <a class="button secondary" href="#flash">Flash a board</a>
+          </p>
+        </div>
+        <img src="img/case.webp" width="1200" height="638" alt="The synth in its 3D printed case: a screen at the top left, eight knobs and fourteen buttons at the right, and a two-octave keyboard along the front (a render)" />
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="why">
+        <h2>Why do you want this?</h2>
+        <p>The M-VAVE FM-1 showed how much fun a small synth with open firmware can be. This is the same kind of instrument, on parts anyone can buy, with more room to work in.</p>
+        <ul class="reasons">
+          <li><strong>You want to play it.</strong> Keys, knobs and buttons that light up, a touch screen, a speaker, and headphone out. It runs on USB or a battery.</li>
+          <li><strong>You want to connect it.</strong> MIDI by cable, USB and Bluetooth, stereo line in, a mic, and sync out for volcas and Pocket Operators.</li>
+          <li><strong>You want to write your own.</strong> Plain C, one component per feature, and every pin documented. Nothing is locked, and you can always flash it again.</li>
+          <li><strong>You want to wire things to it.</strong> 8 spare pins on a header for I2C, SPI, serial, analog in or CV out.</li>
+        </ul>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">esp32s3synth</th>
+                <th scope="col">FM-1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Chip</th>
+                <td>ESP32-S3: two cores at 240 MHz, 8 MB of PSRAM, 16 MB of flash</td>
+                <td>JieLi AC791N</td>
+              </tr>
+              <tr>
+                <th scope="row">Screen</th>
+                <td>2.8" or 4" color touch screen</td>
+                <td>Smaller</td>
+              </tr>
+              <tr>
+                <th scope="row">Controls</th>
+                <td>8 push encoders, 14 buttons, 27 keys, a light for each</td>
+                <td>Encoders and a pot, the same 27-key layout</td>
+              </tr>
+              <tr>
+                <th scope="row">You get it by</th>
+                <td>Building it</td>
+                <td>Buying it, for around $100</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>What to know first</h3>
+        <ul>
+          <li><strong>The host board is a new design.</strong> It passes its design checks, but nobody has built one yet. Being first means you might find a mistake.</li>
+          <li><strong>The firmware is a starting point.</strong> It's a simple 8-voice synth that uses every part of the board, not a finished instrument.</li>
+          <li><strong>It doesn't run FM-1 firmware.</strong> The chip is different, so a firmware has to be ported.</li>
+        </ul>
+      </section>
+
+      <aside class="try">
+        <img src="img/demo.png" width="480" height="320" alt="The synth on the 4 inch screen: wave buttons, knobs and level meters, over a keyboard with two keys held" />
+        <div>
+          <h2>Try it with only the screen board</h2>
+          <p>The firmware works without the host board. You get the synth with keys on the touch screen, sound from the speaker, and Bluetooth MIDI, for about $24. Add the host board later: there's nothing to flash again.</p>
+          <p><a href="#flash">Skip to flashing</a></p>
+        </div>
+      </aside>
+
+      <ol class="steps">
+        <li id="buy">
+          <h2>Buy the parts</h2>
+          <h3>The screen board</h3>
+          <p>A Freenove ESP32-S3 display, in either of these touch versions. Both fit the same host board and use the same firmware.</p>
+          <ul>
+            <li><a href="https://store.freenove.com/products/fnk0104?variant=45040270213318">2.8" with touch, FNK0104B</a>, about $24</li>
+            <li><a href="https://store.freenove.com/products/fnk0104?variant=46006025027782">4" with touch, FNK0104S</a>, about $28</li>
+          </ul>
+          <p class="note">Not the 3.5", which is a different board inside, and not the 2.8" without touch.</p>
+
+          <h3>The host board</h3>
+          <img class="photo" src="img/board.webp" width="1200" height="589" loading="lazy" alt="The host board with a 4 inch screen board on standoffs at its top left, eight knobs, and bare round contacts for the buttons and keys (a render)" />
+          <p>You order it from a PCB maker that also solders parts, such as <a href="https://www.pcbway.com/orderonline.aspx">PCBWay</a>. Upload these three files:</p>
+          <p class="actions">
+            <a class="button" href="order/host-gerbers.zip" download>Gerbers</a>
+            <a class="button secondary" href="order/host-bom.csv" download>Parts list</a>
+            <a class="button secondary" href="order/host-pos.csv" download>Placement</a>
+          </p>
+          <p>Then set these, and leave the rest at the defaults:</p>
+          <ul>
+            <li>2 layers, 244 &times; 118 mm, 1.6 mm thick</li>
+            <li>Surface finish: <strong>ENIG</strong>. The keys are bare contacts, and other finishes are too rough for them</li>
+            <li>Minimum track and spacing 5/5 mil, minimum hole 0.3 mm</li>
+            <li>Assembly: turnkey, surface-mount parts on the <strong>bottom</strong> side</li>
+          </ul>
+          <p>To save money, leave the 17 through-hole parts (encoders, jacks, sockets) off the assembly and solder them yourself. They're large and easy. The small chip comes blank, and the screen board programs it for you.</p>
+          <p class="note">Before paying, print the <a href="order/host-1to1.pdf">1:1 drawing</a> at 100% and lay your parts on it, and read <a href="https://github.com/konsumer/esp32s3synth/blob/main/hw/README.md#check-before-ordering">what to check before ordering</a>.</p>
+
+          <h3>The small things</h3>
+          <ul>
+            <li>3 straight 1.25 mm 4-pin cables (sold as MX1.25 or PicoBlade), pin 1 to pin 1</li>
+            <li>41 metal snap domes, 6 mm, with adhesive</li>
+            <li>4 M3 standoffs, 14 mm, and screws</li>
+            <li>8 knobs for the encoders, or print them with the case</li>
+            <li>A USB-C cable that carries data, and a charger of 1 A or more</li>
+            <li>Optional: a microSD card, and a 3.7 V LiPo with the screen board's plug. Check that its red wire meets + before you connect it</li>
+          </ul>
+        </li>
+
+        <li id="wire">
+          <h2>Wire them together</h2>
+          <p>Do this with the USB cable unplugged.</p>
+          <ol>
+            <li>Clean the round key contacts with isopropyl alcohol, then stick a dome on the center of each one.</li>
+            <li>Plug the three cables into the host board first. The screen board will cover the sockets.</li>
+            <li>Plug the other ends into the ports with the same names on the screen board.</li>
+            <li>Screw the screen board onto its standoffs at the host board's top left, with its USB-C at the left edge.</li>
+          </ol>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Host board</th>
+                  <th scope="col">Screen board</th>
+                  <th scope="col">Carries</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">I2C (J1)</th>
+                  <td>I2C port</td>
+                  <td>3.3 V power and the audio chip's settings</td>
+                </tr>
+                <tr>
+                  <th scope="row">IO (J2)</th>
+                  <td>I/O port</td>
+                  <td>Keys, knobs, MIDI and lights, and the audio clocks</td>
+                </tr>
+                <tr>
+                  <th scope="row">UART (J3)</th>
+                  <td>UART port</td>
+                  <td>5 V for USB and the lights, and the audio itself</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="warn"><strong>The plugs are all the same, so check each one twice.</strong> The UART port carries 5 V, and a swapped or crossed cable can damage both boards.</p>
+        </li>
+
+        <li id="flash">
+          <h2>Flash it</h2>
+          <p>One install covers both boards: the firmware for the host board's chip is inside, and the screen board programs it over the cable.</p>
+          <ol>
+            <li>Plug the screen board's USB-C into your computer.</li>
+            <li>Press Install and pick the port called <em>USB JTAG/serial debug unit</em>.</li>
+            <li>If it asks about erasing the device, leave the box empty. That keeps the touch calibration and Wi-Fi settings.</li>
+          </ol>
+          <div class="actions">
+            <esp-web-install-button id="install" manifest="fw/manifest.json">
+              <button slot="activate" class="button">Install</button>
+              <span slot="unsupported" class="warn">This browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+              <span slot="not-allowed" class="warn">Flashing needs a secure page. <a href="https://konsumer.js.org/esp32s3synth/#flash">Open this page over https</a>.</span>
+            </esp-web-install-button>
+            <span id="release" class="note" role="status"></span>
+          </div>
+          <details>
+            <summary>The port isn't there, or it won't connect</summary>
+            <ul>
+              <li>Try another USB cable. Many only charge.</li>
+              <li>Hold the screen board's BOOT button while you plug it in, then press Install again. Afterwards, press RESET or plug it in again.</li>
+              <li>Close anything else that uses the port, such as a serial monitor.</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Use the command line instead</summary>
+            <p><a href="fw/esp32s3synth-esp32s3.bin" download>Download the firmware</a>, then run:</p>
+            <pre><code>esptool.py --chip esp32s3 write_flash 0x0 esp32s3synth-esp32s3.bin</code></pre>
+          </details>
+        </li>
+
+        <li id="play">
+          <h2>Set it up and play</h2>
+          <div class="shot">
+            <img src="img/setup.png" width="480" height="320" loading="lazy" alt="The setup and test screen: each part's status, a grid of controls to try, and buttons for test tones" />
+            <div>
+              <ol>
+                <li>Touch the five crosses to calibrate the screen.</li>
+                <li>Wait a few seconds while it programs the host board. Don't unplug it.</li>
+                <li>On the test screen, turn and push every knob and press every key. Each light turns from red to green.</li>
+                <li>Try the test tones, then tap DONE.</li>
+              </ol>
+            </div>
+          </div>
+          <p>Now it's a synth:</p>
+          <ul>
+            <li><strong>Knobs:</strong> cutoff, resonance, attack, decay, sustain, release, volume, tempo. Push one to reset it.</li>
+            <li><strong>Buttons:</strong> A and B change octave, C changes the wave, D plays the line in through, E turns sync out on or off, F stops all notes.</li>
+            <li><strong>Bluetooth:</strong> it shows up as <em>esp32s3synth</em> in apps that support Bluetooth MIDI.</li>
+            <li><strong>USB keyboards:</strong> plug one MIDI keyboard into the host board's USB port. It can't go through a hub, and the port is off on battery power.</li>
+          </ul>
+          <details>
+            <summary>It says programming the CH32V203 failed</summary>
+            <p>That's the host board's chip. Unplug USB, check the cable from J2 to the I/O port, then plug it in and tap TRY AGAIN. SKIP goes on without the host board's controls.</p>
+          </details>
+          <details>
+            <summary>It says "no host board"</summary>
+            <p>The audio chip isn't answering. Unplug USB and check the cable from J1 to the I2C port. Without the host board connected, this message is normal.</p>
+          </details>
+        </li>
+      </ol>
+
+      <section id="next">
+        <h2>Go further</h2>
+        <ul>
+          <li><a href="https://github.com/konsumer/esp32s3synth/tree/main/case">Print the case</a>: made in OpenSCAD for either screen size, with caps for the keys and room for a battery. It needs a 250 mm print bed.</li>
+          <li><a href="https://github.com/konsumer/esp32s3synth/tree/main/fw">Write your own firmware</a>: take the components you need from the reference firmware and drop the rest.</li>
+          <li><a href="https://github.com/konsumer/esp32s3synth/tree/main/hw">See how the board works</a>: the KiCad files, and every pin, address and protocol.</li>
+          <li><a href="https://github.com/konsumer/esp32s3synth/issues">Tell us how yours went</a>, or ask for help.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
