@@ -17,9 +17,9 @@ Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footpr
 16,U2,1,Everest Semiconductor,ES8388,"Stereo audio codec: ADC, DAC, headphone amp; I2S, I2C; QFN-28 4x4",QFN-28-1EP_4x4mm_P0.45mm_EP2.6x2.6mm,SMD,
 17,U4,1,Broadcom,HCPL-060L-500E,"Optocoupler 10MBd logic output, 3.3V, SOIC-8",SOIC-8_3.9x4.9mm_P1.27mm,SMD,
 18,U5,1,Texas Instruments,SN74AHCT1G125DBVR,"Single buffer, 3-state, TTL inputs (3.3V to 5V), SOT-23-5",SOT-23-5,SMD,Any 74AHCT1G125 in SOT-23-5
-19,X1,1,Abracon,ASE-12.288MHZ-LC-T,"Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm",Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,SMD,"Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD)"
-20,Y1,1,YXC,X322508MSB4SI,"Crystal 8MHz, 20pF load, 3.2x2.5mm 4-pin",Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,Any 3225 8MHz crystal of about 20pF load
-21,"E1,E2,E3,E4,E5,E6,E7,E8",8,Any (EC11 compatible),EC11 with switch,"Rotary encoder with push switch, vertical, 20mm D shaft, 20 detents",RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,THT,Any EC11-compatible encoder with push switch (Alps EC11E series or a clone): please quote the cheapest
+19,X1,1,YXC,OT2JI-111-12.288M,"Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm",Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,SMD,"Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD) (LCSC C20617595)"
+20,Y1,1,YXC,X32258MSB4SI,"Crystal 8MHz, 20pF load, 3.2x2.5mm 4-pin",Crystal_SMD_3225-4Pin_3.2x2.5mm,SMD,Any 3225 8MHz crystal of about 20pF load (LCSC C2682774)
+21,"E1,E2,E3,E4,E5,E6,E7,E8",8,Alps Alpine,EC11E18244A5,"Rotary encoder with push switch, vertical, 20mm D shaft",RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,THT,"Or EC11E15244G1, or a cheaper EC11 with push switch and 20mm D shaft (LCSC C255515)"
 22,"J1,J2,J3",3,Molex,530480410,"Wire-to-board header 1.25mm 4-pin, right angle, through-hole (PicoBlade)",Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal,THT,"Or a 1.25mm ""MX1.25"" equivalent: it takes the same cables as the screen board's ports"
 23,"J4,J5,J6,J8,J10",5,CUI Devices,SJ1-3523N,"3.5mm stereo jack, through-hole",Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge,THT,
 24,J9,1,Molex,0676433910,"USB 2.0 type A receptacle, right angle, through-hole",USB_A_Molex_67643_Horizontal,THT,Or an equivalent with the same footprint

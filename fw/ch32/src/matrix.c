@@ -23,7 +23,7 @@ static uint8_t count[LINK_SWITCHES];  // ms a switch has read differently from d
 static uint8_t quad[LINK_KNOBS];      // each encoder's last A/B
 static int16_t steps_acc[LINK_KNOBS];
 static volatile int8_t detents[LINK_KNOBS];
-static int steps = 4;
+static int steps = 2;  // the BOM's Alps EC11E: half a cycle a detent
 
 // a step's direction from (last A/B << 2 | this A/B): 0 for none (or a skipped one)
 static const int8_t QUAD[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
@@ -123,7 +123,7 @@ void matrix_init(void) {
 }
 
 void matrix_steps(int s) {
-  steps = s == 1 || s == 2 ? s : 4;
+  steps = s == 1 || s == 4 ? s : 2;
 }
 
 int8_t matrix_turns(int k) {

@@ -255,7 +255,7 @@ in 2ms, or a bad CRC: ask again.
 | 0x04 USB MIDI OUT | MIDI bytes for the USB device | room left |
 | 0x05 LEDS | the first LED's number, then R G B for it and the next ones | nothing: shown at once |
 | 0x06 SYNC | 0: stop; 1, width (ms): one pulse now; 2, BPM x 10 (2 bytes), pulses per quarter note, width (ms): a clock, until stopped | nothing |
-| 0x07 SET | a setting, its value: 1 encoder steps per detent (1, 2 or 4: the default); 2 the LEDs' brightness limit (0-255); 3 MIDI thru (1: MIDI IN echoed to MIDI OUT) | nothing |
+| 0x07 SET | a setting, its value: 1 encoder steps per detent (1, 2: the default, or 4); 2 the LEDs' brightness limit (0-255); 3 MIDI thru (1: MIDI IN echoed to MIDI OUT) | nothing |
 | 0x08 STATE | nothing | 7 bytes: the switches down now (switch id's bit id % 8 of byte id / 8) |
 | 0x09 PINS | nothing | for each spare pin (0-7: the LINK header's pins 2-9): its port ('A'-'D'), its number, what it can do (bits: 1 input, 2 output, 4 PWM, 8 ADC, 16 I2C, 32 SPI, 64 UART, 128 5V tolerant) |
 | 0x0A PIN MODE | a spare pin, a mode: 0 input, 1 input pulled up, 2 input pulled down, 3 output, 4 open drain output, 5 PWM, 6 analog | nothing (no answer: the pin can't) |
@@ -321,7 +321,8 @@ column low (the rest high or floating), read the 8 rows (low = closed), next col
   pin is a column (C0 for KNOB1-4, C1 for KNOB5-8), so its A and B are read on two rows while that column is low.
   Decode A/B as quadrature (a state table, not edges), and scan fast: the whole matrix at 1kHz or more (column C0
   and C1 more often if needed) so fast turns aren't missed. Pulses per detent vary between EC11 clones (a full
-  cycle or half a cycle per detent): make it a setting.
+  cycle or half a cycle per detent): make it a setting. The BOM's Alps EC11E18244A5 is half a cycle (18 pulses, 36
+  detents).
 - **Buttons A-N**: A-G the top row, H-N the row under it, left to right; plain names for the firmware to give its
   own (as an FM-1: A-F FX SCL ENV LFO EDIT GLO, H-M HOME SAVE ARP SEQ PLAY REC, G and N OCT-/OCT+, say). Debounce
   them and the keys (about 5ms).

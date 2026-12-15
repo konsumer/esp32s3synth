@@ -169,7 +169,7 @@ out. Each one lights up on screen, and its LED on the board, while it's used:
 | file | what |
 |---|---|
 | `main.c` | clocks (the 8MHz crystal, 144MHz), then each part's start, then the main loop (LEDs, USB) |
-| `matrix.c` | the 8x9 matrix, scanned every 1ms (TIM2): switches debounced (5ms), encoders decoded (4 steps a detent, or LINK_SET_STEPS) |
+| `matrix.c` | the 8x9 matrix, scanned every 1ms (TIM2): switches debounced (5ms), encoders decoded (2 steps a detent, or LINK_SET_STEPS) |
 | `link.c` | LINK: USART1 at 1Mbaud, frames taken in by interrupt and answered by DMA |
 | `events.c` | the queue of switch, MIDI and USB events waiting for the ESP32's next poll |
 | `midi.c` | MIDI IN and OUT on USART3 (31250), with thru |

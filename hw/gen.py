@@ -75,8 +75,8 @@ CAPS = {
 }
 BY_FP = {
   'Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm': (
-    'Rotary encoder with push switch, vertical, 20mm D shaft, 20 detents', 'Any (EC11 compatible)', 'EC11 with switch',
-    'Any EC11-compatible encoder with push switch (Alps EC11E series or a clone): please quote the cheapest'),
+    'Rotary encoder with push switch, vertical, 20mm D shaft', 'Alps Alpine', 'EC11E18244A5',
+    'Or EC11E15244G1, or a cheaper EC11 with push switch and 20mm D shaft (LCSC C255515)'),
   'synth:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_Edge': ('3.5mm stereo jack, through-hole', 'CUI Devices',
                                                           'SJ1-3523N', ''),
   'Connector_Molex:Molex_PicoBlade_53048-0410_1x04_P1.25mm_Horizontal': (
@@ -89,8 +89,8 @@ BY_VALUE = {
   '1N4148W': ('Switching diode 100V 150mA SOD-123', 'Diodes Inc', '1N4148W-7-F', ''),
   'CH32V203C8T6': ('RISC-V MCU 64K flash, LQFP-48', 'WCH', 'CH32V203C8T6',
                    'Blank: the ESP32 programs it over the cable (hw/README.md)'),
-  '8MHz': ('Crystal 8MHz, 20pF load, 3.2x2.5mm 4-pin', 'YXC', 'X322508MSB4SI',
-           'Any 3225 8MHz crystal of about 20pF load'),
+  '8MHz': ('Crystal 8MHz, 20pF load, 3.2x2.5mm 4-pin', 'YXC', 'X32258MSB4SI',
+           'Any 3225 8MHz crystal of about 20pF load (LCSC C2682774)'),
   'SK6812MINI-E': ('RGB LED with WS2812-style driver, reverse mount, 3.2x2.8mm', 'OPSCO', 'SK6812MINI-E',
                    'On the back, shining through its hole in the board (LCSC C5149201)'),
   '74AHCT1G125': ('Single buffer, 3-state, TTL inputs (3.3V to 5V), SOT-23-5', 'Texas Instruments',
@@ -101,8 +101,8 @@ BY_VALUE = {
   'HCPL-060L': ('Optocoupler 10MBd logic output, 3.3V, SOIC-8', 'Broadcom', 'HCPL-060L-500E', ''),
   'BLM18PG221SN1D': ('Ferrite bead 220R at 100MHz, 1.4A, 0603', 'Murata', 'BLM18PG221SN1D',
                      'Any 0603 bead of about 220R at 100MHz'),
-  '12.288MHz': ('Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm', 'Abracon', 'ASE-12.288MHZ-LC-T',
-                'Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD)'),
+  '12.288MHz': ('Oscillator 12.288MHz, 3.3V CMOS, 3.2x2.5mm', 'YXC', 'OT2JI-111-12.288M',
+                'Any 3.2x2.5mm 3.3V CMOS oscillator, 12.288MHz (pin 1 enable, 2 GND, 3 out, 4 VDD) (LCSC C20617595)'),
 }
 parts = []  # (ref, value, footprint, side, tht, (description, manufacturer, mpn, notes))
 

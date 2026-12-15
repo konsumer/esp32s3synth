@@ -64,7 +64,7 @@
 #define LINK_SYNC_CLOCK 2  // BPM x 10 (2 bytes, little-endian), pulses per quarter note, width (ms): until stopped
 
 // LINK_SET's settings
-#define LINK_SET_STEPS 1       // encoder steps (quarter cycles) per detent: 1, 2 or 4 (the default)
+#define LINK_SET_STEPS 1       // encoder steps (quarter cycles) per detent: 1, 2 (the default) or 4
 #define LINK_SET_BRIGHTNESS 2  // the LEDs' brightness limit, 0-255
 #define LINK_SET_THRU 3        // 1: MIDI IN echoed to MIDI OUT
 
